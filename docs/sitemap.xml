@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mensch72.github.io/index.html</loc>
-    <lastmod>2026-11-27T12:08:29.154Z</lastmod>
+    <lastmod>2026-11-27T17:48:58.638Z</lastmod>
   </url>
   <url>
     <loc>https://mensch72.github.io/posts/2026-11-maxparc-llm-replication/index.html</loc>
@@ -35,5 +35,9 @@
   <url>
     <loc>https://mensch72.github.io/about.html</loc>
     <lastmod>2026-11-27T12:08:29.114Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mensch72.github.io/posts/2026-11-consequence-invariance-lean/index.html</loc>
+    <lastmod>2026-11-27T17:50:55.182Z</lastmod>
   </url>
 </urlset>
