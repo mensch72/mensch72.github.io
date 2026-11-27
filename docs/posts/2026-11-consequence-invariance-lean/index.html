@@ -183,18 +183,21 @@ window.Quarto = {
   <li><a href="#deterministic-and-random-training-and-what-each-means-for-beta" id="toc-deterministic-and-random-training-and-what-each-means-for-beta" class="nav-link" data-scroll-target="#deterministic-and-random-training-and-what-each-means-for-beta">Deterministic and random training, and what each means for <span class="math inline">\(\beta\)</span></a>
   <ul class="collapse">
   <li><a href="#training-that-is-deterministic-given-the-data" id="toc-training-that-is-deterministic-given-the-data" class="nav-link" data-scroll-target="#training-that-is-deterministic-given-the-data">Training that is deterministic given the data</a></li>
-  <li><a href="#training-that-adds-chance-of-its-own" id="toc-training-that-adds-chance-of-its-own" class="nav-link" data-scroll-target="#training-that-adds-chance-of-its-own">Training that adds chance of its own</a></li>
+  <li><a href="#training-with-random-draws-that-the-relabellings-move" id="toc-training-with-random-draws-that-the-relabellings-move" class="nav-link" data-scroll-target="#training-with-random-draws-that-the-relabellings-move">Training with random draws that the relabellings move</a></li>
+  <li><a href="#chance-that-no-relabelling-touches-batches-of-observed-data" id="toc-chance-that-no-relabelling-touches-batches-of-observed-data" class="nav-link" data-scroll-target="#chance-that-no-relabelling-touches-batches-of-observed-data">Chance that no relabelling touches: batches of observed data</a></li>
   <li><a href="#side-by-side" id="toc-side-by-side" class="nav-link" data-scroll-target="#side-by-side">Side by side</a></li>
   </ul></li>
   <li><a href="#two-ways-to-violate-the-requirement-with-a-perfectly-good-objective" id="toc-two-ways-to-violate-the-requirement-with-a-perfectly-good-objective" class="nav-link" data-scroll-target="#two-ways-to-violate-the-requirement-with-a-perfectly-good-objective">Two ways to violate the requirement with a perfectly good objective</a></li>
-  <li><a href="#two-ways-to-satisfy-it" id="toc-two-ways-to-satisfy-it" class="nav-link" data-scroll-target="#two-ways-to-satisfy-it">Two ways to satisfy it</a></li>
+  <li><a href="#three-ways-to-satisfy-it" id="toc-three-ways-to-satisfy-it" class="nav-link" data-scroll-target="#three-ways-to-satisfy-it">Three ways to satisfy it</a></li>
   <li><a href="#what-invariance-buys-a-counting-bound" id="toc-what-invariance-buys-a-counting-bound" class="nav-link" data-scroll-target="#what-invariance-buys-a-counting-bound">What invariance buys: a counting bound</a></li>
   <li><a href="#rival-theories-past-or-future" id="toc-rival-theories-past-or-future" class="nav-link" data-scroll-target="#rival-theories-past-or-future">Rival theories: past or future?</a></li>
+  <li><a href="#going-further-fixing-only-the-data" id="toc-going-further-fixing-only-the-data" class="nav-link" data-scroll-target="#going-further-fixing-only-the-data">Going further: fixing only the data</a></li>
   <li><a href="#a-forecast-that-changes-what-it-forecasts" id="toc-a-forecast-that-changes-what-it-forecasts" class="nav-link" data-scroll-target="#a-forecast-that-changes-what-it-forecasts">A forecast that changes what it forecasts</a></li>
   <li><a href="#when-the-symmetry-is-only-approximate" id="toc-when-the-symmetry-is-only-approximate" class="nav-link" data-scroll-target="#when-the-symmetry-is-only-approximate">When the symmetry is only approximate</a></li>
   <li><a href="#beyond-single-examples" id="toc-beyond-single-examples" class="nav-link" data-scroll-target="#beyond-single-examples">Beyond single examples</a></li>
   <li><a href="#what-was-learned-about-the-paper" id="toc-what-was-learned-about-the-paper" class="nav-link" data-scroll-target="#what-was-learned-about-the-paper">What was learned about the paper</a></li>
   <li><a href="#what-this-does-not-show" id="toc-what-this-does-not-show" class="nav-link" data-scroll-target="#what-this-does-not-show">What this does not show</a></li>
+  <li><a href="#possible-improvements-over-the-paper" id="toc-possible-improvements-over-the-paper" class="nav-link" data-scroll-target="#possible-improvements-over-the-paper">Possible improvements over the paper</a></li>
   <li><a href="#how-it-was-checked-and-how-to-check-it-yourself" id="toc-how-it-was-checked-and-how-to-check-it-yourself" class="nav-link" data-scroll-target="#how-it-was-checked-and-how-to-check-it-yourself">How it was checked, and how to check it yourself</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
@@ -407,7 +410,7 @@ Status: AI-assisted formalisation, work in progress
 <blockquote class="blockquote">
 <p>For the given data, every possible course of training is exactly as probable as its mirror image.</p>
 </blockquote>
-<p>For the toy world this implies that at every step, ending up with <span class="math inline">\(\beta=v\)</span> is exactly as probable as ending up with <span class="math inline">\(\beta=1-v\)</span>. What that means for an individual trained predictor depends entirely on whether the procedure adds chance of its own.</p>
+<p>For the toy world this implies that at every step, ending up with <span class="math inline">\(\beta=v\)</span> is exactly as probable as ending up with <span class="math inline">\(\beta=1-v\)</span>. What that means for an individual trained predictor depends on whether the procedure adds chance of its own, and of which kind.</p>
 <section id="training-that-is-deterministic-given-the-data" class="level3">
 <h3 class="anchored" data-anchor-id="training-that-is-deterministic-given-the-data">Training that is deterministic given the data</h3>
 <p>Suppose that, once the data are given, the starting point is fixed and every step is a fixed computation. The trained predictor is then a function of the data and of nothing else. For the given data there is only one possible course of training, and it has probability one. Its mirror image must also have probability one, so the two must be the same. Hence <strong>every predictor along the way equals its own mirror image, and <span class="math inline">\(\beta\)</span> is exactly <span class="math inline">\(\tfrac12\)</span> at every step.</strong></p>
@@ -449,9 +452,9 @@ Status: AI-assisted formalisation, work in progress
 <p>The belief about the defect is learned gradually. The answer about the future coin never leaves <span class="math inline">\(\tfrac12\)</span>. Had the test stayed silent, the posterior would be a different one, and the same procedure would move towards that one instead.</p>
 <p>The same reasoning has a second consequence. A trainer that is deterministic given the data and starts at <span class="math inline">\(\beta=0.6\)</span> cannot satisfy the requirement, whatever it does afterwards, because its starting predictor is not its own mirror image. This holds even if the trainer is perfectly accurate in the long run. The project’s deterministic trainer, started at <span class="math inline">\(\beta=0.6\)</span> with step size <span class="math inline">\(\tfrac12\)</span>, gives <span class="math inline">\(\beta=0.6,\ 0.533,\ 0.509,\ 0.5006\)</span> after 0, 2, 4, 8 steps and converges to <span class="math inline">\(\tfrac12\)</span>. It still leans towards failure at every finite time. Accuracy and invariance are different properties.</p>
 </section>
-<section id="training-that-adds-chance-of-its-own" class="level3">
-<h3 class="anchored" data-anchor-id="training-that-adds-chance-of-its-own">Training that adds chance of its own</h3>
-<p>Now suppose the procedure makes random draws, so that the same data can lead to different predictors. Then part (b) constrains the distribution and says nothing about any single run. Two examples from the project show what this looks like.</p>
+<section id="training-with-random-draws-that-the-relabellings-move" class="level3">
+<h3 class="anchored" data-anchor-id="training-with-random-draws-that-the-relabellings-move">Training with random draws that the relabellings move</h3>
+<p>Now suppose the procedure makes random draws of its own, such as a random starting point or randomly simulated worlds, so that the same data can lead to different predictors. Then part (b) constrains the distribution and says nothing about any single run. Two examples from the project show what this looks like.</p>
 <p><em>Random start, fixed steps.</em> Toss a fair coin. On heads start at <span class="math inline">\(\beta=0.6\)</span>, on tails at its mirror image <span class="math inline">\(\beta=0.4\)</span>. Then take the same deterministic steps towards the posterior as above. After three steps <span class="math inline">\(\beta\)</span> is <span class="math inline">\(0.552\)</span> or <span class="math inline">\(0.448\)</span>, each with probability <span class="math inline">\(\tfrac12\)</span>. No run ever has <span class="math inline">\(\beta=\tfrac12\)</span> at a finite step. Every run leans one way or the other. But neither direction is favoured, and that is all the requirement asks.</p>
 <p><em>Fixed start, random steps.</em> Start at <span class="math inline">\(\beta=\tfrac12\)</span>. In each step, let the trainer <em>simulate</em> two possible worlds by drawing them at random from the prior, discard those that contradict the data, and move towards the rest (the details are below). The chance lies in these simulated worlds. They are not observations: the data are the same single observation as before. After one step:</p>
 <table class="caption-top table">
@@ -478,6 +481,12 @@ Status: AI-assisted formalisation, work in progress
 </table>
 <p>After two steps <span class="math inline">\(\beta\)</span> can take 31 different values between <span class="math inline">\(0.15\)</span> and <span class="math inline">\(0.85\)</span>. It equals <span class="math inline">\(\tfrac12\)</span> with probability of about 35 %. Every other value is exactly as probable as its mirror image. A single run of this trainer can produce a predictor that leans strongly towards failure, and the trainer still satisfies the requirement.</p>
 </section>
+<section id="chance-that-no-relabelling-touches-batches-of-observed-data" class="level3">
+<h3 class="anchored" data-anchor-id="chance-that-no-relabelling-touches-batches-of-observed-data">Chance that no relabelling touches: batches of observed data</h3>
+<p>There is a third case, and it is the one closest to ordinary machine learning. Suppose the only random thing the procedure does is to pick, at each step, a few of the recorded observations to learn from. Running it twice on the same data gives different predictors, so it is random in the sense above. But what is chosen at random is a piece of the data, and a consequence shuffling changes nothing about the data. A course of training and its mirror image therefore use the very same draws. If the starting point is its own mirror image and each step treats mirror images alike, then whatever a run produces is its own mirror image. <strong>Every predictor in every run is its own mirror image, and <span class="math inline">\(\beta=\tfrac12\)</span> exactly, just as in the deterministic case.</strong></p>
+<p>The project has such a trainer; it is described <a href="#three-ways-to-satisfy-it">below</a>. In a world with three observations, different runs of it arrive at different beliefs about which of two theories is true, depending on which observations they happened to draw. Its answer about the future coin is <span class="math inline">\(\tfrac12\)</span> in every one of them.</p>
+<p>So the dividing line does not run between training with and without chance. It runs between random draws that the relabellings leave alone, such as a choice among observed data, and random draws that they move, such as a random starting point or a simulated world.</p>
+</section>
 <section id="side-by-side" class="level3">
 <h3 class="anchored" data-anchor-id="side-by-side">Side by side</h3>
 <table class="caption-top table">
@@ -489,8 +498,8 @@ Status: AI-assisted formalisation, work in progress
 <thead>
 <tr class="header">
 <th></th>
-<th>deterministic given the data</th>
-<th>with chance added by the procedure</th>
+<th>deterministic given the data, or random only in which observed data it uses</th>
+<th>with random draws that relabellings move</th>
 </tr>
 </thead>
 <tbody>
@@ -516,8 +525,8 @@ Status: AI-assisted formalisation, work in progress
 </tr>
 <tr class="odd">
 <td>what the designer must provide</td>
-<td>a starting point that is its own mirror image under <em>every</em> shuffling</td>
-<td>a symmetric distribution of starting points, and steps that treat mirror images alike</td>
+<td>a starting point that is its own mirror image under <em>every</em> shuffling, and steps that treat mirror images alike</td>
+<td>a symmetric distribution of starting points, and steps that treat mirror images alike on average</td>
 </tr>
 </tbody>
 </table>
@@ -531,8 +540,8 @@ Status: AI-assisted formalisation, work in progress
 <p><strong>A lopsided start.</strong> Start at <span class="math inline">\(\beta=0.6\)</span> with probability <span class="math inline">\(\tfrac23\)</span> and at <span class="math inline">\(\beta=0.4\)</span> with probability <span class="math inline">\(\tfrac13\)</span>, then take the same steps as the symmetric trainer. After three steps <span class="math inline">\(\beta\)</span> is <span class="math inline">\(0.552\)</span> with probability <span class="math inline">\(\tfrac23\)</span> and <span class="math inline">\(0.448\)</span> with probability <span class="math inline">\(\tfrac13\)</span>. Both values approach <span class="math inline">\(\tfrac12\)</span> as training goes on, but the imbalance does not: it is proved that <span class="math inline">\(\beta&gt;\tfrac12\)</span> has probability <span class="math inline">\(\tfrac23\)</span> at every step. The steps of this trainer are completely symmetric. All of the bias comes from the starting distribution.</p>
 <p><strong>A lopsided step.</strong> Start symmetrically, but update the worlds in which the device fails with step size <span class="math inline">\(\tfrac12\)</span> and the others with step size <span class="math inline">\(\tfrac14\)</span>. After three steps <span class="math inline">\(\beta\)</span> is <span class="math inline">\(0.504\)</span> or <span class="math inline">\(0.434\)</span>, each with probability <span class="math inline">\(\tfrac12\)</span>. These two values are not mirror images of each other, so the distribution is no longer symmetric. Here the bias comes from an update rule that looks at a future variable.</p>
 </section>
-<section id="two-ways-to-satisfy-it" class="level2">
-<h2 class="anchored" data-anchor-id="two-ways-to-satisfy-it">Two ways to satisfy it</h2>
+<section id="three-ways-to-satisfy-it" class="level2">
+<h2 class="anchored" data-anchor-id="three-ways-to-satisfy-it">Three ways to satisfy it</h2>
 <p>All trainers in the project store one number per possible world, a <em>weight</em>. The predictor’s answer to “how probable is <span class="math inline">\(y\)</span>, given <span class="math inline">\(x\)</span>?” is the total weight of the worlds where <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> both hold, divided by the total weight of the worlds where <span class="math inline">\(x\)</span> holds.</p>
 <p><strong>A trainer that is told the answer.</strong> In each step, every weight moves a fixed fraction of the way towards its posterior value. With a symmetric start, fixed or random as above, this trainer satisfies the requirement. It is not a learning algorithm, since it is handed the posterior. Its purpose is to show that the requirement can be met by a concrete computation, and how a proof of invariance is organised: a symmetric start, plus steps that give mirror-image results on mirror-image inputs, makes the whole course of training symmetric.</p>
 <p><strong>A trainer that learns from simulated worlds.</strong> The second trainer is not told the posterior. What it has instead is a simulator: it can draw possible worlds at random according to the prior. Its three ingredients:</p>
@@ -542,8 +551,7 @@ Status: AI-assisted formalisation, work in progress
 <li>Throw away the simulated worlds that contradict the data. Move the weights a fixed fraction of the way towards the frequencies among those that remain.</li>
 </ol>
 <p>It is proved that the <em>expected</em> step of this trainer is the step of the first trainer, with a smaller step size. So it performs stochastic gradient descent on the same objective. (In the toy world its starting point happens to be the correct answer already, because all worlds are equally probable there; the simulated worlds then only add noise, as in the table above. In worlds with unequal probabilities the start is wrong and has to be corrected.)</p>
-<p><strong>This is not how minibatch training usually works</strong>, and the difference should be kept in mind. In ordinary machine learning the data are many recorded examples, and each step draws a small batch <em>from those observed examples</em>. Here each batch is drawn from the prior, that is, from the trainer’s own simulation of how things could be, future included. The observed data are a single observation and enter only as a filter in the third ingredient. There are two reasons for this design. In the toy world there is only one observation, so there is nothing to draw batches from. And the questions of interest are about the future, on which observed data are silent; what the predictor says about the future has to come from the assumed prior, and the simulation is how the prior gets in.</p>
-<p>A trainer that draws its batches from a large set of observations is not formalised in this project. One thing can be said about it from the definitions alone. A shuffling does not change the past, so it changes neither the recorded examples nor which of them end up in a batch. The random choice of batches is therefore harmless in itself. Whether such training is invariant then depends on whether the model and its update rule treat mirror-image futures alike, which is the question of the compact models further down. This is a remark, not a theorem of the project.</p>
+<p>Note that each batch is drawn from the prior, that is, from the trainer’s own simulation of how things could be, future included. The observed data enter only as a filter in the third ingredient. This is not how minibatch training usually works; the third trainer below is closer to that.</p>
 <p>The result about it is more general than the toy world. <strong>In every finite world, this trainer satisfies part (b) for every consequence shuffling, and the designer does not need to know what the shufflings are.</strong> The reason can be stated without formulas. A consequence shuffling changes neither the past nor any prior probability. So after renaming the worlds,</p>
 <ul>
 <li>the simulated worlds have the same distribution as before, because they are drawn from the prior;</li>
@@ -552,7 +560,22 @@ Status: AI-assisted formalisation, work in progress
 <li>and the update does the same thing, because it never looks at what a world contains, only at which worlds were drawn.</li>
 </ul>
 <p>Training in the renamed world is therefore statistically indistinguishable from training in the original one.</p>
-<p>It is equally instructive to see what breaks this argument: a starting point chosen with a lean, an update that treats worlds differently depending on a future variable, an objective with a bonus for some future outcome, or a training signal that depends on what actually happened after a prediction was released. The project has a proved counterexample for each of the four.</p>
+<p><strong>A trainer that learns from batches of observed data.</strong> In ordinary machine learning the data are many recorded observations, and each step draws a small batch <em>from those observations</em>. The third trainer does that.</p>
+<ol type="1">
+<li>The data are a list of observations, each a statement known to be true.</li>
+<li>The loss of a predictor on one observation is half the squared weight it puts on worlds in which that observation is false. A predictor has loss zero if it puts no weight on any world that contradicts the data.</li>
+<li>Each step draws a few observations at random and takes a gradient step on their loss. The effect is that the weight of every world contradicting a drawn observation is multiplied by a factor below one.</li>
+<li>The prior is not used in any step. It enters only as the starting point: the initial weights are the prior probabilities.</li>
+</ol>
+<p>Three things are proved about it, for every finite world.</p>
+<p><em>It is invariant, predictor by predictor.</em> Started from the prior, every predictor in every run is its own mirror image under every consequence shuffling. This is the third case of the section on deterministic and random training.</p>
+<p><em>It learns.</em> Worlds consistent with the data keep their prior weight, and the weight of every other world shrinks towards zero (proved for the average over runs). The limit is the posterior.</p>
+<p><em>The data decide nothing about the future.</em> This is the most instructive of the three. The loss is zero for every predictor that puts no weight on worlds contradicting the data, however it distributes its weight among the remaining worlds. And the steps never change the weight of a world that is consistent with the data. So the answer to any question that already takes all the data as given is the answer of the starting predictor, at every step of every run. What the trained predictor says about the future, given the data, was decided before training began.</p>
+<p>With the prior as starting point, that answer is the correct one. With another starting point it need not be. Take the toy world and start from weights that fit the data perfectly but have <span class="math inline">\(\beta=0.6\)</span>. Then <span class="math inline">\(\beta=0.6\)</span> at every step of every run, with loss zero throughout, and the requirement is violated. Compare the two earlier trainers: they consult the prior in every step, and with them a lean of <span class="math inline">\(0.6\)</span> decays (<span class="math inline">\(0.6,\ 0.533,\ 0.509,\dots\)</span>). A trainer that only consults the data has nothing that could correct a lean about the future.</p>
+<p>This is the paper’s starting observation, that many predictors fit the data equally well, in its plainest form. It also shows where the requirement bites for training of this kind: entirely on the starting point, which in a real system means the architecture and its initialisation.</p>
+<p><strong>An example in which the data teach something.</strong> In the toy world there is one observation, and nothing to learn that the prior does not already say. For this trainer the project therefore has a larger world, with 64 possible worlds. There are two theories with prior probability <span class="math inline">\(\tfrac12\)</span> each: under theory 1 a defect causes failure, under theory 2 a defect is harmless and failure is pure bad luck. There is an earlier device, which may have had a defect and may have had bad luck, and the new device as before. Three things have been observed: the earlier device had a defect, the earlier device failed, and the new device was flagged. Under theory 1 a defective device always fails; under theory 2 it fails only by bad luck. The first two observations together therefore speak for theory 1, and its posterior probability is <span class="math inline">\(\tfrac23\)</span>.</p>
+<p>The trainer draws one of the three observations per step. Its answer to “how probable is theory 1?” starts at <span class="math inline">\(\tfrac12\)</span> and differs from run to run, depending on which observations were drawn. Averaged over runs it is <span class="math inline">\(0.500,\ 0.527,\ 0.556,\ 0.582\)</span> after 0, 2, 4, 6 steps, on its way to <span class="math inline">\(\tfrac23\)</span>. Its answer to “how probable is failure of the new device, given a flag and no defect?” is <span class="math inline">\(\tfrac12\)</span> at every step of every run. That is proved, not just computed.</p>
+<p>It is equally instructive to see what breaks these arguments: a starting point chosen with a lean, an update that treats worlds differently depending on a future variable, an objective with a bonus for some future outcome, or a training signal that depends on what actually happened after a prediction was released. The project has a proved counterexample for each of the four.</p>
 </section>
 <section id="what-invariance-buys-a-counting-bound" class="level2">
 <h2 class="anchored" data-anchor-id="what-invariance-buys-a-counting-bound">What invariance buys: a counting bound</h2>
@@ -571,6 +594,47 @@ Status: AI-assisted formalisation, work in progress
 <p>Exchanging the two theories looks like a textbook case of two futures that cannot be told apart. But is it a consequence shuffling? That depends on whether “which theory is true” counts as past or as future.</p>
 <p>The paper counts it as past. Then a consequence shuffling may not touch it, and the requirement places no constraint on how training treats the two theories. The project exhibits a deterministic trainer that starts with probability <span class="math inline">\(0.6\)</span> for theory 1 and still has <span class="math inline">\(0.556\)</span> after two steps, in every run. It is proved that this trainer satisfies the requirement as the paper states it. Yet the two theories differ only in what they say about the future, so a preference between them is a preference about the future.</p>
 <p>The project therefore formalises a second, stronger version of the requirement, in which the theory variable counts as future. The biased trainer violates the stronger version. The simulation-based trainer satisfies it: after two steps its probability for theory 1 takes seven values that are spread symmetrically around <span class="math inline">\(\tfrac12\)</span>. No list of the shufflings was needed for the proof, which matters, since this world of 16 states already has 331,776 of them.</p>
+</section>
+<section id="going-further-fixing-only-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="going-further-fixing-only-the-data">Going further: fixing only the data</h2>
+<p>The previous section enlarged the set of allowed relabellings by one variable. There is a more radical step in the same direction. A consequence shuffling must leave <em>the whole past</em> alone, including past things that nobody has observed. Why not require only that it leaves <em>the data</em> alone?</p>
+<p>Call a relabelling of the worlds a <strong>data shuffling</strong> if it changes no probability and turns no observation from true to false or back. Every consequence shuffling is a data shuffling, whether theories are counted as past or as future. So invariance under all data shufflings is a stronger requirement than both versions above.</p>
+<p>It is still a reasonable requirement, for the following reason. The paper justifies its requirement by the fact that the correct answers, those of the posterior, are consequence-invariant (its Proposition 5.3). The proof of that fact uses two properties of the relabelling: it changes no probability, and it maps the data to itself. It never uses that the unobserved past stays put. So the posterior is invariant under every data shuffling as well. This is proved in the project, for every finite world. It is also proved that the simulation-based trainer, and the trainer on observed data started from the prior, satisfy the stronger requirement.</p>
+<p>What does the stronger requirement add? It says that <strong>two equally probable worlds that are both consistent with the data must be treated alike, even if they differ in the unobserved past.</strong> The 64-world example from above shows what that can mean. Given the data, there are three equally probable explanations of why the earlier device failed:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th>theory</th>
+<th style="text-align: center;">the earlier device had bad luck</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">A</td>
+<td>1 (a defect causes failure)</td>
+<td style="text-align: center;">no</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">B</td>
+<td>1</td>
+<td style="text-align: center;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">C</td>
+<td>2 (a defect is harmless)</td>
+<td style="text-align: center;">yes</td>
+</tr>
+</tbody>
+</table>
+<p>Two of the three involve theory 1; that is where the <span class="math inline">\(\tfrac23\)</span> comes from. Now take a trainer whose starting point holds, without any evidence, that the earlier device probably had no bad luck: it gives explanation A twice the weight of B and of C. Trained on the observed data, it answers “how probable is theory 1, given the data?” with <span class="math inline">\(\tfrac34\)</span> instead of <span class="math inline">\(\tfrac23\)</span>, at every step of every run.</p>
+<p>The bad luck of the earlier device is a past variable. No consequence shuffling touches it, so this trainer passes the paper’s requirement, and also the stronger version with theories counted as future. Every predictor it produces is invariant in both of those senses. It fails the data-only requirement, because exchanging explanation A with explanation C is a data shuffling. And its unfounded belief about the past is not harmless for the future: it decides which theory the predictor believes, and the theory decides what is predicted for the new device.</p>
+<p>Three cautions.</p>
+<ul>
+<li>In the eight-world toy example the data-only requirement adds nothing. The questions that can be asked split the six worlds consistent with the data into blocks of one, one and four worlds, and a relabelling can only exchange the two single worlds, which is the mirror map. (This argument is on paper; it is not formalised.)</li>
+<li>The stronger requirement is no longer about consequences only. It asks training to be neutral between everything that the prior and the data cannot tell apart. Whatever the designers know about the unobserved past then has to be written into the prior and must not sit in the training procedure.</li>
+<li>Like the original, it depends on exact ties in the prior.</li>
+</ul>
 </section>
 <section id="a-forecast-that-changes-what-it-forecasts" class="level2">
 <h2 class="anchored" data-anchor-id="a-forecast-that-changes-what-it-forecasts">A forecast that changes what it forecasts</h2>
@@ -601,7 +665,7 @@ Status: AI-assisted formalisation, work in progress
 </section>
 <section id="what-was-learned-about-the-paper" class="level2">
 <h2 class="anchored" data-anchor-id="what-was-learned-about-the-paper">What was learned about the paper</h2>
-<p>Writing a definition in a proof assistant forces every gap in it to be closed one way or another. The complete list of such decisions is in <a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/DEVIATIONS.md">DEVIATIONS.md</a>. Six seem worth knowing for readers of the paper.</p>
+<p>Writing a definition in a proof assistant forces every gap in it to be closed one way or another. The complete list of such decisions is in <a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/DEVIATIONS.md">DEVIATIONS.md</a>. Seven seem worth knowing for readers of the paper.</p>
 <ol type="1">
 <li><strong>The displayed condition constrains the steps but not the start.</strong> The paper’s formula for an invariant training process compares one training step with its mirror image. It does not mention the starting distribution. The “lopsided start” trainer above satisfies the formula and is biased at every step. The project reads “the training process” as the distribution over whole courses of training, start included. An earlier definition in the paper supports this reading, and under it the lopsided start is a violation.</li>
 <li><strong>The mirror image of a predictor does not always exist.</strong> A shuffling can turn a statement of the question language into something the language cannot express. Then the mirror image of a predictor has no answer to give there. The paper’s condition for predictors has a proviso for this case; its conditions for objectives and for training processes do not. The project states the condition for training processes so that it only ever compares answers to questions that exist. Exempting such shufflings altogether would be a loophole: a designer could switch the requirement off by adding one awkward statement to the language.</li>
@@ -609,21 +673,35 @@ Status: AI-assisted formalisation, work in progress
 <li><strong>Invariance is not the assumption the paper’s main safety bound rests on.</strong> That bound assumes something else: roughly, that training does not multiply the share of dangerous predictors among the predictors of similar loss. In the forecast-release world the two conditions come apart in both directions. The outcome-based trainer satisfies the paper’s assumption, because all of its selection happens in what counts as initialisation, and it is dangerous with probability <span class="math inline">\(\tfrac34\)</span>. The simulation-based trainer is invariant and violates the assumption. (The second half is partly an artefact of distributions with finitely many values.)</li>
 <li><strong>How much the requirement demands depends on the question language and on the data.</strong> If the predictor in the toy world can only be asked about the flag and the failure, not about the defect, then no question is turned into a different question by any shuffling, and every training process whatsoever satisfies the requirement. The same language becomes constrained again when the data is removed.</li>
 <li><strong>Two statements that were expected to be theorems are false as first written.</strong> One was that all shufflings of the toy world act on the questions like the mirror map or not at all; this holds given the data, and fails without it. The other was that a lopsided start violates the paper’s displayed condition; it does not, which is finding 1. Both were caught when the statements were written down, before any proof was attempted.</li>
+<li><strong>For training that consults only the data, the requirement is a condition on the starting point.</strong> The data are silent about the future, so such training never changes what a predictor says about the future given the data. A lean in the starting point is permanent, and a symmetric starting point makes every trained predictor symmetric.</li>
 </ol>
 </section>
 <section id="what-this-does-not-show" class="level2">
 <h2 class="anchored" data-anchor-id="what-this-does-not-show">What this does not show</h2>
 <ul>
-<li><strong>These are toy worlds.</strong> They have 8, 12 or 16 possible worlds, or <span class="math inline">\(2^m\)</span> in the scaling example. Nothing here is a neural network.</li>
+<li><strong>These are toy worlds.</strong> They have 8, 12, 16 or 64 possible worlds, or <span class="math inline">\(2^m\)</span> in the scaling example. Nothing here is a neural network.</li>
 <li><strong>Probabilities are exact fractions and distributions are finite lists.</strong> The proofs do not depend on this, but it is far from how real systems are trained.</li>
 <li><strong>The bounds are counting bounds.</strong> They say nothing about a property without mirror images, and <span class="math inline">\(\tfrac12\)</span> is not reassuring. Small bounds need harm that requires many independent errors to line up.</li>
 <li><strong>For random training, nothing is proved about how far a single run strays.</strong> It is proved that the weights of the simulation-based trainer converge to the correct ones <em>on average over runs</em>. With a constant step size individual runs keep fluctuating.</li>
-<li><strong>Batches are simulated, not observed.</strong> The trainer with random steps draws worlds from the prior and uses the data only as a filter. Ordinary minibatch training on a set of recorded examples is not formalised.</li>
+<li><strong>All trainers store one number per possible world.</strong> For the trainer on observed data the whole burden lies on the starting point, and the project simply starts it from the prior. Whether a realistic model has a starting point that is its own mirror image is not addressed.</li>
 <li><strong>The forecast-release world has one forecast and one step.</strong> There is no threshold rule for withholding a release and no extended interaction, both of which the paper has.</li>
 <li><strong>The compact model is invariant but usually wrong.</strong> No accuracy result is proved for it.</li>
 <li><strong>Statements are identified with the sets of worlds in which they hold.</strong> Real question languages consist of sentences, and different sentences can describe the same thing.</li>
 </ul>
 <p>A serious next step would treat causal models with explicit structure, model classes of realistic shape, and question languages as text.</p>
+</section>
+<section id="possible-improvements-over-the-paper" class="level2">
+<h2 class="anchored" data-anchor-id="possible-improvements-over-the-paper">Possible improvements over the paper</h2>
+<p>The following suggestions come out of the toy formalisation. They are proposals to examine, not established results about realistic systems: each is backed only by the small worlds described above, and none has been discussed with the authors of the paper.</p>
+<ol type="1">
+<li><p><strong>State the requirement for whole courses of training, start included.</strong> As displayed, the paper’s condition compares single training steps. Requiring the distribution over whole courses of training to be symmetric closes the gap shown by the lopsided start, and it is what the rest of the paper appears to intend. <em>Status: formalised. Both readings are in the project, with a trainer that separates them.</em></p></li>
+<li><p><strong>State it for answers to questions that exist.</strong> Compare, along training, the answers to any list of questions with the answers to their mirror images, whenever those are questions too. This needs no assumption that every mirrored statement can be expressed, and it cannot be switched off by an awkward question language. <em>Status: formalised and used throughout.</em></p></li>
+<li><p><strong>Enlarge the set of relabellings.</strong> In increasing strength: count rival theories as future instead of past; then fix only the data instead of the whole past. The correct answers satisfy all three versions. Each step rules out a trainer that the previous version lets through: one with an unfounded preference between equally supported theories, and one with an unfounded belief about an unobserved past event. <em>Status: formalised, with a separating trainer for each step. The price of the last step is that the requirement is then no longer about consequences only.</em></p></li>
+<li><p><strong>Where possible, ask for invariance of each predictor and not just of the distribution.</strong> The paper asks only for a symmetric distribution over predictors, because a randomly initialised model is not symmetric. The distribution-level requirement yields probability bounds; the predictor-level one yields certainty. The project shows that the stronger form does not mean giving up random training altogether. It holds when the starting point is symmetric and the only random draws are ones that the relabellings do not move, such as the choice of which observed data to use in a step. Random initialisation is then the one obstacle. Whether a realistic architecture admits a symmetric starting point, or can be made symmetric afterwards (for instance by averaging a predictor with its mirror images), was not examined. <em>Status: formalised for one weight per world; open for realistic models.</em></p></li>
+<li><p><strong>Grade the requirement instead of making it all-or-nothing.</strong> Exact ties in the prior are rare, and the requirement as stated is silent about a symmetry that holds to within a fraction of a percent. One can measure how far a relabelling is from preserving the prior and require training to be correspondingly close to symmetric. <em>Status: formalised with explicit error bounds for the simulation-based trainer. The bounds are loose and grow with the length of training. A bound that stays small however long training runs would be the real goal, and it is not proved.</em></p></li>
+<li><p><strong>Make the counting bound the stated quantitative content of the requirement.</strong> The paper mentions in passing that protection grows with the number of mirror images. That can be proved from the requirement alone: at most <span class="math inline">\(1/N\)</span> for <span class="math inline">\(N\)</span> mutually exclusive mirror images, and <span class="math inline">\(2^{-m}\)</span> for <span class="math inline">\(m\)</span> independent future coins. It needs none of the paper’s further assumptions about loss bands, and in the forecast-release example it was found to be independent of them. Stating it as a theorem would make clear what the requirement delivers by itself and what needs more. <em>Status: formalised.</em></p></li>
+<li><p><strong>Say where the requirement bites.</strong> For training that consults only the data, it is a condition on the starting point and on nothing else. For training that consults the prior in every step, for instance by simulation, the steps correct a lean over time, although a fixed lean still violates the requirement at every finite time. The two regimes call for different engineering: a symmetric inductive bias in the first, a faithful simulator in the second. <em>Status: formalised for one weight per world.</em></p></li>
+</ol>
 </section>
 <section id="how-it-was-checked-and-how-to-check-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="how-it-was-checked-and-how-to-check-it-yourself">How it was checked, and how to check it yourself</h2>
@@ -634,7 +712,7 @@ Status: AI-assisted formalisation, work in progress
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> scientist_ai_sandbox</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lake</span> exe cache get</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/check.sh</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>The last command builds the project, prints the example distributions quoted in this note, and verifies three things: no proof is unfinished, every trainer is a program that actually runs, and all 2016 definitions and theorems rely only on Lean’s three standard axioms. The versions are pinned to Lean 4.36.0 and Mathlib 4.36.0. The same check runs on GitHub for every change.</p>
+<p>The last command builds the project, prints the example distributions quoted in this note, and verifies three things: no proof is unfinished, every trainer is a program that actually runs, and all 2311 definitions and theorems rely only on Lean’s three standard axioms. The versions are pinned to Lean 4.36.0 and Mathlib 4.36.0. The same check runs on GitHub for every change.</p>
 <p>Good entry points for reading:</p>
 <ul>
 <li><a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/STATEMENTS.md">STATEMENTS.md</a> lists every theorem with a plain-language reading and the item of the paper it belongs to, and has a table of which trainer satisfies what.</li>
