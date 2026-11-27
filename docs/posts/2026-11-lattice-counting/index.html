@@ -8,7 +8,7 @@
 
 <meta name="dcterms.date" content="2026-11-27">
 
-<title>Counting distributive and modular lattices with a frontier transfer matrix – Jobst Heitzig · working notes</title>
+<title>Counting lattices, 25 years on – Jobst Heitzig · working notes</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -141,10 +141,11 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#idea" id="toc-idea" class="nav-link active" data-scroll-target="#idea">Idea</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
-  <li><a href="#checks" id="toc-checks" class="nav-link" data-scroll-target="#checks">Checks</a></li>
-  <li><a href="#citation" id="toc-citation" class="nav-link" data-scroll-target="#citation">Citation</a></li>
+  <li><a href="#how-many-are-there" id="toc-how-many-are-there" class="nav-link active" data-scroll-target="#how-many-are-there">How many are there?</a></li>
+  <li><a href="#hannover" id="toc-hannover" class="nav-link" data-scroll-target="#hannover">Hannover</a></li>
+  <li><a href="#the-oeis" id="toc-the-oeis" class="nav-link" data-scroll-target="#the-oeis">The OEIS</a></li>
+  <li><a href="#years-later" id="toc-years-later" class="nav-link" data-scroll-target="#years-later">25 years later</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -153,12 +154,13 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Counting distributive and modular lattices with a frontier transfer matrix</h1>
+<h1 class="title">Counting lattices, 25 years on</h1>
   <div class="quarto-categories">
     <div class="quarto-category">order theory</div>
     <div class="quarto-category">lattices</div>
     <div class="quarto-category">enumeration</div>
     <div class="quarto-category">OEIS</div>
+    <div class="quarto-category">history</div>
   </div>
   </div>
 
@@ -192,21 +194,41 @@ Status: AI-assisted preprint
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The method, programs, proofs and text were produced by a language model (Claude) under my supervision, and the preprint has been submitted to arXiv. The new numbers are supported by the checks listed below; the proofs have not yet been through peer review.</p>
+<p>The method, programs, proofs and text of the new preprint were produced by a language model (Claude) under my supervision, and the preprint has been submitted to arXiv. The new numbers are supported by the checks listed below; the proofs have not yet been through peer review.</p>
 </div>
 </div>
 <p><strong>Preprint:</strong> <a href="lattice-counting.pdf">PDF, 14 pages</a> · <strong>Code, data and b-files:</strong> <a href="https://github.com/mensch72/counting/tree/ccr-67b9de01-rsv0od">github.com/mensch72/counting</a> (branch <code>ccr-67b9de01-rsv0od</code>)</p>
-<section id="idea" class="level2">
-<h2 class="anchored" data-anchor-id="idea">Idea</h2>
-<p>Earlier counts of unlabelled lattices generate the lattices one at a time. Here a graded lattice is built rank layer by rank layer, and all lower parts that look the same from above are merged into one state:</p>
+<section id="how-many-are-there" class="level2">
+<h2 class="anchored" data-anchor-id="how-many-are-there">How many are there?</h2>
+<p>A <em>partially ordered set</em> (poset) is a set with a relation <span class="math inline">\(\le\)</span> that is reflexive, antisymmetric and transitive: family trees, task dependencies, divisibility. A <em>lattice</em> is a poset in which any two elements <span class="math inline">\(x, y\)</span> have a least upper bound <span class="math inline">\(x \vee y\)</span> and a greatest lower bound <span class="math inline">\(x \wedge y\)</span>. A lattice is <em>distributive</em> if <span class="math inline">\(x \wedge (y \vee z) = (x \wedge y) \vee (x \wedge z)\)</span>, like the subsets of a set under <span class="math inline">\(\cup, \cap\)</span>. It is <em>modular</em> if this holds whenever <span class="math inline">\(x \ge z\)</span>, like the subspaces of a vector space.</p>
+<p>The simplest question about such structures is how many there are with <span class="math inline">\(n\)</span> elements, counted up to isomorphism (“unlabelled”). There is no formula. The number of posets grows like <span class="math inline">\(2^{n^2/4 + o(n^2)}\)</span>, and almost all of them have just three levels (Kleitman and Rothschild, 1975), so exact counts have to be computed. The trick is to count far more objects than one can ever list.</p>
+</section>
+<section id="hannover" class="level2">
+<h2 class="anchored" data-anchor-id="hannover">Hannover</h2>
+<p>My PhD supervisor, Marcel Erné in Hannover, worked on exactly this. Finite posets are closely tied to finite topologies: a topology on a finite set is the same as a preorder, and the <span class="math inline">\(T_0\)</span> topologies are the partial orders. Erné worked on these structures and on their numbers. With Kurt Stege he extended the counts of labelled posets and topologies to 14 points (Erné and Stege, 1991); their paper also surveys the history of such counts up to then.</p>
+<p>Around 2000 I wrote three counting papers, two with J. Reinhold and one with both him and Erné:</p>
+<ol type="1">
+<li><strong>Posets on 14 points.</strong> We counted the unlabelled posets on 14 elements: 1,338,193,159,771 (Heitzig and Reinhold, 2000). Lygeros and Zimmermann obtained the same number independently. Brinkmann and McKay soon went to 16 points (2002), where the record still stands.</li>
+<li><strong>Lattices.</strong> Correct counts of unlabelled lattices were known only up to 11 elements. An orderly algorithm, which builds each lattice exactly once by adding one layer at a time and keeping only a canonical copy, took us to 18 elements (Heitzig and Reinhold, 2002). Refinements of this algorithm by Jipsen and Lawless and by Gebhardt and Tawn later reached 19 and 20.</li>
+<li><strong>Distributive lattices.</strong> By Birkhoff’s theorem, a distributive lattice with <span class="math inline">\(k\)</span> elements is the same as a poset with <span class="math inline">\(k\)</span> down-sets. Using this and a decomposition of posets, we counted distributive lattices up to 49 elements. We also proved exponential bounds <span class="math inline">\(1.84^k &lt; d_k &lt; 2.39^k\)</span> for large <span class="math inline">\(k\)</span> (Erné, Heitzig and Reinhold, 2002).</li>
+</ol>
+<p>Then I moved on to other topics.</p>
+</section>
+<section id="the-oeis" class="level2">
+<h2 class="anchored" data-anchor-id="the-oeis">The OEIS</h2>
+<p>All these numbers live in the <a href="https://oeis.org">On-Line Encyclopedia of Integer Sequences</a>. Neil Sloane started collecting integer sequences on index cards as a graduate student in the 1960s and published them as books in 1973 and 1995. The collection went online in 1996 and is now run by the non-profit OEIS Foundation, with entries edited by volunteers. It now holds over 400,000 sequences. Each entry has an ID, a definition, its known terms, references and programs, and often a “b-file” of extra terms. For a combinatorialist it is both a reference work and a scoreboard: if you can compute further terms of a well-known sequence, it is where they go.</p>
+<p>The sequences in this story are A000112 (posets), A006966 (lattices), A006982 (distributive lattices), A006981 (modular lattices) and A229202 (semimodular lattices). In the last decade Jukka Kohonen pushed the distributive counts to 60 elements and the modular counts to 40, using clever decompositions of lattices into smaller pieces.</p>
+</section>
+<section id="years-later" class="level2">
+<h2 class="anchored" data-anchor-id="years-later">25 years later</h2>
+<p>This autumn I asked a language model to find the best known algorithms for counting posets and lattices and to try to break one of the OEIS records. The result is a new method and the preprint above.</p>
+<p><strong>Idea.</strong> Build a graded lattice rank layer by rank layer, but do not keep the lattices themselves. Instead, merge all lower parts that look the same from above into one state:</p>
 <ul>
 <li>for a distributive lattice <span class="math inline">\(J(P)\)</span>, the state after rank <span class="math inline">\(r\)</span> is the poset of those elements of <span class="math inline">\(P\)</span> that lie in some but not all down-sets of size <span class="math inline">\(r\)</span>, with the symmetry group induced on it;</li>
 <li>for a modular lattice, it is the poset of pairwise meets of the elements of rank <span class="math inline">\(r\)</span>.</li>
 </ul>
-<p>These states determine all continuations up to isomorphism, so the work grows with the number of states rather than with the number of lattices. For modular lattices a bound based on self-duality prunes further.</p>
-</section>
-<section id="results" class="level2">
-<h2 class="anchored" data-anchor-id="results">Results</h2>
+<p>These states determine all continuations up to isomorphism, so the work grows with the number of states and not with the number of lattices. This is a transfer matrix, the standard tool of statistical physics, with isomorphism classes as states. For modular lattices a bound based on self-duality prunes further.</p>
+<p><strong>Results.</strong></p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -249,8 +271,8 @@ Status: AI-assisted preprint
 </tr>
 </tbody>
 </table>
-<p>For example, <span class="math inline">\(d(61) = 1\,398\,297\,238\,937\,456\)</span>, and the 60 previously known distributive values take 0.1 s. New semimodular values: <span class="math inline">\(a(26) = 13\,759\,007\,833\)</span>, <span class="math inline">\(a(27) = 49\,997\,352\,868\)</span>.</p>
-<p>With layers of bounded size the transfer matrix becomes a finite automaton. Collatz–Wielandt bounds on it, checked in exact integer arithmetic, give certified lower bounds on the exponential growth rates:</p>
+<p>For example, <span class="math inline">\(d(61) = 1\,398\,297\,238\,937\,456\)</span>, and the 60 previously known distributive values take 0.1 s. The new semimodular values are <span class="math inline">\(a(26) = 13\,759\,007\,833\)</span> and <span class="math inline">\(a(27) = 49\,997\,352\,868\)</span>.</p>
+<p>With layers of bounded size the transfer matrix becomes a finite automaton. Collatz–Wielandt bounds on it, checked in exact integer arithmetic, improve the lower bounds on the exponential growth rates, including the 1.84 from our 2002 paper:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -278,14 +300,24 @@ Status: AI-assisted preprint
 </tbody>
 </table>
 <p>As by-products, the supplement extends A072407 to <span class="math inline">\(n \le 160\)</span> and adds terms to A186808.</p>
+<p><strong>Checks.</strong> The new values agree with all previously known terms, including Kohonen’s tables, and pass duality checks. They also agree with brute force over all posets on at most 11 points, and two independent programs agree on the distributive counts.</p>
+<p>The asymptotics remain open: our 2002 paper shows that <span class="math inline">\(\beta = \lim_k d_k^{1/k}\)</span> exists, but its value is unknown; now <span class="math inline">\(1.84337 &lt; \beta &lt; 2.39\)</span>. In terms of method, the main change since 2000 is not computing power but the shift from listing objects to counting states.</p>
 </section>
-<section id="checks" class="level2">
-<h2 class="anchored" data-anchor-id="checks">Checks</h2>
-<p>The new values agree with all previously known terms (including the tables of Kohonen) and pass duality checks. They also agree with brute force over all posets on at most 11 points, and two independent programs agree on the distributive counts.</p>
-</section>
-<section id="citation" class="level2">
-<h2 class="anchored" data-anchor-id="citation">Citation</h2>
-<p>Heitzig, J. (2026) <em>Counting distributive and modular lattices with a frontier transfer matrix</em>. Preprint, submitted to arXiv (math.CO).</p>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Brinkmann, G. and McKay, B.D. (2002) ‘Posets on up to 16 points’, <em>Order</em>, 19, pp.&nbsp;147–179. <a href="https://doi.org/10.1023/A:1016543307592">doi:10.1023/A:1016543307592</a></li>
+<li>Erné, M. and Stege, K. (1991) ‘Counting finite posets and topologies’, <em>Order</em>, 8, pp.&nbsp;247–265. <a href="https://doi.org/10.1007/BF00383446">doi:10.1007/BF00383446</a></li>
+<li>Erné, M., Heitzig, J. and Reinhold, J. (2002) ‘On the number of distributive lattices’, <em>Electronic Journal of Combinatorics</em>, 9, #R24. <a href="https://doi.org/10.37236/1641">doi:10.37236/1641</a></li>
+<li>Gebhardt, V. and Tawn, S. (2020) ‘Constructing unlabelled lattices’, <em>Journal of Algebra</em>, 545, pp.&nbsp;213–236. <a href="https://arxiv.org/abs/1609.08255">arXiv:1609.08255</a></li>
+<li>Heitzig, J. (2026) ‘Counting distributive and modular lattices with a frontier transfer matrix’. Preprint, submitted to arXiv (math.CO).</li>
+<li>Heitzig, J. and Reinhold, J. (2000) ‘The number of unlabeled orders on fourteen elements’, <em>Order</em>, 17, pp.&nbsp;333–341. <a href="https://doi.org/10.1023/A:1006431609027">doi:10.1023/A:1006431609027</a></li>
+<li>Heitzig, J. and Reinhold, J. (2002) ‘Counting finite lattices’, <em>Algebra Universalis</em>, 48, pp.&nbsp;43–53. <a href="https://doi.org/10.1007/PL00013837">doi:10.1007/PL00013837</a></li>
+<li>Jipsen, P. and Lawless, N. (2015) ‘Generating all finite modular lattices of a given size’, <em>Algebra Universalis</em>, 74, pp.&nbsp;253–264.</li>
+<li>Kleitman, D.J. and Rothschild, B.L. (1975) ‘Asymptotic enumeration of partial orders on a finite set’, <em>Transactions of the American Mathematical Society</em>, 205, pp.&nbsp;205–220. <a href="https://doi.org/10.1090/S0002-9947-1975-0369090-9">doi:10.1090/S0002-9947-1975-0369090-9</a></li>
+<li>Kohonen, J. (2022) ‘Cartesian lattice counting by the vertical 2-sum’, <em>Order</em>, 39, pp.&nbsp;113–141. <a href="https://arxiv.org/abs/2007.03232">arXiv:2007.03232</a></li>
+<li>Kohonen, J. (2023) ‘Simplifying modular lattices by removing doubly irreducible elements’. Preprint. <a href="https://arxiv.org/abs/2311.16643">arXiv:2311.16643</a></li>
+</ul>
 
 
 </section>

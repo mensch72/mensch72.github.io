@@ -1,31 +1,74 @@
 ---
-title: "Counting distributive and modular lattices with a frontier transfer matrix"
+title: "Counting lattices, 25 years on"
 date: 2026-11-27
 status: "AI-assisted · draft · submitted to arXiv; new values cross-checked by machine against known values, duality and brute force"
-categories: [order theory, lattices, enumeration, OEIS]
+categories: [order theory, lattices, enumeration, OEIS, history]
 ---
 
 ::: {.callout-warning appearance="simple"}
 ## Status: AI-assisted preprint
 
-The method, programs, proofs and text were produced by a language model (Claude) under my supervision, and the preprint has been submitted to arXiv.
+The method, programs, proofs and text of the new preprint were produced by a language model (Claude) under my supervision, and the preprint has been submitted to arXiv.
 The new numbers are supported by the checks listed below; the proofs have not yet been through peer review.
 :::
 
 **Preprint:** [PDF, 14 pages](lattice-counting.pdf) · **Code, data and b-files:** [github.com/mensch72/counting](https://github.com/mensch72/counting/tree/ccr-67b9de01-rsv0od) (branch `ccr-67b9de01-rsv0od`)
 
-## Idea
+## How many are there?
 
-Earlier counts of unlabelled lattices generate the lattices one at a time.
-Here a graded lattice is built rank layer by rank layer, and all lower parts that look the same from above are merged into one state:
+A *partially ordered set* (poset) is a set with a relation $\le$ that is reflexive, antisymmetric and transitive: family trees, task dependencies, divisibility.
+A *lattice* is a poset in which any two elements $x, y$ have a least upper bound $x \vee y$ and a greatest lower bound $x \wedge y$.
+A lattice is *distributive* if $x \wedge (y \vee z) = (x \wedge y) \vee (x \wedge z)$, like the subsets of a set under $\cup, \cap$.
+It is *modular* if this holds whenever $x \ge z$, like the subspaces of a vector space.
+
+The simplest question about such structures is how many there are with $n$ elements, counted up to isomorphism ("unlabelled").
+There is no formula.
+The number of posets grows like $2^{n^2/4 + o(n^2)}$, and almost all of them have just three levels (Kleitman and Rothschild, 1975), so exact counts have to be computed.
+The trick is to count far more objects than one can ever list.
+
+## Hannover
+
+My PhD supervisor, Marcel Erné in Hannover, worked on exactly this.
+Finite posets are closely tied to finite topologies: a topology on a finite set is the same as a preorder, and the $T_0$ topologies are the partial orders.
+Erné worked on these structures and on their numbers.
+With Kurt Stege he extended the counts of labelled posets and topologies to 14 points (Erné and Stege, 1991); their paper also surveys the history of such counts up to then.
+
+Around 2000 I wrote three counting papers, two with J. Reinhold and one with both him and Erné:
+
+1. **Posets on 14 points.** We counted the unlabelled posets on 14 elements: 1,338,193,159,771 (Heitzig and Reinhold, 2000). Lygeros and Zimmermann obtained the same number independently. Brinkmann and McKay soon went to 16 points (2002), where the record still stands.
+2. **Lattices.** Correct counts of unlabelled lattices were known only up to 11 elements. An orderly algorithm, which builds each lattice exactly once by adding one layer at a time and keeping only a canonical copy, took us to 18 elements (Heitzig and Reinhold, 2002). Refinements of this algorithm by Jipsen and Lawless and by Gebhardt and Tawn later reached 19 and 20.
+3. **Distributive lattices.** By Birkhoff's theorem, a distributive lattice with $k$ elements is the same as a poset with $k$ down-sets. Using this and a decomposition of posets, we counted distributive lattices up to 49 elements. We also proved exponential bounds $1.84^k < d_k < 2.39^k$ for large $k$ (Erné, Heitzig and Reinhold, 2002).
+
+Then I moved on to other topics.
+
+## The OEIS
+
+All these numbers live in the [On-Line Encyclopedia of Integer Sequences](https://oeis.org).
+Neil Sloane started collecting integer sequences on index cards as a graduate student in the 1960s and published them as books in 1973 and 1995.
+The collection went online in 1996 and is now run by the non-profit OEIS Foundation, with entries edited by volunteers.
+It now holds over 400,000 sequences.
+Each entry has an ID, a definition, its known terms, references and programs, and often a "b-file" of extra terms.
+For a combinatorialist it is both a reference work and a scoreboard: if you can compute further terms of a well-known sequence, it is where they go.
+
+The sequences in this story are A000112 (posets), A006966 (lattices), A006982 (distributive lattices), A006981 (modular lattices) and A229202 (semimodular lattices).
+In the last decade Jukka Kohonen pushed the distributive counts to 60 elements and the modular counts to 40, using clever decompositions of lattices into smaller pieces.
+
+## 25 years later
+
+This autumn I asked a language model to find the best known algorithms for counting posets and lattices and to try to break one of the OEIS records.
+The result is a new method and the preprint above.
+
+**Idea.** Build a graded lattice rank layer by rank layer, but do not keep the lattices themselves.
+Instead, merge all lower parts that look the same from above into one state:
 
 - for a distributive lattice $J(P)$, the state after rank $r$ is the poset of those elements of $P$ that lie in some but not all down-sets of size $r$, with the symmetry group induced on it;
 - for a modular lattice, it is the poset of pairwise meets of the elements of rank $r$.
 
-These states determine all continuations up to isomorphism, so the work grows with the number of states rather than with the number of lattices.
+These states determine all continuations up to isomorphism, so the work grows with the number of states and not with the number of lattices.
+This is a transfer matrix, the standard tool of statistical physics, with isomorphism classes as states.
 For modular lattices a bound based on self-duality prunes further.
 
-## Results
+**Results.**
 
 | Object | OEIS | Previously known | Now |
 |---|---|---|---|
@@ -35,10 +78,10 @@ For modular lattices a bound based on self-duality prunes further.
 | Semimodular lattices | A229202 | $n \le 25$ | $n = 26, 27$ |
 
 For example, $d(61) = 1\,398\,297\,238\,937\,456$, and the 60 previously known distributive values take 0.1 s.
-New semimodular values: $a(26) = 13\,759\,007\,833$, $a(27) = 49\,997\,352\,868$.
+The new semimodular values are $a(26) = 13\,759\,007\,833$ and $a(27) = 49\,997\,352\,868$.
 
 With layers of bounded size the transfer matrix becomes a finite automaton.
-Collatz–Wielandt bounds on it, checked in exact integer arithmetic, give certified lower bounds on the exponential growth rates:
+Collatz–Wielandt bounds on it, checked in exact integer arithmetic, improve the lower bounds on the exponential growth rates, including the 1.84 from our 2002 paper:
 
 | Growth rate | Previous | New |
 |---|---|---|
@@ -48,11 +91,22 @@ Collatz–Wielandt bounds on it, checked in exact integer arithmetic, give certi
 
 As by-products, the supplement extends A072407 to $n \le 160$ and adds terms to A186808.
 
-## Checks
-
-The new values agree with all previously known terms (including the tables of Kohonen) and pass duality checks.
+**Checks.** The new values agree with all previously known terms, including Kohonen's tables, and pass duality checks.
 They also agree with brute force over all posets on at most 11 points, and two independent programs agree on the distributive counts.
 
-## Citation
+The asymptotics remain open: our 2002 paper shows that $\beta = \lim_k d_k^{1/k}$ exists, but its value is unknown; now $1.84337 < \beta < 2.39$.
+In terms of method, the main change since 2000 is not computing power but the shift from listing objects to counting states.
 
-Heitzig, J. (2026) *Counting distributive and modular lattices with a frontier transfer matrix*. Preprint, submitted to arXiv (math.CO).
+## References
+
+- Brinkmann, G. and McKay, B.D. (2002) 'Posets on up to 16 points', *Order*, 19, pp. 147–179. [doi:10.1023/A:1016543307592](https://doi.org/10.1023/A:1016543307592)
+- Erné, M. and Stege, K. (1991) 'Counting finite posets and topologies', *Order*, 8, pp. 247–265. [doi:10.1007/BF00383446](https://doi.org/10.1007/BF00383446)
+- Erné, M., Heitzig, J. and Reinhold, J. (2002) 'On the number of distributive lattices', *Electronic Journal of Combinatorics*, 9, #R24. [doi:10.37236/1641](https://doi.org/10.37236/1641)
+- Gebhardt, V. and Tawn, S. (2020) 'Constructing unlabelled lattices', *Journal of Algebra*, 545, pp. 213–236. [arXiv:1609.08255](https://arxiv.org/abs/1609.08255)
+- Heitzig, J. (2026) 'Counting distributive and modular lattices with a frontier transfer matrix'. Preprint, submitted to arXiv (math.CO).
+- Heitzig, J. and Reinhold, J. (2000) 'The number of unlabeled orders on fourteen elements', *Order*, 17, pp. 333–341. [doi:10.1023/A:1006431609027](https://doi.org/10.1023/A:1006431609027)
+- Heitzig, J. and Reinhold, J. (2002) 'Counting finite lattices', *Algebra Universalis*, 48, pp. 43–53. [doi:10.1007/PL00013837](https://doi.org/10.1007/PL00013837)
+- Jipsen, P. and Lawless, N. (2015) 'Generating all finite modular lattices of a given size', *Algebra Universalis*, 74, pp. 253–264.
+- Kleitman, D.J. and Rothschild, B.L. (1975) 'Asymptotic enumeration of partial orders on a finite set', *Transactions of the American Mathematical Society*, 205, pp. 205–220. [doi:10.1090/S0002-9947-1975-0369090-9](https://doi.org/10.1090/S0002-9947-1975-0369090-9)
+- Kohonen, J. (2022) 'Cartesian lattice counting by the vertical 2-sum', *Order*, 39, pp. 113–141. [arXiv:2007.03232](https://arxiv.org/abs/2007.03232)
+- Kohonen, J. (2023) 'Simplifying modular lattices by removing doubly irreducible elements'. Preprint. [arXiv:2311.16643](https://arxiv.org/abs/2311.16643)
