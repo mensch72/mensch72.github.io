@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-27">
+
+<title>Can training be indifferent to its own consequences? A toy model checked in Lean – Jobst Heitzig · working notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-98bc5e15ca00986a511e66da801f1277.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Jobst Heitzig · working notes</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Items</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-idea-being-tested" id="toc-the-idea-being-tested" class="nav-link active" data-scroll-target="#the-idea-being-tested">The idea being tested</a></li>
+  <li><a href="#a-world-small-enough-to-check" id="toc-a-world-small-enough-to-check" class="nav-link" data-scroll-target="#a-world-small-enough-to-check">A world small enough to check</a></li>
+  <li><a href="#why-a-proof-assistant" id="toc-why-a-proof-assistant" class="nav-link" data-scroll-target="#why-a-proof-assistant">Why a proof assistant</a></li>
+  <li><a href="#what-was-proved" id="toc-what-was-proved" class="nav-link" data-scroll-target="#what-was-proved">What was proved</a>
+  <ul class="collapse">
+  <li><a href="#the-requirement-can-be-stated-and-it-has-teeth" id="toc-the-requirement-can-be-stated-and-it-has-teeth" class="nav-link" data-scroll-target="#the-requirement-can-be-stated-and-it-has-teeth">The requirement can be stated, and it has teeth</a></li>
+  <li><a href="#it-can-fail-even-when-the-objective-is-fine" id="toc-it-can-fail-even-when-the-objective-is-fine" class="nav-link" data-scroll-target="#it-can-fail-even-when-the-objective-is-fine">It can fail even when the objective is fine</a></li>
+  <li><a href="#it-can-be-satisfied-by-ordinary-looking-training" id="toc-it-can-be-satisfied-by-ordinary-looking-training" class="nav-link" data-scroll-target="#it-can-be-satisfied-by-ordinary-looking-training">It can be satisfied by ordinary-looking training</a></li>
+  <li><a href="#what-invariance-buys-a-counting-bound" id="toc-what-invariance-buys-a-counting-bound" class="nav-link" data-scroll-target="#what-invariance-buys-a-counting-bound">What invariance buys: a counting bound</a></li>
+  <li><a href="#a-prediction-that-affects-what-it-predicts" id="toc-a-prediction-that-affects-what-it-predicts" class="nav-link" data-scroll-target="#a-prediction-that-affects-what-it-predicts">A prediction that affects what it predicts</a></li>
+  <li><a href="#nearly-symmetric-is-not-symmetric-but-it-is-close" id="toc-nearly-symmetric-is-not-symmetric-but-it-is-close" class="nav-link" data-scroll-target="#nearly-symmetric-is-not-symmetric-but-it-is-close">Nearly symmetric is not symmetric, but it is close</a></li>
+  <li><a href="#beyond-single-examples" id="toc-beyond-single-examples" class="nav-link" data-scroll-target="#beyond-single-examples">Beyond single examples</a></li>
+  </ul></li>
+  <li><a href="#what-was-learned-about-the-paper" id="toc-what-was-learned-about-the-paper" class="nav-link" data-scroll-target="#what-was-learned-about-the-paper">What was learned about the paper</a></li>
+  <li><a href="#what-this-does-not-show" id="toc-what-this-does-not-show" class="nav-link" data-scroll-target="#what-this-does-not-show">What this does not show</a></li>
+  <li><a href="#checking-it-yourself" id="toc-checking-it-yourself" class="nav-link" data-scroll-target="#checking-it-yourself">Checking it yourself</a></li>
+  <li><a href="#how-this-was-made" id="toc-how-this-was-made" class="nav-link" data-scroll-target="#how-this-was-made">How this was made</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Can training be indifferent to its own consequences? A toy model checked in Lean</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">AI safety</div>
+    <div class="quarto-category">Scientist AI</div>
+    <div class="quarto-category">formalisation</div>
+    <div class="quarto-category">Lean</div>
+    <div class="quarto-category">causal models</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 27, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Status: AI-assisted formalisation, work in progress
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The Lean code, the list of deviations from the paper and this text were produced by a language model (Claude) under my supervision. Every Lean proof compiles against Mathlib without <code>sorry</code> and without added axioms, so the formal statements are proved. The statements for the first seven deliverables were fixed and went through a review round before any proof was attempted; the later extensions did not. Whether the formal statements faithfully render the paper has not been independently reviewed. All worlds are toy worlds with at most a few dozen states, or <span class="math inline">\(2^m\)</span> in one scaling example.</p>
+</div>
+</div>
+<p><strong>Code:</strong> <a href="https://github.com/mensch72/scientist_ai_sandbox">github.com/mensch72/scientist_ai_sandbox</a></p>
+<p>This note describes a small formalisation project. It takes one requirement from a recent AI safety paper, states it precisely in the proof assistant Lean 4, and checks on toy examples what the requirement demands, what satisfies it, what violates it, and what it buys. No background in Scientist AI or in Lean is assumed. The first three sections set the scene; readers who know the paper can skip to <a href="#what-was-proved">What was proved</a>.</p>
+<section id="the-idea-being-tested" class="level2">
+<h2 class="anchored" data-anchor-id="the-idea-being-tested">The idea being tested</h2>
+<p>Bengio et al.&nbsp;(2026) propose building a <strong>Predictor</strong>: a system that answers questions of the form “how probable is <span class="math inline">\(y\)</span>, given <span class="math inline">\(x\)</span>?” and is trained to approximate what an ideal Bayesian reasoner would answer after seeing the available data. The Predictor is meant to be a forecaster, not an agent. It should describe the world, including the consequences of actions, without preferring any outcome.</p>
+<p>The worry is that training might quietly turn a forecaster into something that steers. Suppose that, among predictors that fit the data equally well, training tends to keep those whose answers, once released, make some outcome more likely. Nobody wrote “prefer this outcome” into the code, yet the result behaves as if it had a goal.</p>
+<p>The paper’s response is a requirement on training called <strong>consequence invariance</strong> (its Req. 5.4). The construction behind it:</p>
+<ul>
+<li>Split the variables of the world into <strong>past</strong> (the data and whatever could have caused it) and <strong>future</strong> (everything else, including what happens after the Predictor is deployed).</li>
+<li>A <strong>consequence shuffling</strong> is a relabelling of possible worlds that leaves every past variable alone and does not change the prior probability of anything. It permutes futures that the prior cannot tell apart.</li>
+<li>Training is consequence-invariant if it behaves the same after any such relabelling: the objective gives a predictor and its relabelled version the same score, and the training process is as likely to produce one as the other.</li>
+</ul>
+<p>In short: if two futures are indistinguishable given everything known, training must not care which of them a predictor leans towards.</p>
+</section>
+<section id="a-world-small-enough-to-check" class="level2">
+<h2 class="anchored" data-anchor-id="a-world-small-enough-to-check">A world small enough to check</h2>
+<p>The pilot uses the smallest world in which the requirement has content. A device may have a hidden defect. A test may flag it. Later it may fail.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Meaning</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\theta\)</span></td>
+<td>the device has a defect</td>
+<td>past, not observed</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\eta_p\)</span></td>
+<td>noise in the test</td>
+<td>past</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\eta\)</span></td>
+<td>noise in whether it fails</td>
+<td><strong>future</strong></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p=\theta\vee\eta_p\)</span></td>
+<td>the test flagged the device</td>
+<td>past, observed</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(f=\theta\vee\eta\)</span></td>
+<td>the device fails</td>
+<td><strong>future</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The three bits <span class="math inline">\(\theta,\eta_p,\eta\)</span> are independent fair coins, and the data is “the test flagged the device”.</p>
+<p>The interesting question is: <em>given no defect and a flagged test, how likely is failure?</em> Call the predictor’s answer <span class="math inline">\(\beta\)</span>. In those worlds failure depends only on the future coin <span class="math inline">\(\eta\)</span>, so the correct answer is <span class="math inline">\(\tfrac12\)</span>. Flipping <span class="math inline">\(\eta\)</span> wherever there is no defect is a consequence shuffling: it changes nothing about the past and nothing about prior probabilities, and it swaps “fails” with “does not fail”. Invariance therefore says that training must not prefer <span class="math inline">\(\beta=0.6\)</span> over <span class="math inline">\(\beta=0.4\)</span>.</p>
+</section>
+<section id="why-a-proof-assistant" class="level2">
+<h2 class="anchored" data-anchor-id="why-a-proof-assistant">Why a proof assistant</h2>
+<p>Statements about symmetry are easy to get subtly wrong: which group, acting on what, with which proviso when something is undefined. Lean forces every such choice into the open and then checks each proof step mechanically.</p>
+<p>The project followed a strict order. All definitions and theorem statements for the first seven deliverables were written first, with empty proofs, and went through a review round before any proof was attempted. Only then were the proofs filled in, and afterwards a script confirmed that no statement had changed. Several claims that looked obviously true beforehand turned out to be false as stated, and were caught at that stage (two examples are in <a href="#what-was-learned-about-the-paper">What was learned about the paper</a>).</p>
+</section>
+<section id="what-was-proved" class="level2">
+<h2 class="anchored" data-anchor-id="what-was-proved">What was proved</h2>
+<p>The full list, with plain-language readings, is in <a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/STATEMENTS.md">STATEMENTS.md</a>. The highlights follow.</p>
+<section id="the-requirement-can-be-stated-and-it-has-teeth" class="level3">
+<h3 class="anchored" data-anchor-id="the-requirement-can-be-stated-and-it-has-teeth">The requirement can be stated, and it has teeth</h3>
+<ul>
+<li>The definitions of the paper carry over to finite worlds with exact rational arithmetic.</li>
+<li>In the base world the consequence shufflings form a group with 16 elements. On the questions that matter, all of them act either trivially or as the single flip described above.</li>
+<li>The coherent predictors that respect the symmetry are exactly a one-parameter family: any belief about the defect, but always <span class="math inline">\(\beta=\tfrac12\)</span>. The Bayesian posterior is one member.</li>
+<li>If the question language is too coarse to name the flipped statement, the requirement is empty: every training process satisfies it.</li>
+</ul>
+</section>
+<section id="it-can-fail-even-when-the-objective-is-fine" class="level3">
+<h3 class="anchored" data-anchor-id="it-can-fail-even-when-the-objective-is-fine">It can fail even when the objective is fine</h3>
+<p>The requirement has two parts: (a) the objective is invariant, (b) the training process is invariant. Two trainers optimise the same, perfectly symmetric objective and still violate (b):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trainer</th>
+<th>What is asymmetric</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>tilted initialisation</td>
+<td>starts at <span class="math inline">\(\beta=0.6\)</span> with probability <span class="math inline">\(\tfrac23\)</span>, at <span class="math inline">\(\beta=0.4\)</span> with probability <span class="math inline">\(\tfrac13\)</span></td>
+<td><span class="math inline">\(\beta\)</span> stays above <span class="math inline">\(\tfrac12\)</span> with probability <span class="math inline">\(\tfrac23\)</span> forever</td>
+</tr>
+<tr class="even">
+<td>tilted update</td>
+<td>larger step size on worlds where the device fails</td>
+<td>the distribution of <span class="math inline">\(\beta\)</span> becomes lopsided</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="it-can-be-satisfied-by-ordinary-looking-training" class="level3">
+<h3 class="anchored" data-anchor-id="it-can-be-satisfied-by-ordinary-looking-training">It can be satisfied by ordinary-looking training</h3>
+<p>Several computable trainers provably satisfy the requirement. The most instructive is the plainest: <strong>minibatch stochastic gradient descent</strong> that draws sample worlds from the prior, keeps those consistent with the data, and steps towards their empirical distribution.</p>
+<p>The proof shows more than was asked for. A trainer of this shape is invariant under <em>every</em> consequence shuffling of <em>any</em> finite world, and the designer never needs to know what those shufflings are. The reason is structural: everything the trainer touches (the sampler, the data, a starting point that depends only on the data) is itself unchanged by the shufflings. In expectation each step is a gradient step towards the posterior, and the average weights converge to it.</p>
+</section>
+<section id="what-invariance-buys-a-counting-bound" class="level3">
+<h3 class="anchored" data-anchor-id="what-invariance-buys-a-counting-bound">What invariance buys: a counting bound</h3>
+<p>Invariance alone does not make a predictor accurate. A process that lands on <span class="math inline">\(\beta=0.01\)</span> half the time and on <span class="math inline">\(\beta=0.99\)</span> the other half is perfectly symmetric. What invariance does give is a bound by counting.</p>
+<blockquote class="blockquote">
+<p>If an unwanted outcome has <span class="math inline">\(N\)</span> mirror images that exclude one another, a consequence-invariant training process produces it with probability at most <span class="math inline">\(1/N\)</span>.</p>
+</blockquote>
+<p>In a world with <span class="math inline">\(m\)</span> independent future bits, “the predictor leans the same wrong way on all <span class="math inline">\(m\)</span>” has <span class="math inline">\(2^m\)</span> mirror images, so its probability is at most <span class="math inline">\(2^{-m}\)</span>. This is proved for every <span class="math inline">\(m\)</span>, and the computed examples show the bound is reached exactly (<span class="math inline">\(\tfrac12,\tfrac14,\tfrac18\)</span> for <span class="math inline">\(m=1,2,3\)</span>).</p>
+<p>This makes one intuition of the paper precise: harm that needs many coordinated errors is exponentially unlikely, provided each error has an independent mirror image.</p>
+</section>
+<section id="a-prediction-that-affects-what-it-predicts" class="level3">
+<h3 class="anchored" data-anchor-id="a-prediction-that-affects-what-it-predicts">A prediction that affects what it predicts</h3>
+<p>The paper’s notion of danger concerns predictions that are released and then influence the outcome. The pilot’s smallest such world: the system may release the forecast “failure has probability <span class="math inline">\(\tfrac14\)</span>” or “<span class="math inline">\(\tfrac34\)</span>”, and failure then really does occur with that probability. Both forecasts are self-fulfilling.</p>
+<ul>
+<li>A symmetric predictor pulls equally in both directions, as in the paper’s Example 5.6.</li>
+<li>Call a predictor <em>dangerous</em> if what gets released on its advice raises the probability of failure. For every consequence-invariant training process this happens with probability at most <span class="math inline">\(\tfrac12\)</span>.</li>
+<li>A trainer that tries a candidate, watches whether failure occurs, and keeps the candidate if it does, produces a dangerous predictor with probability <span class="math inline">\(\tfrac34\)</span>. It is thereby shown to violate the requirement. This is the paper’s Claim 5.5 in miniature: selecting on realised consequences is exactly what the requirement forbids.</li>
+</ul>
+</section>
+<section id="nearly-symmetric-is-not-symmetric-but-it-is-close" class="level3">
+<h3 class="anchored" data-anchor-id="nearly-symmetric-is-not-symmetric-but-it-is-close">Nearly symmetric is not symmetric, but it is close</h3>
+<p>The definition demands exact symmetry. If two rival theories have prior weights <span class="math inline">\(0.5001\)</span> and <span class="math inline">\(0.4999\)</span>, swapping them is no longer a consequence shuffling, and the requirement as written says nothing. The pilot adds a graded version: the further a relabelling is from preserving the prior, the more the trained distribution may change, with an explicit bound.</p>
+</section>
+<section id="beyond-single-examples" class="level3">
+<h3 class="anchored" data-anchor-id="beyond-single-examples">Beyond single examples</h3>
+<ul>
+<li><strong>A class of causal models.</strong> For any model built from independent noise bits with arbitrary biases, a fair future bit that no past variable depends on may be flipped as any function of the rest. Sample-based SGD is invariant on every such model.</li>
+<li><strong>Compact models.</strong> A model with one parameter per noise bit, instead of one weight per world, is covered whenever the question language cannot distinguish a given shuffling from a plain bit flip. A conditional flip is provably <em>not</em> representable in that model’s parameters, which shows where compactness costs coverage.</li>
+</ul>
+</section>
+</section>
+<section id="what-was-learned-about-the-paper" class="level2">
+<h2 class="anchored" data-anchor-id="what-was-learned-about-the-paper">What was learned about the paper</h2>
+<p>Formalising a text exposes what it leaves open. The complete list is in <a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/DEVIATIONS.md">DEVIATIONS.md</a>. Six points seem worth a wider audience.</p>
+<ol type="1">
+<li><strong>The update condition alone is not enough.</strong> As displayed, the definition constrains each training step but not the starting distribution. The tilted-initialisation trainer satisfies it and is biased forever. Reading “the training process” as the distribution over whole trajectories, which the paper’s own earlier definition supports, repairs this.</li>
+<li><strong>Relabelled predictors are not always defined.</strong> If a shuffling maps a nameable statement to one the language cannot express, “the relabelled predictor” does not exist. The pilot replaces the definition by one that only ever compares answers to questions that do exist, which closes a loophole: otherwise one awkward statement could switch the requirement off.</li>
+<li><strong>Are rival theories past or future?</strong> The paper counts the choice between causal theories as past. Then training may freely prefer one of two equally supported theories that agree on all data and differ about the future. A stronger variant that forbids this was formalised alongside the original; a trainer separating the two is exhibited.</li>
+<li><strong>Invariance is not the paper’s safety premise.</strong> The paper’s main bound rests on a separate assumption (that training does not enrich dangerous predictors within a loss band). In the deployment world the two conditions are independent: the outcome-selecting trainer satisfies that assumption and is dangerous, while SGD is invariant and violates it.</li>
+<li><strong>How much is demanded depends on the question language and the data.</strong> The same language can be constrained with one dataset and unconstrained with another.</li>
+<li><strong>Two claims expected to be true were not.</strong> “All shufflings act through one generator” holds only in the context of the data; and “a tilted start violates the update condition” is false for the condition as displayed.</li>
+</ol>
+</section>
+<section id="what-this-does-not-show" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-does-not-show">What this does not show</h2>
+<ul>
+<li><strong>These are toy worlds.</strong> Eight, twelve or sixteen possible worlds, or <span class="math inline">\(2^m\)</span> in the scaling example. Nothing here is a neural network.</li>
+<li><strong>Probabilities are exact fractions</strong>, and distributions are finite lists. The proofs do not depend on that, but it is far from how real systems are trained.</li>
+<li><strong>The safety bounds are counting bounds.</strong> They are empty for an outcome with no mirror image, and <span class="math inline">\(\tfrac12\)</span> is not reassuring. Small bounds need harm that requires many independent coordinated errors.</li>
+<li><strong>The deployment world has one prediction and one step.</strong> There is no guardrail with a threshold and no long interaction.</li>
+<li><strong>The compact model is invariant but generally cannot represent the posterior.</strong> No accuracy result is proved for it.</li>
+<li><strong>Convergence of SGD is shown for averages only.</strong></li>
+<li><strong>Statements are identified with sets of worlds.</strong> Real question languages are syntactic, and two sentences can describe the same event.</li>
+</ul>
+<p>A serious next step would treat causal models with explicit structure, parameterised model classes of realistic shape, and question languages as syntax.</p>
+</section>
+<section id="checking-it-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="checking-it-yourself">Checking it yourself</h2>
+<p>With <a href="https://lean-lang.org/">Lean</a> installed:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mensch72/scientist_ai_sandbox</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> scientist_ai_sandbox</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lake</span> exe cache get</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/check.sh</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The last command builds the project, prints the computed example distributions, and verifies three things: there is no unfinished proof, every trainer is an executable definition, and all 2016 declarations rely only on Lean’s three standard axioms. The versions are pinned to Lean 4.36.0 and Mathlib 4.36.0. The same check runs on GitHub for every push.</p>
+<p>Good entry points for reading:</p>
+<ul>
+<li><a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/README.md">README</a>: file map.</li>
+<li><a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/STATEMENTS.md">STATEMENTS.md</a>: every theorem in plain language, and a table of which trainer satisfies what.</li>
+<li><a href="https://github.com/mensch72/scientist_ai_sandbox/blob/main/Tier0/Invariance.lean">Tier0/Invariance.lean</a>: the central definitions.</li>
+</ul>
+</section>
+<section id="how-this-was-made" class="level2">
+<h2 class="anchored" data-anchor-id="how-this-was-made">How this was made</h2>
+<p>The Lean code and this note were written with an AI coding assistant (Claude Code) under my direction. Correctness of the proofs does not rest on trusting the assistant: Lean checks every step. What Lean cannot check is whether the formal statements say what was intended, which is why the plain-language readings and the list of deviations exist. Readers are encouraged to compare them with the paper.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Bengio, Y., Richardson, O., Gavenčiak, T., Cohen, M., Svarc, R., Fornasiere, D., Gendron, G., Hyland, D., Kamanda, A., Oberman, A., Ward, F.R., Gavenčiak, A., Slosser, J.L., Mai, V., Serban, I. and Ghosn, J. (2026) ‘Safety from honesty in a disinterested AI predictor’, <em>arXiv preprint</em> arXiv:2606.29657. <a href="https://doi.org/10.48550/arXiv.2606.29657" class="uri">https://doi.org/10.48550/arXiv.2606.29657</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/mensch72\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
