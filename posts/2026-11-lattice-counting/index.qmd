@@ -1,0 +1,58 @@
+---
+title: "Counting distributive and modular lattices with a frontier transfer matrix"
+date: 2026-11-27
+status: "AI-assisted · draft · submitted to arXiv; new values cross-checked by machine against known values, duality and brute force"
+categories: [order theory, lattices, enumeration, OEIS]
+---
+
+::: {.callout-warning appearance="simple"}
+## Status: AI-assisted preprint
+
+The method, programs, proofs and text were produced by a language model (Claude) under my supervision, and the preprint has been submitted to arXiv.
+The new numbers are supported by the checks listed below; the proofs have not yet been through peer review.
+:::
+
+**Preprint:** [PDF, 14 pages](lattice-counting.pdf) · **Code, data and b-files:** [github.com/mensch72/counting](https://github.com/mensch72/counting/tree/ccr-67b9de01-rsv0od) (branch `ccr-67b9de01-rsv0od`)
+
+## Idea
+
+Earlier counts of unlabelled lattices generate the lattices one at a time.
+Here a graded lattice is built rank layer by rank layer, and all lower parts that look the same from above are merged into one state:
+
+- for a distributive lattice $J(P)$, the state after rank $r$ is the poset of those elements of $P$ that lie in some but not all down-sets of size $r$, with the symmetry group induced on it;
+- for a modular lattice, it is the poset of pairwise meets of the elements of rank $r$.
+
+These states determine all continuations up to isomorphism, so the work grows with the number of states rather than with the number of lattices.
+For modular lattices a bound based on self-duality prunes further.
+
+## Results
+
+| Object | OEIS | Previously known | Now |
+|---|---|---|---|
+| Distributive lattices | A006982 | $n \le 60$ | $n \le 160$ |
+| Vertically indecomposable distributive | A072361 | $n \le 60$ | $n \le 160$ |
+| Modular lattices | A006981 | $n \le 40$ | $n \le 38$ reproduced in 142 min on one core |
+| Semimodular lattices | A229202 | $n \le 25$ | $n = 26, 27$ |
+
+For example, $d(61) = 1\,398\,297\,238\,937\,456$, and the 60 previously known distributive values take 0.1 s.
+New semimodular values: $a(26) = 13\,759\,007\,833$, $a(27) = 49\,997\,352\,868$.
+
+With layers of bounded size the transfer matrix becomes a finite automaton.
+Collatz–Wielandt bounds on it, checked in exact integer arithmetic, give certified lower bounds on the exponential growth rates:
+
+| Growth rate | Previous | New |
+|---|---|---|
+| vertically indecomposable distributive | 1.7250 | 1.7265363 |
+| all distributive | 1.84 | 1.84337061 |
+| vertically indecomposable modular | 2.3122 | 2.3951 |
+
+As by-products, the supplement extends A072407 to $n \le 160$ and adds terms to A186808.
+
+## Checks
+
+The new values agree with all previously known terms (including the tables of Kohonen) and pass duality checks.
+They also agree with brute force over all posets on at most 11 points, and two independent programs agree on the distributive counts.
+
+## Citation
+
+Heitzig, J. (2026) *Counting distributive and modular lattices with a frontier transfer matrix*. Preprint, submitted to arXiv (math.CO).
