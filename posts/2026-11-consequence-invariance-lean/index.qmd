@@ -482,7 +482,7 @@ And its unfounded belief about the past is not harmless for the future: it decid
 
 Three cautions.
 
-- In the eight-world toy example the data-only requirement adds nothing. The questions that can be asked split the six worlds consistent with the data into blocks of one, one and four worlds, and a relabelling can only exchange the two single worlds, which is the mirror map. (This argument is on paper; it is not formalised.)
+- In the eight-world toy example the data-only requirement adds nothing. The questions that can be asked split the six worlds consistent with the data into blocks of one, one and four worlds, and a relabelling can only exchange the two single worlds, which is the mirror map. This is proved: any training process that meets the paper's requirement there also meets the data-only one.
 - The stronger requirement is no longer about consequences only. It asks training to be neutral between everything that the prior and the data cannot tell apart. Whatever the designers know about the unobserved past then has to be written into the prior and must not sit in the training procedure.
 - Like the original, it speaks only about worlds whose prior probabilities are exactly equal. Under a prior based on description length that is not a rare coincidence: theories of equal length are tied exactly.
 
@@ -551,7 +551,18 @@ Two honest remarks.
 The bound is loose, as the numbers show.
 And it grows with the number of simulated worlds used, so after long training it says nothing.
 That is partly unavoidable for a bound of this kind: if the prior really gives one theory more weight, a trainer that simulates the prior often enough will pick that up, as it should.
-A better form of graded requirement is suggested [near the end](#possible-improvements-over-the-paper).
+**A second graded version, with bounds that do not grow.**
+The project also grades the requirement in a way that fits a length-based prior better.
+Instead of asking how distinguishable the two *distributions* of answers are, it bounds how far apart the *answers themselves* can be, and it measures the mismatch by a ratio.
+Say that a relabelling has ratio $\rho$ if it changes the prior probability of every world by at most the factor $\rho$, up or down.
+Exchanging two theories whose descriptions differ in length by one bit has ratio $2$.
+
+- *The correct answers.* If a relabelling fixes the data and has ratio $\rho$, then the posterior's answers to a question and to its mirror image differ by at most the factor $\rho^2$. The same holds for the odds. For $\rho=1$ this is the paper's Proposition 5.3.
+- *Training on observed data.* Started from the prior, the trainer on observed data stays within the same factor $\rho^2$ in every run and at every step. It never shows more asymmetry than the correct answers do.
+- *Training on simulated worlds.* Here the statement is about averages over runs: at every step, the asymmetry of the average weights is a fraction of the posterior's, and that fraction grows from zero towards one. So it never exceeds the posterior's asymmetry, however long training runs. For single runs no such bound is proved.
+- *A rule that picks the shorter theory.* It satisfies no bound of this kind, for any factor.
+
+In the example with one bit of difference, where the prior weights are $\tfrac23$ and $\tfrac13$, the trainer on observed data answers $\tfrac23$ and $\tfrac13$ for the two theories. The ratio is $2$, within the proved bound of $4$.
 
 ## Beyond single examples
 
@@ -657,10 +668,11 @@ They are proposals to examine, not established results about realistic systems: 
    A harmful outcome and its mirror image seldom have exactly the same probability, and mirror-image theories seldom have the same length.
    In those cases the requirement as stated is silent.
    A graded version would limit how differently training may treat two statements by how far they are from being exact mirror images.
-   For theories under a length-based prior there is a natural measure, the difference in description length: the log-odds that training gives to two mirror-image theories should differ by at most a constant times their difference in length.
-   The posterior meets this with the constant 2, by a short argument, and that constant is the benchmark: a larger one means that training *amplifies* an asymmetry of the prior.
-   A rule such as "go with the shorter theory" has no finite constant.
-   *Status: a first version is formalised, namely closeness in distribution for the simulation-based trainer, with bounds that are loose and grow with the length of training. The form suggested here, a bound on the answers themselves that holds however long training runs, is argued on paper only.*
+   A form that fits a length-based prior: if a relabelling fixes the data and changes every prior probability by at most the factor $\rho$, then training's answers to a question and to its mirror image should differ by at most the factor $\rho^{L}$.
+   For mirror-image theories, $\rho$ is two to the power of their difference in description length, so in log-odds the allowed asymmetry is $L$ times that difference.
+   The posterior meets this with $L=2$, and that is the benchmark: a larger $L$ means that training *amplifies* an asymmetry of the prior.
+   A rule such as "go with the shorter theory" has no finite $L$.
+   *Status: formalised for the posterior, and for the trainer on observed data in every run and at every step, both with $L=2$. For the simulation-based trainer it is formalised for averages over runs only; a bound for single runs that holds however long training runs is open. An earlier version, closeness of the distributions of answers, is also formalised but grows with the length of training.*
 
 6. **Make the counting bound the stated quantitative content of the requirement.**
    The paper mentions in passing that protection grows with the number of mirror images.
@@ -695,7 +707,7 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The last command builds the project, prints the example distributions quoted in this note, and verifies three things: no proof is unfinished, every trainer is a program that actually runs, and all 2311 definitions and theorems rely only on Lean's three standard axioms.
+The last command builds the project, prints the example distributions quoted in this note, and verifies three things: no proof is unfinished, every trainer is a program that actually runs, and all 2376 definitions and theorems rely only on Lean's three standard axioms.
 The versions are pinned to Lean 4.36.0 and Mathlib 4.36.0.
 The same check runs on GitHub for every change.
 
