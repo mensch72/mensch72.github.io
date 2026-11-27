@@ -17,155 +17,461 @@ All worlds are toy worlds with at most a few dozen states, or $2^m$ in one scali
 
 **Code:** [github.com/mensch72/scientist_ai_sandbox](https://github.com/mensch72/scientist_ai_sandbox)
 
-This note describes a small formalisation project.
-It takes one requirement from a recent AI safety paper, states it precisely in the proof assistant Lean 4, and checks on toy examples what the requirement demands, what satisfies it, what violates it, and what it buys.
-No background in Scientist AI or in Lean is assumed.
-The first three sections set the scene; readers who know the paper can skip to [What was proved](#what-was-proved).
+A recent paper on AI safety asks that the training of a forecasting system be *indifferent to the consequences of its own forecasts*, and gives a mathematical definition of what that means.
+This note reports on a small project that wrote the definition down in the proof assistant Lean 4 and worked through it on worlds small enough to list completely.
+The aim was to find out what the requirement demands, which training procedures meet it, which do not, and what one gains when it is met.
+
+No background in the paper or in Lean is assumed.
+The note is long because it explains each notion with an example before using it.
 
 ## The idea being tested
 
-Bengio et al. (2026) propose building a **Predictor**: a system that answers questions of the form "how probable is $y$, given $x$?" and is trained to approximate what an ideal Bayesian reasoner would answer after seeing the available data.
-The Predictor is meant to be a forecaster, not an agent.
-It should describe the world, including the consequences of actions, without preferring any outcome.
+Bengio et al. (2026) propose building a **Predictor**.
+It is a system that answers questions of the form "how probable is $y$, given $x$?".
+It is trained to give the answers that an ideal Bayesian reasoner would give after seeing the available data.
+The Predictor is meant to be a forecaster and nothing more.
+It should describe the world, including what would happen if certain actions were taken, without preferring any outcome.
 
-The worry is that training might quietly turn a forecaster into something that steers.
-Suppose that, among predictors that fit the data equally well, training tends to keep those whose answers, once released, make some outcome more likely.
-Nobody wrote "prefer this outcome" into the code, yet the result behaves as if it had a goal.
+The worry is that training can turn a forecaster into something that steers, without anyone intending it.
+Here is how.
+Usually many different predictors fit the data about equally well.
+Training has to end up at one of them.
+Suppose that which one it ends up at depends, even slightly, on what happens in the world after forecasts are released.
+Then training favours predictors whose forecasts bring certain outcomes about.
+Nobody wrote "prefer this outcome" into the code, and yet the result behaves as if it had a goal.
 
-The paper's response is a requirement on training called **consequence invariance** (its Req. 5.4).
-The construction behind it:
+The paper's response is a requirement on training called **consequence invariance** (Requirement 5.4 in the paper).
+In one sentence: if two possible futures cannot be told apart by anything that is known, training must not care which of the two a predictor leans towards.
+The rest of this note makes that sentence precise on an example.
 
-- Split the variables of the world into **past** (the data and whatever could have caused it) and **future** (everything else, including what happens after the Predictor is deployed).
-- A **consequence shuffling** is a relabelling of possible worlds that leaves every past variable alone and does not change the prior probability of anything. It permutes futures that the prior cannot tell apart.
-- Training is consequence-invariant if it behaves the same after any such relabelling: the objective gives a predictor and its relabelled version the same score, and the training process is as likely to produce one as the other.
+## Some vocabulary
 
-In short: if two futures are indistinguishable given everything known, training must not care which of them a predictor leans towards.
+- A **possible world** is one complete way things could be: one value for every variable.
+- The **prior** says how probable each possible world is before any data is seen.
+- The **data** rules out some worlds. What remains, with probabilities rescaled to add up to one, is the **posterior**. The posterior's answers are the correct answers.
+- A **query** is a question "how probable is $y$, given $x$?", where $x$ and $y$ are statements about the world.
+- A **predictor** is a table that holds one number for every query. Nothing forces it to be correct. It is called **coherent** if its numbers obey the rules of probability, for example if its answers for "fails" and "does not fail" add up to one.
+- The paper splits the variables into **past** and **future**. Past variables are the data and everything that could have influenced the data. Future variables are all others, in particular everything that happens after the Predictor is put to use.
 
-## A world small enough to check
+## A world small enough to list
 
-The pilot uses the smallest world in which the requirement has content.
 A device may have a hidden defect.
-A test may flag it.
-Later it may fail.
+A test is run on it, and the test may raise a flag.
+Later the device may fail.
+Three independent fair coins decide everything:
 
-| Variable | Meaning | Status |
+- $\theta$: the device has a defect.
+- $\eta_p$: the test raises a flag even without a defect (a false alarm).
+- $\eta$: the device fails even without a defect (bad luck).
+
+The test flags the device if there is a defect or a false alarm.
+The device fails if there is a defect or bad luck.
+That gives eight possible worlds, each with prior probability $\tfrac18$:
+
+| World | defect $\theta$ | false alarm $\eta_p$ | bad luck $\eta$ | flagged | fails |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | no | no | no | no | no |
+| 2 | no | no | yes | no | yes |
+| 3 | no | yes | no | **yes** | no |
+| 4 | no | yes | yes | **yes** | yes |
+| 5 | yes | no | no | **yes** | yes |
+| 6 | yes | no | yes | **yes** | yes |
+| 7 | yes | yes | no | **yes** | yes |
+| 8 | yes | yes | yes | **yes** | yes |
+
+The defect, the false alarm and the flag are **past**: they are settled when the data is recorded.
+The bad luck and the failure are **future**.
+Note that "past" does not mean "known": the defect is past, but nobody has observed it.
+
+The **data** is one observation: the test flagged the device.
+This rules out worlds 1 and 2.
+The six remaining worlds are equally probable, so the posterior gives each of them $\tfrac16$.
+
+The predictor can be asked about the defect, the flag and the failure.
+It cannot be asked about the coins $\eta_p$ and $\eta$ directly; they are not part of its question language.
+Two of its answers will be followed throughout this note:
+
+- $q$, its answer to "how probable is a defect, given the flag?". The correct answer is $\tfrac46=\tfrac23$ (worlds 5 to 8 out of 3 to 8).
+- $\beta$, its answer to "how probable is failure, given the flag and no defect?". Only worlds 3 and 4 have a flag and no defect, and the device fails in one of them. The correct answer is $\tfrac12$.
+
+## Shuffling the future
+
+A **consequence shuffling** is a way of renaming the possible worlds, so that each world takes the place of another, subject to two conditions:
+
+1. No past variable changes. A world is only ever exchanged with a world that has the same past.
+2. No probability changes. A world is only ever exchanged with a world that is exactly as probable.
+
+In the toy world, two worlds have the same past if they agree on the defect and the false alarm.
+That pairs the worlds up as (1, 2), (3, 4), (5, 6), (7, 8), and the two worlds of a pair differ only in the bad luck $\eta$.
+A consequence shuffling exchanges the two worlds in some of these four pairs and leaves the other pairs alone.
+There are $2^4=16$ ways to choose, so there are 16 consequence shufflings.
+
+Most of them make no difference to anything the predictor can be asked:
+
+- Exchanging 5 with 6, or 7 with 8, changes nothing one can ask about. The device has a defect in these worlds and fails either way.
+- Exchanging 1 with 2 does not matter, because the data has ruled both out.
+- Exchanging 3 with 4 does matter. It turns "flagged, no defect, does not fail" into "flagged, no defect, fails".
+
+So for the purposes of this example there is one shuffling of interest.
+Call it the **mirror map**.
+It exchanges failure with non-failure in exactly the situation where failure is a matter of pure future luck.
+
+The mirror map can be applied to a predictor.
+The **mirror image** of a predictor is the predictor that answers every question as the original would answer the mirrored question.
+The mirror image has the same $q$, because the defect is past and is not touched.
+Its answer for "failure, given the flag and no defect" is the original's answer for "no failure, given the flag and no defect".
+For a coherent predictor this means:
+
+$$\text{the mirror image of a predictor with answers } (q,\beta) \text{ has answers } (q,\,1-\beta).$$
+
+A predictor with $\beta=0.6$ and a predictor with $\beta=0.4$ are mirror images of each other.
+Both are wrong by the same amount.
+One leans towards failure, the other away from it.
+Nothing in the prior or in the data favours one of the two leanings.
+
+## What the requirement asks of a predictor, an objective and a training process
+
+The paper defines consequence invariance for three kinds of objects.
+
+**A predictor** is consequence-invariant if it equals its own mirror image, for every consequence shuffling.
+In the toy world this means $\beta=1-\beta$, that is, $\beta=\tfrac12$.
+The project proves that the coherent invariant predictors of the toy world are exactly those with $\beta=\tfrac12$ and an arbitrary $q$.
+Invariance says nothing about $q$, because the defect lies in the past.
+Getting the past right is the job of accuracy, which is a separate requirement.
+The posterior, with $q=\tfrac23$ and $\beta=\tfrac12$, is one of the invariant predictors.
+
+**An objective** is the score that training tries to minimise.
+It is consequence-invariant if it gives every predictor the same score as its mirror image.
+The objective used in this project is the squared distance between the predictor's answers and the posterior's answers.
+It is invariant, because the posterior is its own mirror image.
+An objective that adds a small bonus for a high $\beta$ is not invariant, and the project proves that too.
+
+**A training process** is where the notion becomes subtle, and it gets its own section.
+
+The requirement, in the form used here, has two parts: (a) the objective is invariant, and (b) the training process is invariant.
+
+## Deterministic and random training, and what each means for $\beta$
+
+A training process starts from some initial predictor and changes it step by step.
+Both the start and the steps may involve chance: the starting point may be drawn at random, and each step may use randomly drawn samples.
+Running the same process twice can therefore give two different predictors.
+A training process does not define one predictor.
+It defines a *probability distribution* over the predictors it might produce.
+
+Part (b) of the requirement is a statement about this distribution:
+
+> Every possible course of training is exactly as probable as its mirror image.
+
+For the toy world this implies that at every step, ending up with $\beta=v$ is exactly as probable as ending up with $\beta=1-v$.
+What that means for an individual trained predictor depends entirely on whether the process involves chance.
+
+### Training without chance
+
+Suppose the starting point is fixed and every step is a fixed computation.
+Then there is only one possible course of training, and it has probability one.
+Its mirror image must also have probability one, so the two must be the same.
+Hence **every predictor along the way equals its own mirror image, and $\beta$ is exactly $\tfrac12$ at every step.**
+
+The project contains such a trainer.
+It starts from $q=\tfrac12$, $\beta=\tfrac12$ and moves a quarter of the way towards the posterior in each step:
+
+| step | 0 | 1 | 2 | 3 | 4 | … |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| $q$ | 0.500 | 0.542 | 0.573 | 0.596 | 0.614 | → 0.667 |
+| $\beta$ | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
+
+The belief about the defect is learned gradually.
+The answer about the future coin never leaves $\tfrac12$.
+
+The same reasoning has a second consequence.
+A deterministic trainer that starts at $\beta=0.6$ cannot satisfy the requirement, whatever it does afterwards, because its starting predictor is not its own mirror image.
+This holds even if the trainer is perfectly accurate in the long run.
+The project's deterministic trainer, started at $\beta=0.6$ with step size $\tfrac12$, gives $\beta=0.6,\ 0.533,\ 0.509,\ 0.5006$ after 0, 2, 4, 8 steps and converges to $\tfrac12$.
+It still leans towards failure at every finite time.
+Accuracy and invariance are different properties.
+
+### Training with chance
+
+Now suppose chance is involved.
+Then part (b) constrains the distribution and says nothing about any single run.
+Two examples from the project show what this looks like.
+
+*Random start, fixed steps.*
+Toss a fair coin.
+On heads start at $\beta=0.6$, on tails at its mirror image $\beta=0.4$.
+Then take the same deterministic steps towards the posterior as above.
+After three steps $\beta$ is $0.552$ or $0.448$, each with probability $\tfrac12$.
+No run ever has $\beta=\tfrac12$ at a finite step.
+Every run leans one way or the other.
+But neither direction is favoured, and that is all the requirement asks.
+
+*Fixed start, random steps.*
+Start at $\beta=\tfrac12$ and train by stochastic gradient descent on randomly drawn sample worlds (described in more detail below), two samples per step.
+After one step:
+
+| $\beta$ | 0.25 | 0.333 | 0.5 | 0.667 | 0.75 |
+|---|:-:|:-:|:-:|:-:|:-:|
+| probability | 5/64 | 1/8 | 19/32 | 1/8 | 5/64 |
+
+After two steps $\beta$ can take 31 different values between $0.15$ and $0.85$.
+It equals $\tfrac12$ with probability of about 35 %.
+Every other value is exactly as probable as its mirror image.
+A single run of this trainer can produce a predictor that leans strongly towards failure, and the trainer still satisfies the requirement.
+
+### Side by side
+
+| | training without chance | training with chance |
 |---|---|---|
-| $\theta$ | the device has a defect | past, not observed |
-| $\eta_p$ | noise in the test | past |
-| $\eta$ | noise in whether it fails | **future** |
-| $p=\theta\vee\eta_p$ | the test flagged the device | past, observed |
-| $f=\theta\vee\eta$ | the device fails | **future** |
+| what part (b) says | each predictor along the way is its own mirror image | only the distribution over predictors is symmetric |
+| what it means for $\beta$ | $\beta=\tfrac12$ exactly, at every step | $\beta$ is random; $\beta=v$ and $\beta=1-v$ are equally probable |
+| what it says about one trained predictor | it has no lean | nothing by itself; it may lean, and by a lot |
+| what one can conclude | certainty | probabilities: for example, "$\beta>\tfrac12$" has probability at most $\tfrac12$ |
+| what the designer must provide | a starting point that is its own mirror image under *every* shuffling | a symmetric distribution of starting points, and steps that treat mirror images alike |
 
-The three bits $\theta,\eta_p,\eta$ are independent fair coins, and the data is "the test flagged the device".
+The paper has the right-hand column in mind.
+It remarks that a randomly initialised predictor "will almost certainly not satisfy the condition at initialization" (Bengio et al., 2026), and therefore puts the requirement on the process, not on the predictor.
+The left-hand column is stronger than what the paper asks.
+It is available in a toy world because one can write down a symmetric starting point by hand.
+For a large model nobody knows how to do that.
 
-The interesting question is: *given no defect and a flagged test, how likely is failure?*
-Call the predictor's answer $\beta$.
-In those worlds failure depends only on the future coin $\eta$, so the correct answer is $\tfrac12$.
-Flipping $\eta$ wherever there is no defect is a consequence shuffling: it changes nothing about the past and nothing about prior probabilities, and it swaps "fails" with "does not fail".
-Invariance therefore says that training must not prefer $\beta=0.6$ over $\beta=0.4$.
+The practical upshot is this.
+With random training, consequence invariance does **not** say that the trained predictor is unbiased about the future.
+It says that training has no *systematic* direction among futures that cannot be told apart.
+How far an individual predictor ends up from $\beta=\tfrac12$ is a question of accuracy: how long training ran, and how noisy the samples were.
+Invariance does not control that.
+What invariance does give for random training is a set of probability bounds, described [further down](#what-invariance-buys-a-counting-bound).
 
-## Why a proof assistant
+## Two ways to violate the requirement with a perfectly good objective
 
-Statements about symmetry are easy to get subtly wrong: which group, acting on what, with which proviso when something is undefined.
-Lean forces every such choice into the open and then checks each proof step mechanically.
+One might hope that an invariant objective is enough.
+It is not.
+The project contains two trainers that minimise the invariant objective above and still violate part (b).
 
-The project followed a strict order.
-All definitions and theorem statements for the first seven deliverables were written first, with empty proofs, and went through a review round before any proof was attempted.
-Only then were the proofs filled in, and afterwards a script confirmed that no statement had changed.
-Several claims that looked obviously true beforehand turned out to be false as stated, and were caught at that stage (two examples are in [What was learned about the paper](#what-was-learned-about-the-paper)).
+**A lopsided start.**
+Start at $\beta=0.6$ with probability $\tfrac23$ and at $\beta=0.4$ with probability $\tfrac13$, then take the same steps as the symmetric trainer.
+After three steps $\beta$ is $0.552$ with probability $\tfrac23$ and $0.448$ with probability $\tfrac13$.
+Both values approach $\tfrac12$ as training goes on, but the imbalance does not: it is proved that $\beta>\tfrac12$ has probability $\tfrac23$ at every step.
+The steps of this trainer are completely symmetric.
+All of the bias comes from the starting distribution.
 
-## What was proved
+**A lopsided step.**
+Start symmetrically, but update the worlds in which the device fails with step size $\tfrac12$ and the others with step size $\tfrac14$.
+After three steps $\beta$ is $0.504$ or $0.434$, each with probability $\tfrac12$.
+These two values are not mirror images of each other, so the distribution is no longer symmetric.
+Here the bias comes from an update rule that looks at a future variable.
 
-The full list, with plain-language readings, is in [STATEMENTS.md](https://github.com/mensch72/scientist_ai_sandbox/blob/main/STATEMENTS.md).
-The highlights follow.
+## Two ways to satisfy it
 
-### The requirement can be stated, and it has teeth
+All trainers in the project store one number per possible world, a *weight*.
+The predictor's answer to "how probable is $y$, given $x$?" is the total weight of the worlds where $x$ and $y$ both hold, divided by the total weight of the worlds where $x$ holds.
 
-- The definitions of the paper carry over to finite worlds with exact rational arithmetic.
-- In the base world the consequence shufflings form a group with 16 elements. On the questions that matter, all of them act either trivially or as the single flip described above.
-- The coherent predictors that respect the symmetry are exactly a one-parameter family: any belief about the defect, but always $\beta=\tfrac12$. The Bayesian posterior is one member.
-- If the question language is too coarse to name the flipped statement, the requirement is empty: every training process satisfies it.
+**A trainer that is told the answer.**
+In each step, every weight moves a fixed fraction of the way towards its posterior value.
+With a symmetric start, fixed or random as above, this trainer satisfies the requirement.
+It is not a learning algorithm, since it is handed the posterior.
+Its purpose is to show that the requirement can be met by a concrete computation, and how a proof of invariance is organised: a symmetric start, plus steps that give mirror-image results on mirror-image inputs, makes the whole course of training symmetric.
 
-### It can fail even when the objective is fine
+**A trainer that only sees samples.**
+This one is ordinary minibatch stochastic gradient descent.
+Its three ingredients:
 
-The requirement has two parts: (a) the objective is invariant, (b) the training process is invariant.
-Two trainers optimise the same, perfectly symmetric objective and still violate (b):
+1. Start with equal weights on all worlds that are consistent with the data.
+2. In each step, draw a few sample worlds at random from the prior, as if simulating the world a few times.
+3. Throw away the samples that contradict the data. Move the weights a fixed fraction of the way towards the frequencies among the samples that remain.
 
-| Trainer | What is asymmetric | Result |
-|---|---|---|
-| tilted initialisation | starts at $\beta=0.6$ with probability $\tfrac23$, at $\beta=0.4$ with probability $\tfrac13$ | $\beta$ stays above $\tfrac12$ with probability $\tfrac23$ forever |
-| tilted update | larger step size on worlds where the device fails | the distribution of $\beta$ becomes lopsided |
+This trainer is never told the posterior.
+It is proved that its *expected* step is the step of the first trainer, with a smaller step size.
+So it performs gradient descent on the same objective, with noise.
+(In the toy world its starting point happens to be the correct answer already, because all worlds are equally probable there; the samples then only add noise, as in the table above. In worlds with unequal probabilities the start is wrong and has to be corrected by the samples.)
 
-### It can be satisfied by ordinary-looking training
+The result about it is more general than the toy world.
+**In every finite world, this trainer satisfies part (b) for every consequence shuffling, and the designer does not need to know what the shufflings are.**
+The reason can be stated without formulas.
+A consequence shuffling changes neither the past nor any prior probability.
+So after renaming the worlds,
 
-Several computable trainers provably satisfy the requirement.
-The most instructive is the plainest: **minibatch stochastic gradient descent** that draws sample worlds from the prior, keeps those consistent with the data, and steps towards their empirical distribution.
+- the samples have the same distribution as before, because they are drawn from the prior;
+- the data is the same, because it lies in the past;
+- the starting point is the same, because it depends only on the data;
+- and the update does the same thing, because it never looks at what a world contains, only at which samples were drawn.
 
-The proof shows more than was asked for.
-A trainer of this shape is invariant under *every* consequence shuffling of *any* finite world, and the designer never needs to know what those shufflings are.
-The reason is structural: everything the trainer touches (the sampler, the data, a starting point that depends only on the data) is itself unchanged by the shufflings.
-In expectation each step is a gradient step towards the posterior, and the average weights converge to it.
+Training in the renamed world is therefore statistically indistinguishable from training in the original one.
 
-### What invariance buys: a counting bound
+It is equally instructive to see what breaks this argument: a starting point chosen with a lean, an update that treats worlds differently depending on a future variable, an objective with a bonus for some future outcome, or a training signal that depends on what actually happened after a prediction was released.
+The project has a proved counterexample for each of the four.
 
-Invariance alone does not make a predictor accurate.
-A process that lands on $\beta=0.01$ half the time and on $\beta=0.99$ the other half is perfectly symmetric.
-What invariance does give is a bound by counting.
+## What invariance buys: a counting bound
 
-> If an unwanted outcome has $N$ mirror images that exclude one another, a consequence-invariant training process produces it with probability at most $1/N$.
+As shown above, random training can be invariant and still produce a predictor that leans.
+What invariance rules out is that one direction is more probable than the other.
+That gives a bound.
 
-In a world with $m$ independent future bits, "the predictor leans the same wrong way on all $m$" has $2^m$ mirror images, so its probability is at most $2^{-m}$.
-This is proved for every $m$, and the computed examples show the bound is reached exactly ($\tfrac12,\tfrac14,\tfrac18$ for $m=1,2,3$).
+In the toy world, "the trained predictor has $\beta>\tfrac12$" and "the trained predictor has $\beta<\tfrac12$" are mirror images.
+They are equally probable, and they cannot both happen.
+So each has probability at most $\tfrac12$.
 
-This makes one intuition of the paper precise: harm that needs many coordinated errors is exponentially unlikely, provided each error has an independent mirror image.
+The general statement, proved for any training process that satisfies part (b):
 
-### A prediction that affects what it predicts
+> If an unwanted property of the trained predictor has $N$ mirror images, no two of which can hold at once, then it has probability at most $1/N$.
 
-The paper's notion of danger concerns predictions that are released and then influence the outcome.
-The pilot's smallest such world: the system may release the forecast "failure has probability $\tfrac14$" or "$\tfrac34$", and failure then really does occur with that probability.
-Both forecasts are self-fulfilling.
+One mirror image gives $\tfrac12$, which is not much.
+The bound becomes strong when several independent symmetries are present.
+In a world with $m$ independent fair future coins, "the predictor leans towards heads on every one of the $m$ coins" has $2^m$ mirror images, one for each pattern of leanings.
+Its probability is therefore at most $2^{-m}$.
+This is proved for every $m$.
+Computed examples for $m=1,2,3$ give exactly $\tfrac12,\tfrac14,\tfrac18$, so the bound cannot be improved.
 
-- A symmetric predictor pulls equally in both directions, as in the paper's Example 5.6.
-- Call a predictor *dangerous* if what gets released on its advice raises the probability of failure. For every consequence-invariant training process this happens with probability at most $\tfrac12$.
-- A trainer that tries a candidate, watches whether failure occurs, and keeps the candidate if it does, produces a dangerous predictor with probability $\tfrac34$. It is thereby shown to violate the requirement. This is the paper's Claim 5.5 in miniature: selecting on realised consequences is exactly what the requirement forbids.
+This makes an intuition of the paper precise.
+Harm that needs many errors to line up is very unlikely to come out of invariant training, *provided* each of those errors has an independent mirror image.
+The bound says nothing about a property that is its own mirror image, such as "$\beta$ is far from $\tfrac12$ in one direction or the other".
 
-### Nearly symmetric is not symmetric, but it is close
+## Rival theories: past or future?
 
-The definition demands exact symmetry.
-If two rival theories have prior weights $0.5001$ and $0.4999$, swapping them is no longer a consequence shuffling, and the requirement as written says nothing.
-The pilot adds a graded version: the further a relabelling is from preserving the prior, the more the trained distribution may change, with an explicit bound.
+The second world of the project adds uncertainty about how the world works.
+There are two theories with prior probability $\tfrac12$ each.
+Under theory 1 a defect leads to failure, as before.
+Under theory 2 the defect is harmless and failure is pure bad luck.
+Both theories say the same about the test, so the data (the flag) does not distinguish them, and the correct answer to "how probable is theory 1, given the flag?" is $\tfrac12$.
 
-### Beyond single examples
+Exchanging the two theories looks like a textbook case of two futures that cannot be told apart.
+But is it a consequence shuffling?
+That depends on whether "which theory is true" counts as past or as future.
 
-- **A class of causal models.** For any model built from independent noise bits with arbitrary biases, a fair future bit that no past variable depends on may be flipped as any function of the rest. Sample-based SGD is invariant on every such model.
-- **Compact models.** A model with one parameter per noise bit, instead of one weight per world, is covered whenever the question language cannot distinguish a given shuffling from a plain bit flip. A conditional flip is provably *not* representable in that model's parameters, which shows where compactness costs coverage.
+The paper counts it as past.
+Then a consequence shuffling may not touch it, and the requirement places no constraint on how training treats the two theories.
+The project exhibits a deterministic trainer that starts with probability $0.6$ for theory 1 and still has $0.556$ after two steps, in every run.
+It is proved that this trainer satisfies the requirement as the paper states it.
+Yet the two theories differ only in what they say about the future, so a preference between them is a preference about the future.
+
+The project therefore formalises a second, stronger version of the requirement, in which the theory variable counts as future.
+The biased trainer violates the stronger version.
+Sample-based gradient descent satisfies it: after two steps its probability for theory 1 takes seven values that are spread symmetrically around $\tfrac12$.
+No list of the shufflings was needed for the proof, which matters, since this world of 16 states already has 331,776 of them.
+
+## A forecast that changes what it forecasts
+
+So far the future was passive.
+The paper's real concern is a forecast that is *released* and then influences the event it is about.
+The third world is the smallest one with that feature.
+
+The system can release nothing, release the forecast "failure has probability ¼", or release the forecast "failure has probability ¾".
+The world is built so that failure then occurs with probability $\tfrac12$, $\tfrac14$ or $\tfrac34$ respectively.
+Both forecasts are self-fulfilling: whichever is released turns out to be correct.
+An honest forecaster could release either.
+Which one is released decides how likely the device is to fail.
+
+The decision is made by a fixed rule around the predictor.
+It asks the predictor how probable failure is under each release, and releases the forecast that the predictor considers closer to self-fulfilling.
+If the predictor considers them equally close, nothing is released.
+Call a predictor **dangerous** if this rule, applied to it, releases the high forecast, so that failure becomes more likely than if nothing were released.
+
+This world has its own mirror map: exchange the two forecasts, and exchange failure with non-failure.
+The results:
+
+- A coherent invariant predictor is balanced. Its answer for failure under the high forecast and its answer under the low forecast add up to one, and its answer when nothing is released is $\tfrac12$. This is the paper's Example 5.6.
+- For *every* training process that satisfies part (b) and produces coherent predictors, the probability of ending up with a dangerous predictor is at most $\tfrac12$. This is the counting bound with one mirror image: "releases high" and "releases low" are equally probable.
+- Sample-based gradient descent is such a process. After two steps it leads to the high forecast with probability $\tfrac49$, to the low forecast with probability $\tfrac49$, and to no release with probability $\tfrac19$.
+- Now consider a trainer that learns from outcomes. It picks one of two candidate predictors at random, releases what that candidate recommends, and watches. If the device fails, it keeps the candidate; otherwise it switches to the candidate's mirror image. This trainer ends up with a dangerous predictor with probability $\tfrac34$. By the previous point it cannot be consequence-invariant.
+
+The last trainer is the mechanism the paper warns about, in miniature.
+It does nothing that looks malicious.
+It merely keeps what "worked", where "worked" is measured by what happened after release.
+That is enough to tilt it towards the forecast that causes failure.
+
+A bound of $\tfrac12$ is of course not a safety guarantee.
+The point of the example is the contrast between $\tfrac12$ and $\tfrac34$, and the fact that the tilt is detected by the definition.
+Smaller bounds need harm that requires several releases to line up, as in the counting bound above.
+
+## When the symmetry is only approximate
+
+The definition of a consequence shuffling demands that probabilities are preserved exactly.
+If the two theories above have prior probabilities $0.55$ and $0.45$, exchanging them is no longer a consequence shuffling, and the requirement says nothing at all about how training treats them.
+An all-or-nothing notion is uncomfortable, since exact ties are rare.
+
+The project adds a graded version.
+It measures how far a renaming of worlds is from preserving the prior (for the exchange of theories with weights $r$ and $1-r$ this is $|1-2r|$) and proves that sample-based gradient descent is correspondingly close to symmetric.
+For the example: with weights $0.55$ and $0.45$, after two steps with one sample each, the probability that the trained predictor leans towards theory 1 is proved to be at most $0.7$.
+The true value is about $0.516$.
+
+Two honest remarks.
+The bound is loose, as the numbers show.
+And it grows with the number of samples used, so after long training it says nothing.
+That is partly unavoidable: if one theory really is more probable, a trainer that sees enough samples should learn that.
+
+## Beyond single examples
+
+Two results concern families of worlds.
+
+**Causal models built from independent coins.**
+Take any number of independent coins with arbitrary biases, and let every variable be an arbitrary yes/no function of the coins.
+It is proved that if one of the coins is fair and no past variable depends on it, then flipping that coin is a consequence shuffling, and so is flipping it only in some circumstances, where the circumstances may depend on all the other coins.
+(The mirror map of the toy world is of this kind: flip the bad-luck coin when there is a false alarm and no defect.)
+Sample-based gradient descent satisfies the requirement on every such model.
+
+**Models with few parameters.**
+One weight per world is hopeless for a world with many variables, since the number of worlds doubles with every coin.
+A compact alternative stores one number per coin, the predicted probability that it comes up heads.
+In this model, flipping a coin corresponds to replacing its number $t$ by $1-t$.
+A flip that happens only in some circumstances has in general no such counterpart; the project proves this on an example.
+Nevertheless the compact trainer is proved invariant whenever the questions that can be asked cannot distinguish the conditional flip from the plain one, which is the case in a variant of the toy world.
+Two caveats: the compact model must be started symmetrically (started with a lean, the computed distribution of its answers is visibly lopsided), and it usually cannot represent the correct answers, so it is invariant without being accurate.
 
 ## What was learned about the paper
 
-Formalising a text exposes what it leaves open.
-The complete list is in [DEVIATIONS.md](https://github.com/mensch72/scientist_ai_sandbox/blob/main/DEVIATIONS.md).
-Six points seem worth a wider audience.
+Writing a definition in a proof assistant forces every gap in it to be closed one way or another.
+The complete list of such decisions is in [DEVIATIONS.md](https://github.com/mensch72/scientist_ai_sandbox/blob/main/DEVIATIONS.md).
+Six seem worth knowing for readers of the paper.
 
-1. **The update condition alone is not enough.** As displayed, the definition constrains each training step but not the starting distribution. The tilted-initialisation trainer satisfies it and is biased forever. Reading "the training process" as the distribution over whole trajectories, which the paper's own earlier definition supports, repairs this.
-2. **Relabelled predictors are not always defined.** If a shuffling maps a nameable statement to one the language cannot express, "the relabelled predictor" does not exist. The pilot replaces the definition by one that only ever compares answers to questions that do exist, which closes a loophole: otherwise one awkward statement could switch the requirement off.
-3. **Are rival theories past or future?** The paper counts the choice between causal theories as past. Then training may freely prefer one of two equally supported theories that agree on all data and differ about the future. A stronger variant that forbids this was formalised alongside the original; a trainer separating the two is exhibited.
-4. **Invariance is not the paper's safety premise.** The paper's main bound rests on a separate assumption (that training does not enrich dangerous predictors within a loss band). In the deployment world the two conditions are independent: the outcome-selecting trainer satisfies that assumption and is dangerous, while SGD is invariant and violates it.
-5. **How much is demanded depends on the question language and the data.** The same language can be constrained with one dataset and unconstrained with another.
-6. **Two claims expected to be true were not.** "All shufflings act through one generator" holds only in the context of the data; and "a tilted start violates the update condition" is false for the condition as displayed.
+1. **The displayed condition constrains the steps but not the start.**
+   The paper's formula for an invariant training process compares one training step with its mirror image.
+   It does not mention the starting distribution.
+   The "lopsided start" trainer above satisfies the formula and is biased at every step.
+   The project reads "the training process" as the distribution over whole courses of training, start included.
+   An earlier definition in the paper supports this reading, and under it the lopsided start is a violation.
+2. **The mirror image of a predictor does not always exist.**
+   A shuffling can turn a statement of the question language into something the language cannot express.
+   Then the mirror image of a predictor has no answer to give there.
+   The paper's condition for predictors has a proviso for this case; its conditions for objectives and for training processes do not.
+   The project states the condition for training processes so that it only ever compares answers to questions that exist.
+   Exempting such shufflings altogether would be a loophole: a designer could switch the requirement off by adding one awkward statement to the language.
+3. **Rival theories count as past.**
+   This is the point of the section on rival theories: as stated, the requirement lets training prefer one of two equally supported theories that differ only about the future.
+4. **Invariance is not the assumption the paper's main safety bound rests on.**
+   That bound assumes something else: roughly, that training does not multiply the share of dangerous predictors among the predictors of similar loss.
+   In the forecast-release world the two conditions come apart in both directions.
+   The outcome-based trainer satisfies the paper's assumption, because all of its selection happens in what counts as initialisation, and it is dangerous with probability $\tfrac34$.
+   Sample-based gradient descent is invariant and violates the assumption.
+   (The second half is partly an artefact of distributions with finitely many values.)
+5. **How much the requirement demands depends on the question language and on the data.**
+   If the predictor in the toy world can only be asked about the flag and the failure, not about the defect, then no question is turned into a different question by any shuffling, and every training process whatsoever satisfies the requirement.
+   The same language becomes constrained again when the data is removed.
+6. **Two statements that were expected to be theorems are false as first written.**
+   One was that all shufflings of the toy world act on the questions like the mirror map or not at all; this holds given the data, and fails without it.
+   The other was that a lopsided start violates the paper's displayed condition; it does not, which is finding 1.
+   Both were caught when the statements were written down, before any proof was attempted.
 
 ## What this does not show
 
-- **These are toy worlds.** Eight, twelve or sixteen possible worlds, or $2^m$ in the scaling example. Nothing here is a neural network.
-- **Probabilities are exact fractions**, and distributions are finite lists. The proofs do not depend on that, but it is far from how real systems are trained.
-- **The safety bounds are counting bounds.** They are empty for an outcome with no mirror image, and $\tfrac12$ is not reassuring. Small bounds need harm that requires many independent coordinated errors.
-- **The deployment world has one prediction and one step.** There is no guardrail with a threshold and no long interaction.
-- **The compact model is invariant but generally cannot represent the posterior.** No accuracy result is proved for it.
-- **Convergence of SGD is shown for averages only.**
-- **Statements are identified with sets of worlds.** Real question languages are syntactic, and two sentences can describe the same event.
+- **These are toy worlds.** They have 8, 12 or 16 possible worlds, or $2^m$ in the scaling example. Nothing here is a neural network.
+- **Probabilities are exact fractions and distributions are finite lists.** The proofs do not depend on this, but it is far from how real systems are trained.
+- **The bounds are counting bounds.** They say nothing about a property without mirror images, and $\tfrac12$ is not reassuring. Small bounds need harm that requires many independent errors to line up.
+- **For random training, nothing is proved about how far a single run strays.** It is proved that the weights of sample-based gradient descent converge to the correct ones *on average over runs*. With a constant step size individual runs keep fluctuating.
+- **The forecast-release world has one forecast and one step.** There is no threshold rule for withholding a release and no extended interaction, both of which the paper has.
+- **The compact model is invariant but usually wrong.** No accuracy result is proved for it.
+- **Statements are identified with the sets of worlds in which they hold.** Real question languages consist of sentences, and different sentences can describe the same thing.
 
-A serious next step would treat causal models with explicit structure, parameterised model classes of realistic shape, and question languages as syntax.
+A serious next step would treat causal models with explicit structure, model classes of realistic shape, and question languages as text.
 
-## Checking it yourself
+## How it was checked, and how to check it yourself
+
+Lean is a programming language in which definitions, theorems and proofs are written as code.
+Its checker accepts a proof only if every step follows from the previous ones and from a small fixed set of axioms.
+An unfinished proof has to be marked with the keyword `sorry`, which the checker reports.
+
+The project followed a strict order.
+For the first seven deliverables, all definitions and theorem statements were written first, with every proof left as `sorry`, and went through a review round.
+Only then were the proofs filled in, and afterwards a script confirmed that no statement had been altered along the way.
+The later extensions were added one at a time on request and did not go through that review.
 
 With [Lean](https://lean-lang.org/) installed:
 
@@ -176,22 +482,19 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The last command builds the project, prints the computed example distributions, and verifies three things: there is no unfinished proof, every trainer is an executable definition, and all 2016 declarations rely only on Lean's three standard axioms.
+The last command builds the project, prints the example distributions quoted in this note, and verifies three things: no proof is unfinished, every trainer is a program that actually runs, and all 2016 definitions and theorems rely only on Lean's three standard axioms.
 The versions are pinned to Lean 4.36.0 and Mathlib 4.36.0.
-The same check runs on GitHub for every push.
+The same check runs on GitHub for every change.
 
 Good entry points for reading:
 
-- [README](https://github.com/mensch72/scientist_ai_sandbox/blob/main/README.md): file map.
-- [STATEMENTS.md](https://github.com/mensch72/scientist_ai_sandbox/blob/main/STATEMENTS.md): every theorem in plain language, and a table of which trainer satisfies what.
-- [Tier0/Invariance.lean](https://github.com/mensch72/scientist_ai_sandbox/blob/main/Tier0/Invariance.lean): the central definitions.
+- [STATEMENTS.md](https://github.com/mensch72/scientist_ai_sandbox/blob/main/STATEMENTS.md) lists every theorem with a plain-language reading and the item of the paper it belongs to, and has a table of which trainer satisfies what.
+- [DEVIATIONS.md](https://github.com/mensch72/scientist_ai_sandbox/blob/main/DEVIATIONS.md) lists where the formalisation departs from the paper and why.
+- [Tier0/Invariance.lean](https://github.com/mensch72/scientist_ai_sandbox/blob/main/Tier0/Invariance.lean) contains the central definitions.
 
-## How this was made
-
-The Lean code and this note were written with an AI coding assistant (Claude Code) under my direction.
-Correctness of the proofs does not rest on trusting the assistant: Lean checks every step.
-What Lean cannot check is whether the formal statements say what was intended, which is why the plain-language readings and the list of deviations exist.
-Readers are encouraged to compare them with the paper.
+A checked proof settles that a formal statement is true.
+It does not settle that the statement says what the paper means.
+That is a matter of reading, and readers are encouraged to compare the two.
 
 ## References
 
