@@ -427,6 +427,7 @@ Both theories say the same about the test, so the data (the flag) does not disti
 Exchanging the two theories looks like a textbook case of two futures that cannot be told apart.
 But is it a consequence shuffling?
 That depends on whether "which theory is true" counts as past or as future.
+(The equal prior weights are not an artificial assumption. Under a prior that weights theories by the length of their description, as the paper suggests, two theories of equal length are tied exactly.)
 
 The paper counts it as past.
 Then a consequence shuffling may not touch it, and the requirement places no constraint on how training treats the two theories.
@@ -483,7 +484,7 @@ Three cautions.
 
 - In the eight-world toy example the data-only requirement adds nothing. The questions that can be asked split the six worlds consistent with the data into blocks of one, one and four worlds, and a relabelling can only exchange the two single worlds, which is the mirror map. (This argument is on paper; it is not formalised.)
 - The stronger requirement is no longer about consequences only. It asks training to be neutral between everything that the prior and the data cannot tell apart. Whatever the designers know about the unobserved past then has to be written into the prior and must not sit in the training procedure.
-- Like the original, it depends on exact ties in the prior.
+- Like the original, it speaks only about worlds whose prior probabilities are exactly equal. Under a prior based on description length that is not a rare coincidence: theories of equal length are tied exactly.
 
 ## A forecast that changes what it forecasts
 
@@ -521,19 +522,36 @@ Smaller bounds need harm that requires several releases to line up, as in the co
 
 ## When the symmetry is only approximate
 
-The definition of a consequence shuffling demands that probabilities are preserved exactly.
-If the two theories above have prior probabilities $0.55$ and $0.45$, exchanging them is no longer a consequence shuffling, and the requirement says nothing at all about how training treats them.
-An all-or-nothing notion is uncomfortable, since exact ties are rare.
+The requirement compares two statements only if some shuffling carries the one *exactly* onto the other.
+What if two futures are almost, but not exactly, equally probable?
 
-The project adds a graded version.
-It measures how far a renaming of worlds is from preserving the prior (for the exchange of theories with weights $r$ and $1-r$ this is $|1-2r|$) and proves that the simulation-based trainer is correspondingly close to symmetric.
-For the example: with weights $0.55$ and $0.45$, after two steps with one simulated world each, the probability that the trained predictor leans towards theory 1 is proved to be at most $0.7$.
+It helps to see first where exact symmetry can be expected, and where not.
+The prior that the paper has in mind is itself highly symmetric, in two ways.
+
+- **Noise.** The paper takes the noise variables to be independent fair coins. Every rearrangement of the future coins that leaves the past alone is then an exact consequence shuffling. There are enormously many.
+- **Theories.** The paper suggests a prior that prefers shorter descriptions: a theory written as a program of length $\ell$ gets weight proportional to $2^{-\ell}$. Two programs of the same length are then *exactly* tied, and two of different lengths differ by at least a factor of two. Near-ties such as $0.5001$ against $0.4999$ cannot occur between two programs.
+
+So it is not the prior that tends to be only nearly symmetric.
+What is rarely exact is the match between the two statements one would like to compare.
+
+- **Outcomes of unequal probability.** Suppose that under the accepted theory the device fails with probability $0.49$. No shuffling carries "fails" onto "does not fail", because a shuffling changes no probability. The best an exact shuffling can do is to carry "fails" onto most of "does not fail", and the remainder is not something the question language can name.
+- **Mirror-image theories of unequal length.** "Fails" and "does not fail" do not have the same length. Two theories that are mirror images of each other therefore usually get weights that differ by a power of two.
+- **Theories that can be written in many ways.** One and the same theory is expressed by many different programs. Its total weight is a sum of powers of two, and two such sums can be nearly equal without being equal.
+
+In all three cases the requirement as stated says nothing at all.
+
+The project adds a graded version for one way of measuring the mismatch.
+It takes a relabelling that does carry the one statement onto the other, measures how far that relabelling is from preserving the prior, and proves that the simulation-based trainer is correspondingly close to symmetric.
+The worked example uses two theories with prior weights $0.55$ and $0.45$, for which the measure is $0.1$.
+(With a length-based prior such weights could only arise in the third of the three ways above; the numbers were chosen for simplicity.)
+After two steps with one simulated world each, the probability that the trained predictor leans towards theory 1 is proved to be at most $0.7$.
 The true value is about $0.516$.
 
 Two honest remarks.
 The bound is loose, as the numbers show.
 And it grows with the number of simulated worlds used, so after long training it says nothing.
-That is partly unavoidable: if the prior really gives one theory more weight, a trainer that simulates the prior often enough will pick that up, as it should.
+That is partly unavoidable for a bound of this kind: if the prior really gives one theory more weight, a trainer that simulates the prior often enough will pick that up, as it should.
+A better form of graded requirement is suggested [near the end](#possible-improvements-over-the-paper).
 
 ## Beyond single examples
 
@@ -634,9 +652,15 @@ They are proposals to examine, not established results about realistic systems: 
    *Status: formalised for one weight per world; open for realistic models.*
 
 5. **Grade the requirement instead of making it all-or-nothing.**
-   Exact ties in the prior are rare, and the requirement as stated is silent about a symmetry that holds to within a fraction of a percent.
-   One can measure how far a relabelling is from preserving the prior and require training to be correspondingly close to symmetric.
-   *Status: formalised with explicit error bounds for the simulation-based trainer. The bounds are loose and grow with the length of training. A bound that stays small however long training runs would be the real goal, and it is not proved.*
+   The prior the paper has in mind has exact symmetries in abundance: fair noise coins, and exact ties between theories of equal length.
+   What is rarely exact is the match between the two statements one wants to compare.
+   A harmful outcome and its mirror image seldom have exactly the same probability, and mirror-image theories seldom have the same length.
+   In those cases the requirement as stated is silent.
+   A graded version would limit how differently training may treat two statements by how far they are from being exact mirror images.
+   For theories under a length-based prior there is a natural measure, the difference in description length: the log-odds that training gives to two mirror-image theories should differ by at most a constant times their difference in length.
+   The posterior meets this with the constant 2, by a short argument, and that constant is the benchmark: a larger one means that training *amplifies* an asymmetry of the prior.
+   A rule such as "go with the shorter theory" has no finite constant.
+   *Status: a first version is formalised, namely closeness in distribution for the simulation-based trainer, with bounds that are loose and grow with the length of training. The form suggested here, a bound on the answers themselves that holds however long training runs, is argued on paper only.*
 
 6. **Make the counting bound the stated quantitative content of the requirement.**
    The paper mentions in passing that protection grows with the number of mirror images.
