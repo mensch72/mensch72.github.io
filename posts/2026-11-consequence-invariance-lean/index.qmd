@@ -559,10 +559,12 @@ Exchanging two theories whose descriptions differ in length by one bit has ratio
 
 - *The correct answers.* If a relabelling fixes the data and has ratio $\rho$, then the posterior's answers to a question and to its mirror image differ by at most the factor $\rho^2$. The same holds for the odds. For $\rho=1$ this is the paper's Proposition 5.3.
 - *Training on observed data.* Started from the prior, the trainer on observed data stays within the same factor $\rho^2$ in every run and at every step. It never shows more asymmetry than the correct answers do.
-- *Training on simulated worlds.* Here the statement is about averages over runs: at every step, the asymmetry of the average weights is a fraction of the posterior's, and that fraction grows from zero towards one. So it never exceeds the posterior's asymmetry, however long training runs. For single runs no such bound is proved.
+- *Training on simulated worlds, on average.* At every step, the asymmetry of the weights averaged over runs is a fraction of the posterior's, and that fraction grows from zero towards one. So it never exceeds the posterior's asymmetry, however long training runs.
+- *Training on simulated worlds, run by run.* Pair up two runs so that, whenever possible, they draw simulated worlds that are relabellings of each other. Then the weights of the first run, relabelled, stay close to the weights of the second: the expected sum of the absolute differences of their weights never exceeds a fixed bound. The bound is the same at every step, it is proportional to the mismatch when the mismatch is small, and it is zero for an exact shuffling. This replaces the growing bound above by one that does not grow.
 - *A rule that picks the shorter theory.* It satisfies no bound of this kind, for any factor.
 
 In the example with one bit of difference, where the prior weights are $\tfrac23$ and $\tfrac13$, the trainer on observed data answers $\tfrac23$ and $\tfrac13$ for the two theories. The ratio is $2$, within the proved bound of $4$.
+In the earlier example with weights $0.55$ and $0.45$, the run-by-run bound for training on simulated worlds is about $0.31$, on a scale where two weight vectors can be at most $2$ apart. The computed distance of the two paired runs is $0.045$ after one step and $0.082$ after two.
 
 ## Beyond single examples
 
@@ -672,7 +674,7 @@ They are proposals to examine, not established results about realistic systems: 
    For mirror-image theories, $\rho$ is two to the power of their difference in description length, so in log-odds the allowed asymmetry is $L$ times that difference.
    The posterior meets this with $L=2$, and that is the benchmark: a larger $L$ means that training *amplifies* an asymmetry of the prior.
    A rule such as "go with the shorter theory" has no finite $L$.
-   *Status: formalised for the posterior, and for the trainer on observed data in every run and at every step, both with $L=2$. For the simulation-based trainer it is formalised for averages over runs only; a bound for single runs that holds however long training runs is open. An earlier version, closeness of the distributions of answers, is also formalised but grows with the length of training.*
+   *Status: formalised for the posterior, and for the trainer on observed data in every run and at every step, both with $L=2$. For the simulation-based trainer two statements that hold however long training runs are formalised: one for averages over runs, and one for single runs, as a bound on how far apart the weights of two paired runs can be. The latter is additive, not of the ratio form above, and it is about weights; a version for the probability that an answer leans by more than a given margin is open. An earlier version, closeness of the distributions of answers, is also formalised but grows with the length of training.*
 
 6. **Make the counting bound the stated quantitative content of the requirement.**
    The paper mentions in passing that protection grows with the number of mirror images.
@@ -707,7 +709,7 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The last command builds the project, prints the example distributions quoted in this note, and verifies three things: no proof is unfinished, every trainer is a program that actually runs, and all 2376 definitions and theorems rely only on Lean's three standard axioms.
+The last command builds the project, prints the example distributions quoted in this note, and verifies three things: no proof is unfinished, every trainer is a program that actually runs, and all 2469 definitions and theorems rely only on Lean's three standard axioms.
 The versions are pinned to Lean 4.36.0 and Mathlib 4.36.0.
 The same check runs on GitHub for every change.
 
