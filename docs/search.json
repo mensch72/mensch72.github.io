@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Working notes",
     "section": "",
-    "text": "Things I have worked on, many with substantial AI assistance, and of varying maturity. Each item states its status and how far its results have been checked.\n\n\n\n\n\n\n   \n     \n     \n       Order By\n       Default\n         \n          Date - Oldest\n        \n         \n          Date - Newest\n        \n         \n          Title\n        \n     \n  \n    \n      \n      \n    \n\n\n\n\n\nDate\n\n\nTitle\n\n\nStatus\n\n\nCategories\n\n\n\n\n\n\n2026-11-27\n\n\nCounting lattices, 25 years on\n\n\nAI-assisted · draft · submitted to arXiv; new values cross-checked by machine against known values, duality and brute force\n\n\norder theory, lattices, enumeration, OEIS, history\n\n\n\n\n2026-11-19\n\n\nCooperate only with verifiably power-preserving agents: a sketch\n\n\nAI-assisted · sketch · nothing proved; literature claims not independently checked\n\n\nopen-source game theory, cooperative AI, AI safety, empowerment\n\n\n\n\n2026-11-18\n\n\nSteerability of a robot fleet by one overseer\n\n\nAI-assisted · sketch · proofs not checked by a human; inequalities tested numerically on random instances\n\n\nAI safety, empowerment, axiomatic approach, game theory\n\n\n\n\n2026-11-18\n\n\nDo LLM agents choose MaxParC? A replication of our voting lab experiment with open-weight models\n\n\nAI-assisted · draft · analysis re-run from the archived data; code, coding and text not checked by a human\n\n\nsocial choice, voting, experiments, LLM agents\n\n\n\n\n2026-11-17\n\n\nUnstated voters: how recent voting papers state their behavioural assumptions\n\n\nAI-assisted · draft · evidence quotes machine-checked; codes not yet checked by a human\n\n\nsocial choice, computational social choice, voting, meta-research\n\n\n\n\n2026-08-18\n\n\nDoes the grand coalition form?\n\n\nAI-assisted · work in progress · Lean formalization under way\n\n\ngame theory, coalition formation, cooperative games\n\n\n\n\n\nNo matching items"
+    "text": "Things I have worked on, many with substantial AI assistance, and of varying maturity. Each item states its status and how far its results have been checked.\n\n\n\n\n\n\n   \n     \n     \n       Order By\n       Default\n         \n          Date - Oldest\n        \n         \n          Date - Newest\n        \n         \n          Title\n        \n     \n  \n    \n      \n      \n    \n\n\n\n\n\nDate\n\n\nTitle\n\n\nStatus\n\n\nCategories\n\n\n\n\n\n\n2026-11-27\n\n\nMy thesis on distance functions, checked in Lean\n\n\nAI-assisted · work in progress · all Lean proofs compile without sorry or added axioms; statements, discrepancy list and this text not independently reviewed\n\n\ntopology, distance functions, formalisation, Lean\n\n\n\n\n2026-11-27\n\n\nCounting lattices, 25 years on\n\n\nAI-assisted · draft · submitted to arXiv; new values cross-checked by machine against known values, duality and brute force\n\n\norder theory, lattices, enumeration, OEIS, history\n\n\n\n\n2026-11-19\n\n\nCooperate only with verifiably power-preserving agents: a sketch\n\n\nAI-assisted · sketch · nothing proved; literature claims not independently checked\n\n\nopen-source game theory, cooperative AI, AI safety, empowerment\n\n\n\n\n2026-11-18\n\n\nSteerability of a robot fleet by one overseer\n\n\nAI-assisted · sketch · proofs not checked by a human; inequalities tested numerically on random instances\n\n\nAI safety, empowerment, axiomatic approach, game theory\n\n\n\n\n2026-11-18\n\n\nDo LLM agents choose MaxParC? A replication of our voting lab experiment with open-weight models\n\n\nAI-assisted · draft · analysis re-run from the archived data; code, coding and text not checked by a human\n\n\nsocial choice, voting, experiments, LLM agents\n\n\n\n\n2026-11-17\n\n\nUnstated voters: how recent voting papers state their behavioural assumptions\n\n\nAI-assisted · draft · evidence quotes machine-checked; codes not yet checked by a human\n\n\nsocial choice, computational social choice, voting, meta-research\n\n\n\n\n2026-08-18\n\n\nDoes the grand coalition form?\n\n\nAI-assisted · work in progress · Lean formalization under way\n\n\ngame theory, coalition formation, cooperative games\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/2026-11-maxparc-llm-replication/index.html",
@@ -40,6 +40,167 @@
     "title": "Do LLM agents choose MaxParC? A replication of our voting lab experiment with open-weight models",
     "section": "Citation",
     "text": "Citation\nHeitzig, J. (2026) Do LLM agents choose MaxParC? A replication of our voting lab experiment with open-weight models. Draft note. Available at: https://mensch72.github.io/posts/2026-11-maxparc-llm-replication/.\nOriginal study: Heitzig, J., Simmons, F.W. and Constantino, S.M. (2024) ‘Fair group decisions via non-deterministic proportional consensus’, Social Choice and Welfare, 64(1–2), pp. 345–371. Available at: https://doi.org/10.1007/s00355-024-01524-3."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html",
+    "href": "posts/2026-11-distance-topology-lean/index.html",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "",
+    "text": "Status: AI-assisted formalisation, work in progress\n\n\n\nThe Lean code, the list of discrepancies and this note were produced by a language model (Claude) under my supervision. Every Lean proof compiles against Mathlib without sorry and without added axioms, so the formal statements are proved. Whether each formal statement faithfully renders the thesis, and the remarks marked “on paper”, has not been independently reviewed.\nCode: github.com/mensch72/distance- (branch ccr-93f1a421-i9o0sy; the repository is private at the time of writing)"
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#what-this-is",
+    "href": "posts/2026-11-distance-topology-lean/index.html#what-this-is",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "What this is",
+    "text": "What this is\nMy doctoral thesis, Distance and Topology: Back to the Roots of Topology with a General Concept of Distance (Universität Hannover), treats distance functions \\(d\\colon X^2\\to M\\) with values in an arbitrary quasi-ordered monoid, required only to satisfy \\(d(x,x)=0\\) and \\(d(x,z)\\le d(x,y)+d(y,z)\\). It has 154 pages, and until now none of it had been checked by machine.\nThis autumn I asked a language model to formalise it in Lean 4 with Mathlib. The result so far: 1285 declarations covering most numbered statements of Chapters 1 to 6. Proofs that the thesis only cites enter as explicit hypotheses, not as axioms. A statement-by-statement table, including what is still open, is in the repository’s README.\nThe more interesting output is what did not go through as written."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#statements-that-are-false-as-stated",
+    "href": "posts/2026-11-distance-topology-lean/index.html#statements-that-are-false-as-stated",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "Statements that are false as stated",
+    "text": "Statements that are false as stated\nEach of these has a counterexample checked in Lean, and a corrected version that is proved.\n\n\n\n\n\n\n\n\nStatement\nProblem\nRepair\n\n\n\n\nProp. 2.9 (5): homometries are the maps with a calibration\nfails if the target monoid is only quasi-ordered\nholds for partially ordered targets\n\n\nCor. 2.5 (2): contractive maps between set-function distances\na non-constant, non-identity contractive map on three points\nholds if \\(\\nu(X\\setminus\\{y\\})&gt;0\\) for all \\(y\\)\n\n\nThm 2.15, (a) ⇒ (b): homometries between abelian ℓ-groups force a cardinal decomposition of the codomain\n\\(h(r)=r\\cdot\\mathrm{id}\\) from \\(\\mathbb R\\) into \\(C(\\mathbb R)\\)\nthe map decomposes: \\(h=h(0)+c_+-c_-\\) with disjoint ℓ-homomorphisms\n\n\nProp. 4.10: a Lipschitz constant for dually weak homometries\nwrong for pairs at negative distance\nholds for words of non-negative length; Thm 4.12 survives\n\n\nThm 5.19, case 3: the space \\(W\\) is a \\(T_1\\) \\((C,\\to)\\)-completion for \\(C\\subseteq\\ell\\exists\\forall\\forall\\exists\\)\na sequence alternating between a new point and an old one has no limit\nholds for \\(C\\subseteq\\ell\\exists\\forall\\exists\\forall\\)\n\n\nProp. 6.1 (Banach’s fixed point theorem for distance spaces)\nfalse unless the Lipschitz map \\(L\\colon M\\to M\\) is isotone\nholds for isotone \\(L\\)\n\n\nLemma 6.3 (point-free analogue; Lemma 6.4 shares the step, without a separate counterexample)\nthe same defect\nboth hold for isotone \\(K\\)\n\n\n\nOne more is wrong only in its last sentence, with an example on paper and not in Lean: in Thm 1.9, the “norm” \\(w_p(\\cdot)^{-1}\\) on the quotient vector space is not an ultra-metric, because the valuation becomes negative there and inversion does not reverse the order across \\(0\\). The valuation itself behaves as claimed."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#statements-that-need-more-than-they-say",
+    "href": "posts/2026-11-distance-topology-lean/index.html#statements-that-need-more-than-they-say",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "Statements that need more than they say",
+    "text": "Statements that need more than they say\n\nProp. 2.1 needs injectivity resp. surjectivity; Lemma 2.17 needs \\(f(0)\\ge 0\\); Prop. 2.9 (1) needs the translation map to respect \\(\\sim\\).\nProp. 6.1, existence: uniqueness of limits needs an idempotent zero-filter, a co-quantale, or a totally ordered \\(M\\). Whether it holds in general is open.\nThm 6.6 (Sine–Soardi): the proof uses more than the statement provides (an isotone \\(\\varphi\\) with \\(\\varphi\\varphi\\beta\\le\\beta\\), a least element, exact hyperconvexity).\nThm 5.19, cases 1 and 2: the proof needs the net selection \\(C\\) to be stable under passing to cofinal subnets and under isometric embeddings; “a class of nets” does not say so.\nThm 6.9: condition (iii) has “upper” and “lower” exchanged relative to what the proof uses, and \\(X\\) must be non-empty.\nObs. 5.9: the order on the index set must compare triples, not pairs."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#statements-that-hold-in-a-stronger-form",
+    "href": "posts/2026-11-distance-topology-lean/index.html#statements-that-hold-in-a-stronger-form",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "Statements that hold in a stronger form",
+    "text": "Statements that hold in a stronger form\n\nThm 5.14 (bi-completion): the extra condition on a base of \\(D\\) is not needed; lower distributivity suffices.\nLemma 5.12 (b): the mixed net distances \\(n_{\\vee\\wedge}\\) and \\(n_{\\wedge\\vee}\\) satisfy the triangle inequality for all triples of nets, because \\(\\liminf(\\alpha+\\beta)\\le\\liminf\\alpha+\\limsup\\beta\\) in every co-quantale.\nCor. 4.5 does not need completeness; Lemma 4.15 needs neither Euclidean space nor translation-invariance; Lemma 5.1 does not need idempotency."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#theorems-proved-by-a-different-route",
+    "href": "posts/2026-11-distance-topology-lean/index.html#theorems-proved-by-a-different-route",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "Theorems proved by a different route",
+    "text": "Theorems proved by a different route\nFor three of the main results the model did not follow my proof, so the theorems are verified but my arguments are not.\n\nThm 4.20 (continuous distance-equivalence-preserving maps \\(E^m\\to E^n\\), \\(m\\ge 2\\), are similarities). My proof uses commuting one-parameter groups of motions and a uniqueness lemma for certain trigonometric sums. The formal proof works with the orthogonal operators \\(U_t\\) induced by translations on \\(\\operatorname{span}\\{h(x)-h(y)\\}\\) and the radial function \\(\\nu(t)=\\lVert 1-U_t\\rVert\\): at the first radius where \\(\\nu\\) is maximal, the top eigenspaces for different directions are pairwise orthogonal, which is impossible for infinitely many directions in finite dimension. It needs no spectral theory and allows an infinite-dimensional domain.\nThm 4.26, Cor. 4.27, Thm 4.29 (every quasi-uniformity has a finest distance structure; one distance function induces all \\(T_1\\) quasi-uniformities). My proof tracks formulae through word-rewriting steps. The formal proof defines the zero-filter by its maximality and derives the hard facts from a metrization lemma for quasi-uniformities, which is Mathlib’s proof of the symmetric case with the unused symmetry removed.\nThm 2.16 (homometries between fields). My proof distinguishes characteristics \\(3,5,7,\\ge 11\\). The formal proof is uniform: comparing \\(d(0,x)\\oplus d(0,w)\\) with \\(d(0,x+w)\\) gives \\(h(0)=0\\) in three lines."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#cited-results-and-choice",
+    "href": "posts/2026-11-distance-topology-lean/index.html#cited-results-and-choice",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "Cited results and choice",
+    "text": "Cited results and choice\nTwo results rest on theorems I cited without proof, which are assumed as hypotheses: the representation of abelian ℓ-groups (for the corrected Thm 2.15) and Tuy’s lemma on completely labelled primitive sets (for Thm 6.9 and Cor. 6.10). Tuy’s lemma is proved for two orders, which makes Thm 6.9 unconditional in that case; for more orders it has only been tested by brute force on small instances.\nThe thesis marks which proofs use the Axiom of Choice. The repository records this for every declaration and compares it with my marks; in a few places the formal proof needs dependent choice where I wrote countable choice, and in a few it needs none where I marked some."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#still-open",
+    "href": "posts/2026-11-distance-topology-lean/index.html#still-open",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "Still open",
+    "text": "Still open\nProp. 1.3 (2), (3); Lemma 2.10 to Prop. 2.12; Prop. 2.26; the point-free part of Chapter 3 (Thm 3.19 to Ex. 3.25); Lemma 4.14 and 4.16 to 4.19; Thm 4.23, 4.28 and 4.30 to 4.34; several examples; the appendix."
+  },
+  {
+    "objectID": "posts/2026-11-distance-topology-lean/index.html#reference",
+    "href": "posts/2026-11-distance-topology-lean/index.html#reference",
+    "title": "My thesis on distance functions, checked in Lean",
+    "section": "Reference",
+    "text": "Reference\nHeitzig, J. Distance and Topology: Back to the Roots of Topology with a General Concept of Distance. Doctoral thesis, Universität Hannover."
+  },
+  {
+    "objectID": "posts/2026-11-unstated-voters/index.html",
+    "href": "posts/2026-11-unstated-voters/index.html",
+    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
+    "section": "",
+    "text": "Status: AI-assisted draft\n\n\n\nThis is a coding study of 150 voting papers from 2021–2025 and a 4-page note on its results. All screening, coding and adjudication was done by language models (Claude Opus 5.5 and Claude Sonnet 5.5) under my supervision. The evidence quotes were checked automatically against the paper texts (98.8 % found verbatim), but no code has yet been checked by a human: a hand-check of 15 papers is prepared but not done.\nNote: PDF, 4 pages · Data: dataset.xlsx (codes and evidence for all 150 papers) · Code and full pipeline: github.com/mensch72/comsoc-rationality-review (branch claude/wonderful-hopper-jsla1z)"
+  },
+  {
+    "objectID": "posts/2026-11-unstated-voters/index.html#summary",
+    "href": "posts/2026-11-unstated-voters/index.html#summary",
+    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
+    "section": "Summary",
+    "text": "Summary\nMy impression was that voting papers are rigorous inside their formal models but often leave the behavioural interpretation unstated. To test it, I drew a stratified random sample of 150 papers on voting from 2021–2025. The papers come from AAMAS, IJCAI, AAAI, EC, the COMSOC workshop, Social Choice and Welfare, Games and Economic Behavior, Journal of Economic Theory and Mathematical Social Sciences.\nEach paper was coded with a codebook that was frozen after a 10-paper pilot. The codebook asks:\n\nhow the paper relates submitted ballots to voters’ preferences and utilities;\nwhether each type of agent is modelled as strategic, and what it knows;\nwhether welfare or real-world claims depend on assumptions the paper does not state.\n\nTwo model runs coded every paper independently, and a third adjudicated their disagreements. Estimates are design-weighted, with stratified-bootstrap confidence intervals.\nThe results support the impression only in part."
+  },
+  {
+    "objectID": "posts/2026-11-unstated-voters/index.html#main-results",
+    "href": "posts/2026-11-unstated-voters/index.html#main-results",
+    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
+    "section": "Main results",
+    "text": "Main results\nThe figures below are design-weighted, with 95 % CIs in brackets.\n\nAbout 60 % of papers treat voters as sincere in at least one analysis without giving a reason (59 % [52–66]). Most of them do not state the assumption at all. The figure barely depends on which coder is used (57–62 %).\nAbout half make a welfare or real-world claim that rests on an assumption they do not state (48 % [41–56]). Typically the missing assumption is that submitted ballots reflect what voters hold. This figure does depend on the coder: 45 % with one coder alone, 66 % with the other.\nMost papers do say how ballots relate to preferences (69 % [63–76]). Where utilities appear alongside ordinal or approval ballots, 83 % [73–92] define the link. Treating preferences, ballots and utilities as one object is therefore a minority practice, concentrated in algorithmic and axiomatic papers.\nPurely procedural papers are rare (7 %). Only 1 paper in 150 says explicitly that it takes a procedural reading.\n\nSome items fall below κ = 0.40 between the two coders, and the note marks them as unreliable. It also gives the results by venue type and paper type, six named examples of good practice, and five randomly drawn, anonymised examples of claims that rest on unstated assumptions. It includes a calibration case (one of my own papers) and a short reporting checklist."
+  },
+  {
+    "objectID": "posts/2026-11-unstated-voters/index.html#files-and-reproduction",
+    "href": "posts/2026-11-unstated-voters/index.html#files-and-reproduction",
+    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
+    "section": "Files and reproduction",
+    "text": "Files and reproduction\n\nunstated-voters-note.pdf: the note.\ndataset.xlsx: one row per paper, with bibliographic data, the open version coded, codes, locations, quotes of at most 12 words, and weights.\nResults tables (CSV):\n\nEstimates: outcomes, by venue type, by paper type, stakeholders.\nReliability: items, derived measures, coder sensitivity.\nSample: replacements, eligibility rates.\n\nscripts.zip: the sampling, coding, merge, quote-check and analysis scripts (Python 3; the analysis needs openpyxl).\n\nThe scripts expect the layout of the study repository, which also holds the protocol, the codebook, the frame, the sample and all codings.\nTo recompute every estimate, CI and reliability figure, and the dataset, from the final codings:\ngit clone -b claude/wonderful-hopper-jsla1z https://github.com/mensch72/comsoc-rationality-review\ncd comsoc-rationality-review && python3 scripts/analyze.py\nThe coder-sensitivity figures come from re-running analyze.py with the final codings replaced by pass A’s or pass B’s codings.\nRe-coding from scratch is a heavier job:\n\nIt needs the paper texts, which are not redistributed. The dataset gives the URL of each open version used.\nIt needs access to the models through OpenRouter (scripts/api_code.py).\nModel outputs will not be identical on a re-run."
+  },
+  {
+    "objectID": "posts/2026-11-unstated-voters/index.html#citation",
+    "href": "posts/2026-11-unstated-voters/index.html#citation",
+    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
+    "section": "Citation",
+    "text": "Citation\nHeitzig, J. (2026) Unstated voters: how recent voting papers state their behavioural assumptions. Draft note. Available at: https://mensch72.github.io/posts/2026-11-unstated-voters/.\nCalibration case: Heitzig, J., Simmons, F.W. and Constantino, S.M. (2024) ‘Fair group decisions via non-deterministic proportional consensus’, Social Choice and Welfare, 64(1–2), pp. 345–371. Available at: https://doi.org/10.1007/s00355-024-01524-3."
+  },
+  {
+    "objectID": "posts/2026-08-grand-coalition/index.html",
+    "href": "posts/2026-08-grand-coalition/index.html",
+    "title": "Does the grand coalition form?",
+    "section": "",
+    "text": "Status: AI-assisted work in progress\n\n\n\nThis paper was developed with substantial AI assistance. It is currently undergoing formalization in Lean 4, which has already exposed errors in earlier versions. Results, including ones stated as theorems, may still change.\nPreprint: arXiv:2608.17766 (v1 18 Aug 2026, v2 23 Aug 2026) · PDF"
+  },
+  {
+    "objectID": "posts/2026-08-grand-coalition/index.html#summary",
+    "href": "posts/2026-08-grand-coalition/index.html#summary",
+    "title": "Does the grand coalition form?",
+    "section": "Summary",
+    "text": "Summary\nPlayers repeatedly form and dissolve nested binding agreements and evaluate outcomes by discounted long-run payoffs. The paper asks whether the grand coalition persists once reached and whether it is eventually reached, and how the answer depends on the rule for sharing the surplus. See the arXiv abstract for the precise statements."
+  },
+  {
+    "objectID": "posts/2026-08-grand-coalition/index.html#citation",
+    "href": "posts/2026-08-grand-coalition/index.html#citation",
+    "title": "Does the grand coalition form?",
+    "section": "Citation",
+    "text": "Citation\nHeitzig, J. (2026) Does the grand coalition form? Persistence, arrival, and the role of the sharing rule in a dynamic process of nested binding agreements. arXiv preprint arXiv:2608.17766. Available at: https://doi.org/10.48550/arXiv.2608.17766."
+  },
+  {
+    "objectID": "posts/2026-11-verified-design-cooperation/index.html",
+    "href": "posts/2026-11-verified-design-cooperation/index.html",
+    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
+    "section": "",
+    "text": "Status: AI-assisted sketch\n\n\n\nThis is a one-page idea sketch that came out of a conversation with a language model (Claude Fable 5.2), which also wrote the text. Nothing here is proved, and the statements about the cited literature have not been checked by me."
+  },
+  {
+    "objectID": "posts/2026-11-verified-design-cooperation/index.html#idea",
+    "href": "posts/2026-11-verified-design-cooperation/index.html#idea",
+    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
+    "section": "Idea",
+    "text": "Idea\nIn an open-source game, an agent cooperates only with counterparts it can verify to be instances of an approved power-preserving design, and otherwise plays a safe fallback.\nThe design has two visible parts. The first is a decision algorithm of a fixed type whose objective does not lower aggregate human power (EMPO is one candidate; Heitzig and Potham, 2026). The second is a world model produced by a fixed training algorithm from logged observations (Scientist AI is one candidate; Bengio et al., 2026). The verified object is the whole system: decision rule, learner, current state and logs."
+  },
+  {
+    "objectID": "posts/2026-11-verified-design-cooperation/index.html#why-it-could-work",
+    "href": "posts/2026-11-verified-design-cooperation/index.html#why-it-could-work",
+    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
+    "section": "Why it could work",
+    "text": "Why it could work\n\nFail-closed. If the check is sound, the agent never cooperates with an unverified counterpart. This is the unexploitability property of “defect unless proof of cooperation” agents (Critch, Dennis and Russell, 2022), now protecting people outside the game.\nSelection. Cooperation is earned only by being legibly of the approved design. Membership is rewarded in the program meta-game, so the design acts as a standard with a network effect.\nCheap verification. Membership is a property of code plus a certificate, checked by inspection. No proof search over mutual behaviour is needed, so the unknown proof-length threshold of the Löbian results does not arise.\nNo world model inside the proof system. The claim “this design preserves human power” is argued once, outside the game, by ordinary theory and evidence."
+  },
+  {
+    "objectID": "posts/2026-11-verified-design-cooperation/index.html#what-must-be-verified",
+    "href": "posts/2026-11-verified-design-cooperation/index.html#what-must-be-verified",
+    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
+    "section": "What must be verified",
+    "text": "What must be verified\n\n\n\n\n\n\n\n\nClaim\nHow\nStatus\n\n\n\n\nThe whole program is an instance of the design, with no wrapper overriding it\nSource inspection\nFeasible\n\n\nThe current weights result from the visible training algorithm on the logged data\nSuccinct, incrementally updated proof of training (Abbaszadeh et al., 2024), or hardware attestation\nProofs exist for small networks; attestation shifts trust to the hardware vendor\n\n\nThe log is complete and its entries authentic\nAppend-only commitments published as observations arrive; signed sources\nFeasible, needs infrastructure\n\n\nThe world model is close to what the training objective targets\nLoss bound on committed test queries\nStatistical evidence only\n\n\n\nHashing alone shows a log was not altered. It does not show the weights follow from it; that needs re-execution or a proof of the computation."
+  },
+  {
+    "objectID": "posts/2026-11-verified-design-cooperation/index.html#open-problems",
+    "href": "posts/2026-11-verified-design-cooperation/index.html#open-problems",
+    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
+    "section": "Open problems",
+    "text": "Open problems\n\nEndogenous conditionality. Does an agent of the design choose, from its own objective, to cooperate with verified instances and fall back otherwise? If the rule has to be added as a wrapper, the agent fails its own membership test.\nFree parameters. Whose power counts and how it is aggregated must be fixed or bounded by the class definition.\nSafe fallback. The “else” action must itself not lower human power; a true no-op may not exist.\nScale. Reported provers need minutes per training step for networks of about ten million parameters.\nProcedure versus quality. A proof of training certifies that the algorithm was followed, not that it converged.\nDual use. The mechanism entrenches whichever design is chosen, good or bad."
+  },
+  {
+    "objectID": "posts/2026-11-verified-design-cooperation/index.html#references",
+    "href": "posts/2026-11-verified-design-cooperation/index.html#references",
+    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
+    "section": "References",
+    "text": "References\n\nAbbaszadeh, K., Pappas, C., Katz, J. and Papadopoulos, D. (2024) ‘Zero-knowledge proofs of training for deep neural networks’, ACM CCS 2024. Cryptology ePrint Archive, Paper 2024/162. https://eprint.iacr.org/2024/162\nBengio, Y., Richardson, O., Gavenčiak, T., Cohen, M., Svarc, R., Fornasiere, D., Gendron, G., Hyland, D., Kamanda, A., Oberman, A., Ward, F.R., Gavenčiak, A., Slosser, J.L., Mai, V., Serban, I. and Ghosn, J. (2026) ‘Safety from honesty in a disinterested AI predictor’, arXiv preprint arXiv:2606.29657. https://doi.org/10.48550/arXiv.2606.29657\nCritch, A., Dennis, M. and Russell, S. (2022) ‘Cooperative and uncooperative institution designs: surprises and problems in open-source game theory’, arXiv preprint arXiv:2208.07006. https://doi.org/10.48550/arXiv.2208.07006\nHeitzig, J. and Potham, R. (2026) ‘A fair objective for human-empowerment-preserving AI: desiderata, design, and likely behavioral consequences’, arXiv preprint arXiv:2608.08240. https://doi.org/10.48550/arXiv.2608.08240"
   },
   {
     "objectID": "posts/2026-11-fleet-steerability/index.html",
@@ -145,104 +306,6 @@
     "title": "Steerability of a robot fleet by one overseer",
     "section": "Citation",
     "text": "Citation\nHeitzig, J. (2026) Steerability of a robot fleet by one overseer: mirrored axioms and their relation to human power. Working note, 18 November 2026. Available at: https://mensch72.github.io/posts/2026-11-fleet-steerability/."
-  },
-  {
-    "objectID": "posts/2026-11-verified-design-cooperation/index.html",
-    "href": "posts/2026-11-verified-design-cooperation/index.html",
-    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
-    "section": "",
-    "text": "Status: AI-assisted sketch\n\n\n\nThis is a one-page idea sketch that came out of a conversation with a language model (Claude Fable 5.2), which also wrote the text. Nothing here is proved, and the statements about the cited literature have not been checked by me."
-  },
-  {
-    "objectID": "posts/2026-11-verified-design-cooperation/index.html#idea",
-    "href": "posts/2026-11-verified-design-cooperation/index.html#idea",
-    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
-    "section": "Idea",
-    "text": "Idea\nIn an open-source game, an agent cooperates only with counterparts it can verify to be instances of an approved power-preserving design, and otherwise plays a safe fallback.\nThe design has two visible parts. The first is a decision algorithm of a fixed type whose objective does not lower aggregate human power (EMPO is one candidate; Heitzig and Potham, 2026). The second is a world model produced by a fixed training algorithm from logged observations (Scientist AI is one candidate; Bengio et al., 2026). The verified object is the whole system: decision rule, learner, current state and logs."
-  },
-  {
-    "objectID": "posts/2026-11-verified-design-cooperation/index.html#why-it-could-work",
-    "href": "posts/2026-11-verified-design-cooperation/index.html#why-it-could-work",
-    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
-    "section": "Why it could work",
-    "text": "Why it could work\n\nFail-closed. If the check is sound, the agent never cooperates with an unverified counterpart. This is the unexploitability property of “defect unless proof of cooperation” agents (Critch, Dennis and Russell, 2022), now protecting people outside the game.\nSelection. Cooperation is earned only by being legibly of the approved design. Membership is rewarded in the program meta-game, so the design acts as a standard with a network effect.\nCheap verification. Membership is a property of code plus a certificate, checked by inspection. No proof search over mutual behaviour is needed, so the unknown proof-length threshold of the Löbian results does not arise.\nNo world model inside the proof system. The claim “this design preserves human power” is argued once, outside the game, by ordinary theory and evidence."
-  },
-  {
-    "objectID": "posts/2026-11-verified-design-cooperation/index.html#what-must-be-verified",
-    "href": "posts/2026-11-verified-design-cooperation/index.html#what-must-be-verified",
-    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
-    "section": "What must be verified",
-    "text": "What must be verified\n\n\n\n\n\n\n\n\nClaim\nHow\nStatus\n\n\n\n\nThe whole program is an instance of the design, with no wrapper overriding it\nSource inspection\nFeasible\n\n\nThe current weights result from the visible training algorithm on the logged data\nSuccinct, incrementally updated proof of training (Abbaszadeh et al., 2024), or hardware attestation\nProofs exist for small networks; attestation shifts trust to the hardware vendor\n\n\nThe log is complete and its entries authentic\nAppend-only commitments published as observations arrive; signed sources\nFeasible, needs infrastructure\n\n\nThe world model is close to what the training objective targets\nLoss bound on committed test queries\nStatistical evidence only\n\n\n\nHashing alone shows a log was not altered. It does not show the weights follow from it; that needs re-execution or a proof of the computation."
-  },
-  {
-    "objectID": "posts/2026-11-verified-design-cooperation/index.html#open-problems",
-    "href": "posts/2026-11-verified-design-cooperation/index.html#open-problems",
-    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
-    "section": "Open problems",
-    "text": "Open problems\n\nEndogenous conditionality. Does an agent of the design choose, from its own objective, to cooperate with verified instances and fall back otherwise? If the rule has to be added as a wrapper, the agent fails its own membership test.\nFree parameters. Whose power counts and how it is aggregated must be fixed or bounded by the class definition.\nSafe fallback. The “else” action must itself not lower human power; a true no-op may not exist.\nScale. Reported provers need minutes per training step for networks of about ten million parameters.\nProcedure versus quality. A proof of training certifies that the algorithm was followed, not that it converged.\nDual use. The mechanism entrenches whichever design is chosen, good or bad."
-  },
-  {
-    "objectID": "posts/2026-11-verified-design-cooperation/index.html#references",
-    "href": "posts/2026-11-verified-design-cooperation/index.html#references",
-    "title": "Cooperate only with verifiably power-preserving agents: a sketch",
-    "section": "References",
-    "text": "References\n\nAbbaszadeh, K., Pappas, C., Katz, J. and Papadopoulos, D. (2024) ‘Zero-knowledge proofs of training for deep neural networks’, ACM CCS 2024. Cryptology ePrint Archive, Paper 2024/162. https://eprint.iacr.org/2024/162\nBengio, Y., Richardson, O., Gavenčiak, T., Cohen, M., Svarc, R., Fornasiere, D., Gendron, G., Hyland, D., Kamanda, A., Oberman, A., Ward, F.R., Gavenčiak, A., Slosser, J.L., Mai, V., Serban, I. and Ghosn, J. (2026) ‘Safety from honesty in a disinterested AI predictor’, arXiv preprint arXiv:2606.29657. https://doi.org/10.48550/arXiv.2606.29657\nCritch, A., Dennis, M. and Russell, S. (2022) ‘Cooperative and uncooperative institution designs: surprises and problems in open-source game theory’, arXiv preprint arXiv:2208.07006. https://doi.org/10.48550/arXiv.2208.07006\nHeitzig, J. and Potham, R. (2026) ‘A fair objective for human-empowerment-preserving AI: desiderata, design, and likely behavioral consequences’, arXiv preprint arXiv:2608.08240. https://doi.org/10.48550/arXiv.2608.08240"
-  },
-  {
-    "objectID": "posts/2026-08-grand-coalition/index.html",
-    "href": "posts/2026-08-grand-coalition/index.html",
-    "title": "Does the grand coalition form?",
-    "section": "",
-    "text": "Status: AI-assisted work in progress\n\n\n\nThis paper was developed with substantial AI assistance. It is currently undergoing formalization in Lean 4, which has already exposed errors in earlier versions. Results, including ones stated as theorems, may still change.\nPreprint: arXiv:2608.17766 (v1 18 Aug 2026, v2 23 Aug 2026) · PDF"
-  },
-  {
-    "objectID": "posts/2026-08-grand-coalition/index.html#summary",
-    "href": "posts/2026-08-grand-coalition/index.html#summary",
-    "title": "Does the grand coalition form?",
-    "section": "Summary",
-    "text": "Summary\nPlayers repeatedly form and dissolve nested binding agreements and evaluate outcomes by discounted long-run payoffs. The paper asks whether the grand coalition persists once reached and whether it is eventually reached, and how the answer depends on the rule for sharing the surplus. See the arXiv abstract for the precise statements."
-  },
-  {
-    "objectID": "posts/2026-08-grand-coalition/index.html#citation",
-    "href": "posts/2026-08-grand-coalition/index.html#citation",
-    "title": "Does the grand coalition form?",
-    "section": "Citation",
-    "text": "Citation\nHeitzig, J. (2026) Does the grand coalition form? Persistence, arrival, and the role of the sharing rule in a dynamic process of nested binding agreements. arXiv preprint arXiv:2608.17766. Available at: https://doi.org/10.48550/arXiv.2608.17766."
-  },
-  {
-    "objectID": "posts/2026-11-unstated-voters/index.html",
-    "href": "posts/2026-11-unstated-voters/index.html",
-    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
-    "section": "",
-    "text": "Status: AI-assisted draft\n\n\n\nThis is a coding study of 150 voting papers from 2021–2025 and a 4-page note on its results. All screening, coding and adjudication was done by language models (Claude Opus 5.5 and Claude Sonnet 5.5) under my supervision. The evidence quotes were checked automatically against the paper texts (98.8 % found verbatim), but no code has yet been checked by a human: a hand-check of 15 papers is prepared but not done.\nNote: PDF, 4 pages · Data: dataset.xlsx (codes and evidence for all 150 papers) · Code and full pipeline: github.com/mensch72/comsoc-rationality-review (branch claude/wonderful-hopper-jsla1z)"
-  },
-  {
-    "objectID": "posts/2026-11-unstated-voters/index.html#summary",
-    "href": "posts/2026-11-unstated-voters/index.html#summary",
-    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
-    "section": "Summary",
-    "text": "Summary\nMy impression was that voting papers are rigorous inside their formal models but often leave the behavioural interpretation unstated. To test it, I drew a stratified random sample of 150 papers on voting from 2021–2025. The papers come from AAMAS, IJCAI, AAAI, EC, the COMSOC workshop, Social Choice and Welfare, Games and Economic Behavior, Journal of Economic Theory and Mathematical Social Sciences.\nEach paper was coded with a codebook that was frozen after a 10-paper pilot. The codebook asks:\n\nhow the paper relates submitted ballots to voters’ preferences and utilities;\nwhether each type of agent is modelled as strategic, and what it knows;\nwhether welfare or real-world claims depend on assumptions the paper does not state.\n\nTwo model runs coded every paper independently, and a third adjudicated their disagreements. Estimates are design-weighted, with stratified-bootstrap confidence intervals.\nThe results support the impression only in part."
-  },
-  {
-    "objectID": "posts/2026-11-unstated-voters/index.html#main-results",
-    "href": "posts/2026-11-unstated-voters/index.html#main-results",
-    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
-    "section": "Main results",
-    "text": "Main results\nThe figures below are design-weighted, with 95 % CIs in brackets.\n\nAbout 60 % of papers treat voters as sincere in at least one analysis without giving a reason (59 % [52–66]). Most of them do not state the assumption at all. The figure barely depends on which coder is used (57–62 %).\nAbout half make a welfare or real-world claim that rests on an assumption they do not state (48 % [41–56]). Typically the missing assumption is that submitted ballots reflect what voters hold. This figure does depend on the coder: 45 % with one coder alone, 66 % with the other.\nMost papers do say how ballots relate to preferences (69 % [63–76]). Where utilities appear alongside ordinal or approval ballots, 83 % [73–92] define the link. Treating preferences, ballots and utilities as one object is therefore a minority practice, concentrated in algorithmic and axiomatic papers.\nPurely procedural papers are rare (7 %). Only 1 paper in 150 says explicitly that it takes a procedural reading.\n\nSome items fall below κ = 0.40 between the two coders, and the note marks them as unreliable. It also gives the results by venue type and paper type, six named examples of good practice, and five randomly drawn, anonymised examples of claims that rest on unstated assumptions. It includes a calibration case (one of my own papers) and a short reporting checklist."
-  },
-  {
-    "objectID": "posts/2026-11-unstated-voters/index.html#files-and-reproduction",
-    "href": "posts/2026-11-unstated-voters/index.html#files-and-reproduction",
-    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
-    "section": "Files and reproduction",
-    "text": "Files and reproduction\n\nunstated-voters-note.pdf: the note.\ndataset.xlsx: one row per paper, with bibliographic data, the open version coded, codes, locations, quotes of at most 12 words, and weights.\nResults tables (CSV):\n\nEstimates: outcomes, by venue type, by paper type, stakeholders.\nReliability: items, derived measures, coder sensitivity.\nSample: replacements, eligibility rates.\n\nscripts.zip: the sampling, coding, merge, quote-check and analysis scripts (Python 3; the analysis needs openpyxl).\n\nThe scripts expect the layout of the study repository, which also holds the protocol, the codebook, the frame, the sample and all codings.\nTo recompute every estimate, CI and reliability figure, and the dataset, from the final codings:\ngit clone -b claude/wonderful-hopper-jsla1z https://github.com/mensch72/comsoc-rationality-review\ncd comsoc-rationality-review && python3 scripts/analyze.py\nThe coder-sensitivity figures come from re-running analyze.py with the final codings replaced by pass A’s or pass B’s codings.\nRe-coding from scratch is a heavier job:\n\nIt needs the paper texts, which are not redistributed. The dataset gives the URL of each open version used.\nIt needs access to the models through OpenRouter (scripts/api_code.py).\nModel outputs will not be identical on a re-run."
-  },
-  {
-    "objectID": "posts/2026-11-unstated-voters/index.html#citation",
-    "href": "posts/2026-11-unstated-voters/index.html#citation",
-    "title": "Unstated voters: how recent voting papers state their behavioural assumptions",
-    "section": "Citation",
-    "text": "Citation\nHeitzig, J. (2026) Unstated voters: how recent voting papers state their behavioural assumptions. Draft note. Available at: https://mensch72.github.io/posts/2026-11-unstated-voters/.\nCalibration case: Heitzig, J., Simmons, F.W. and Constantino, S.M. (2024) ‘Fair group decisions via non-deterministic proportional consensus’, Social Choice and Welfare, 64(1–2), pp. 345–371. Available at: https://doi.org/10.1007/s00355-024-01524-3."
   },
   {
     "objectID": "posts/2026-11-lattice-counting/index.html",
