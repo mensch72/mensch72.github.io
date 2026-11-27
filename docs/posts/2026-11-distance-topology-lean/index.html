@@ -8,7 +8,7 @@
 
 <meta name="dcterms.date" content="2026-11-27">
 
-<title>My thesis on distance functions, checked in Lean – Jobst Heitzig · working notes</title>
+<title>Distance and topology, revisited with Lean – Jobst Heitzig · working notes</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -141,14 +141,15 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#what-this-is" id="toc-what-this-is" class="nav-link active" data-scroll-target="#what-this-is">What this is</a></li>
-  <li><a href="#statements-that-are-false-as-stated" id="toc-statements-that-are-false-as-stated" class="nav-link" data-scroll-target="#statements-that-are-false-as-stated">Statements that are false as stated</a></li>
-  <li><a href="#statements-that-need-more-than-they-say" id="toc-statements-that-need-more-than-they-say" class="nav-link" data-scroll-target="#statements-that-need-more-than-they-say">Statements that need more than they say</a></li>
-  <li><a href="#statements-that-hold-in-a-stronger-form" id="toc-statements-that-hold-in-a-stronger-form" class="nav-link" data-scroll-target="#statements-that-hold-in-a-stronger-form">Statements that hold in a stronger form</a></li>
-  <li><a href="#theorems-proved-by-a-different-route" id="toc-theorems-proved-by-a-different-route" class="nav-link" data-scroll-target="#theorems-proved-by-a-different-route">Theorems proved by a different route</a></li>
-  <li><a href="#cited-results-and-choice" id="toc-cited-results-and-choice" class="nav-link" data-scroll-target="#cited-results-and-choice">Cited results and choice</a></li>
-  <li><a href="#still-open" id="toc-still-open" class="nav-link" data-scroll-target="#still-open">Still open</a></li>
-  <li><a href="#reference" id="toc-reference" class="nav-link" data-scroll-target="#reference">Reference</a></li>
+  <li><a href="#what-is-a-distance" id="toc-what-is-a-distance" class="nav-link active" data-scroll-target="#what-is-a-distance">What is a distance?</a></li>
+  <li><a href="#fréchet-and-hausdorff" id="toc-fréchet-and-hausdorff" class="nav-link" data-scroll-target="#fréchet-and-hausdorff">Fréchet and Hausdorff</a></li>
+  <li><a href="#the-metrization-problem" id="toc-the-metrization-problem" class="nav-link" data-scroll-target="#the-metrization-problem">The metrization problem</a></li>
+  <li><a href="#letting-go-of-the-real-numbers" id="toc-letting-go-of-the-real-numbers" class="nav-link" data-scroll-target="#letting-go-of-the-real-numbers">Letting go of the real numbers</a></li>
+  <li><a href="#hannover" id="toc-hannover" class="nav-link" data-scroll-target="#hannover">Hannover</a></li>
+  <li><a href="#a-quarter-of-a-century-later" id="toc-a-quarter-of-a-century-later" class="nav-link" data-scroll-target="#a-quarter-of-a-century-later">A quarter of a century later</a></li>
+  <li><a href="#what-the-machine-found" id="toc-what-the-machine-found" class="nav-link" data-scroll-target="#what-the-machine-found">What the machine found</a></li>
+  <li><a href="#what-this-does-and-does-not-show" id="toc-what-this-does-and-does-not-show" class="nav-link" data-scroll-target="#what-this-does-and-does-not-show">What this does and does not show</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -157,12 +158,13 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">My thesis on distance functions, checked in Lean</h1>
+<h1 class="title">Distance and topology, revisited with Lean</h1>
   <div class="quarto-categories">
     <div class="quarto-category">topology</div>
     <div class="quarto-category">distance functions</div>
     <div class="quarto-category">formalisation</div>
     <div class="quarto-category">Lean</div>
+    <div class="quarto-category">history</div>
   </div>
   </div>
 
@@ -196,19 +198,63 @@ Status: AI-assisted formalisation, work in progress
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The Lean code, the list of discrepancies and this note were produced by a language model (Claude) under my supervision. Every Lean proof compiles against Mathlib without <code>sorry</code> and without added axioms, so the formal statements are proved. Whether each formal statement faithfully renders the thesis, and the remarks marked “on paper”, has not been independently reviewed.</p>
+<p>The Lean code, the list of discrepancies and this text were produced by a language model (Claude) under my supervision. Every Lean proof compiles against Mathlib without <code>sorry</code> and without added axioms, so the formal statements are proved. Whether each formal statement faithfully renders the thesis, and the remarks marked “on paper”, has not been independently reviewed. The historical part is a short summary, not a survey.</p>
 </div>
 </div>
 <p><strong>Code:</strong> <a href="https://github.com/mensch72/distance-/tree/ccr-93f1a421-i9o0sy">github.com/mensch72/distance-</a> (branch <code>ccr-93f1a421-i9o0sy</code>; the repository is private at the time of writing)</p>
-<section id="what-this-is" class="level2">
-<h2 class="anchored" data-anchor-id="what-this-is">What this is</h2>
-<p>My doctoral thesis, <em>Distance and Topology: Back to the Roots of Topology with a General Concept of Distance</em> (Universität Hannover), treats distance functions <span class="math inline">\(d\colon X^2\to M\)</span> with values in an arbitrary quasi-ordered monoid, required only to satisfy <span class="math inline">\(d(x,x)=0\)</span> and <span class="math inline">\(d(x,z)\le d(x,y)+d(y,z)\)</span>. It has 154 pages, and until now none of it had been checked by machine.</p>
-<p>This autumn I asked a language model to formalise it in Lean 4 with Mathlib. The result so far: 1285 declarations covering most numbered statements of Chapters 1 to 6. Proofs that the thesis only cites enter as explicit hypotheses, not as axioms. A statement-by-statement table, including what is still open, is in the repository’s README.</p>
-<p>The more interesting output is what did not go through as written.</p>
+<section id="what-is-a-distance" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-a-distance">What is a distance?</h2>
+<p>A <em>metric</em> on a set <span class="math inline">\(X\)</span> is a function <span class="math inline">\(d\colon X^2\to[0,\infty)\)</span> with</p>
+<p><span class="math display">\[d(x,x)=0,\quad d(x,z)\le d(x,y)+d(y,z),\quad d(x,y)=d(y,x),\quad d(x,y)=0\Rightarrow x=y.\]</span></p>
+<p>Only the first two conditions say anything about <em>distance</em>. The others say that going there costs as much as coming back, that distinct points are apart, and that distances are non-negative real numbers. Much of the story below is about which of these one can drop.</p>
 </section>
-<section id="statements-that-are-false-as-stated" class="level2">
-<h2 class="anchored" data-anchor-id="statements-that-are-false-as-stated">Statements that are false as stated</h2>
-<p>Each of these has a counterexample checked in Lean, and a corrected version that is proved.</p>
+<section id="fréchet-and-hausdorff" class="level2">
+<h2 class="anchored" data-anchor-id="fréchet-and-hausdorff">Fréchet and Hausdorff</h2>
+<p>Fréchet introduced these axioms in 1905 and in his thesis (Fréchet, 1906), under the name <em>écart</em>, for arbitrary sets of “things”: points, curves, functions. Hausdorff’s <em>Grundzüge der Mengenlehre</em> (Hausdorff, 1914) gave them the name <em>metrischer Raum</em> and, in the same book, defined topological spaces by axioms for neighbourhoods, with no numbers at all.</p>
+<p>From then on general topology had two languages. The language of open sets is more general. The language of distances says more: <span class="math inline">\((0,1)\)</span> and <span class="math inline">\(\mathbb R\)</span> are homeomorphic, but only one of them is complete, and uniform or Lipschitz continuity cannot be expressed by open sets either.</p>
+</section>
+<section id="the-metrization-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-metrization-problem">The metrization problem</h2>
+<p>So which topological spaces come from a metric? Urysohn (1925) showed that normal Hausdorff spaces with a countable base do. The full answer took another quarter of a century: a space is metrizable if and only if it is regular and Hausdorff and has a base that is a countable union of locally finite families (Nagata, 1950; Smirnov, 1951) or, equivalently, of discrete families (Bing, 1951).</p>
+<p>Many spaces fail this test, for instance <span class="math inline">\(\mathbb R^{\mathbb R}\)</span> with the product topology. For those, the notions that need more than open sets were rescued without numbers: Weil (1937) axiomatised <em>uniform spaces</em> by a filter of “entourages” <span class="math inline">\(U\subseteq X^2\)</span>, the sets <span class="math inline">\(\{(x,y): d(x,y)&lt;\varepsilon\}\)</span> with the <span class="math inline">\(d\)</span> and the <span class="math inline">\(\varepsilon\)</span> removed. Bentley, Herrlich and Hušek (1998) tell this part of the history in detail.</p>
+<p>Distances did not quite go away. Kelley’s textbook (1955) shows in effect that every uniformity, and every quasi-uniformity, comes from a <em>family</em> of real-valued distance functions. A family of functions <span class="math inline">\(X^2\to\mathbb R\)</span> is one function <span class="math inline">\(X^2\to\mathbb R^I\)</span>. So every uniform space is a metric space of sorts, if one allows vectors as distances.</p>
+</section>
+<section id="letting-go-of-the-real-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="letting-go-of-the-real-numbers">Letting go of the real numbers</h2>
+<p>Several authors had by then dropped one axiom or another.</p>
+<ul>
+<li><strong>Symmetry.</strong> Wilson (1931) studied <em>quasi-metrics</em>. Without symmetry, <span class="math inline">\(d(x,y)=\max(x-y,0)\)</span> on <span class="math inline">\(\mathbb R\)</span> satisfies the first two axioms, and <span class="math inline">\(d(x,y)=0\)</span> if and only if <span class="math inline">\(x\le y\)</span>: non-symmetric distances encode orders.</li>
+<li><strong>Real values, in a group.</strong> Menger (1931) used <span class="math inline">\(d(x,y)=x^{-1}y\)</span> in an arbitrary group, with values in the group itself. Here the triangle inequality is an equation.</li>
+<li><strong>Real values, in probability.</strong> Menger (1942) and Schweizer and Sklar (1960) took distribution functions as distances.</li>
+<li><strong>Real values, in category theory.</strong> Lawvere (1973) observed that a metric space is a category enriched over <span class="math inline">\(([0,\infty],\ge,+)\)</span>, with the triangle inequality as composition, and that nothing forces the base to be <span class="math inline">\([0,\infty]\)</span>.</li>
+<li><strong>All topologies.</strong> Kopperman (1988) showed that every topology comes from a non-symmetric distance with values in a suitable ordered semigroup. Flagg (1997) developed this with quantales as value sets. Jawhari, Misane and Pouzet (1986) used distances in ordered monoids to treat graphs and posets as metric spaces.</li>
+</ul>
+<p>The approaches in the last item each keep some extra assumption on the values: a least element <span class="math inline">\(0\)</span>, a lattice structure, a link between order and addition, or a form of symmetry.</p>
+</section>
+<section id="hannover" class="level2">
+<h2 class="anchored" data-anchor-id="hannover">Hannover</h2>
+<p>My doctoral thesis with Marcel Erné in Hannover, <em>Distance and Topology: Back to the Roots of Topology with a General Concept of Distance</em>, written in the early 2000s, asks how far one gets with the bare minimum. A distance function is a map <span class="math inline">\(d\colon X^2\to M\)</span> into a quasi-ordered monoid <span class="math inline">\((M,+,0,\le)\)</span> with</p>
+<p><span class="math display">\[d(x,x)=0,\qquad d(x,z)\le d(x,y)+d(y,z),\]</span></p>
+<p>and nothing else. Distances may be negative, incomparable, or non-commutative. Examples include <span class="math inline">\(x^{-1}y\)</span> in a group, ordered or not, and the implication <span class="math inline">\(x\to y\)</span> in a Boolean algebra, where the cut rule <span class="math inline">\((x\to y)\wedge(y\to z)\le x\to z\)</span> <em>is</em> the triangle inequality.</p>
+<p>The thesis had three aims: to bring distance functions back as a main tool of general topology, to encourage thinking in distances outside topology, and to prove some specific results. Among the latter:</p>
+<ul>
+<li>Many familiar classes of maps are exactly the maps that preserve certain formulae about distances, or that translate distances via a map between the value monoids (see also Heitzig, 2002a).</li>
+<li>Every quasi-uniformity has a finest distance structure inducing it, and a single distance function can induce every <span class="math inline">\(T_1\)</span> quasi-uniformity on a set (Heitzig, 2002b, for finitely many uniformities).</li>
+<li>A continuous map between Euclidean spaces of dimension at least two that preserves <em>equality</em> of distances, <span class="math inline">\(d(x,y)=d(x',y')\Rightarrow d(fx,fy)=d(fx',fy')\)</span>, is a similarity.</li>
+<li>Completions for non-symmetric distance spaces, and versions of the fixed point theorems of Banach and of Sine and Soardi.</li>
+</ul>
+<p>It has 154 pages, and until now none of it had been checked by machine.</p>
+</section>
+<section id="a-quarter-of-a-century-later" class="level2">
+<h2 class="anchored" data-anchor-id="a-quarter-of-a-century-later">A quarter of a century later</h2>
+<p>Two tools exist now that did not exist then.</p>
+<p><a href="https://lean-lang.org">Lean</a> is a proof assistant: a programming language in which statements are types and proofs are programs, checked step by step by a small kernel. Its library <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a> contains general topology, uniform spaces and metric spaces, so a formalisation of my thesis can start from there and not from set theory. Formalising 154 pages by hand is still a great deal of work.</p>
+<p>The second tool is a language model that writes Lean. This autumn I gave one the PDF and asked it to formalise the thesis: state each definition and result, prove it, mark every use of the Axiom of Choice, and record every place where the text and the formal proof part ways. The division of labour is the reassuring bit: the model may be wrong as often as it likes, because the kernel does not accept a wrong proof. What the kernel cannot check is whether a formal statement means what the thesis meant, and that part is still on me.</p>
+<p>The result so far is 1285 declarations covering most numbered statements of Chapters 1 to 6. Two cited theorems enter as explicit hypotheses, not as axioms: the representation of abelian lattice-ordered groups, and Tuy’s lemma on completely labelled primitive sets (which is proved for two orders).</p>
+</section>
+<section id="what-the-machine-found" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-machine-found">What the machine found</h2>
+<p>Proof assistants are not known for their tact. Seven statements are false as stated. Each has a counterexample checked in Lean and a corrected version that is proved.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -249,59 +295,60 @@ Status: AI-assisted formalisation, work in progress
 <td>holds for <span class="math inline">\(C\subseteq\ell\exists\forall\exists\forall\)</span></td>
 </tr>
 <tr class="even">
-<td>Prop. 6.1 (Banach’s fixed point theorem for distance spaces)</td>
+<td>Prop. 6.1: Banach’s fixed point theorem for distance spaces</td>
 <td>false unless the Lipschitz map <span class="math inline">\(L\colon M\to M\)</span> is isotone</td>
 <td>holds for isotone <span class="math inline">\(L\)</span></td>
 </tr>
 <tr class="odd">
-<td>Lemma 6.3 (point-free analogue; Lemma 6.4 shares the step, without a separate counterexample)</td>
-<td>the same defect</td>
-<td>both hold for isotone <span class="math inline">\(K\)</span></td>
+<td>Lemma 6.3: its point-free analogue</td>
+<td>the same defect (Lemma 6.4 uses the same step)</td>
+<td>holds for isotone <span class="math inline">\(K\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>One more is wrong only in its last sentence, with an example on paper and not in Lean: in Thm 1.9, the “norm” <span class="math inline">\(w_p(\cdot)^{-1}\)</span> on the quotient vector space is not an ultra-metric, because the valuation becomes negative there and inversion does not reverse the order across <span class="math inline">\(0\)</span>. The valuation itself behaves as claimed.</p>
-</section>
-<section id="statements-that-need-more-than-they-say" class="level2">
-<h2 class="anchored" data-anchor-id="statements-that-need-more-than-they-say">Statements that need more than they say</h2>
+<p>An eighth is wrong in its last sentence, with a counterexample on paper only: in Thm 1.9 the valuation on a quotient vector space behaves as claimed, but its inverse is not an ultra-metric.</p>
+<p>Several of these are a missing hypothesis that the usual applications satisfy: in the Banach case, the classical Lipschitz “constant” <span class="math inline">\(\alpha\mapsto q\alpha\)</span> with <span class="math inline">\(0\le q&lt;1\)</span> is isotone. Thm 2.15 and case 3 of Thm 5.19 are wrong in substance. The triangle inequality itself came through unharmed.</p>
+<p>Some results need more than they say (Prop. 2.1, Lemma 2.17, Thm 5.19 cases 1 and 2, Thm 6.6, and Thm 6.9, where “upper” and “lower” are exchanged in one condition). Some hold in a stronger form: the bi-completion theorem 5.14 does not need its extra condition on a base, and in Lemma 5.12 the mixed net distances satisfy the triangle inequality for all nets, because</p>
+<p><span class="math display">\[\liminf(\alpha+\beta)\le\liminf\alpha+\limsup\beta\]</span></p>
+<p>in every co-quantale.</p>
+<p>For three main results the model did not follow my proof, so the theorems are verified but my arguments are not.</p>
 <ul>
-<li>Prop. 2.1 needs injectivity resp. surjectivity; Lemma 2.17 needs <span class="math inline">\(f(0)\ge 0\)</span>; Prop. 2.9 (1) needs the translation map to respect <span class="math inline">\(\sim\)</span>.</li>
-<li>Prop. 6.1, existence: uniqueness of limits needs an idempotent zero-filter, a co-quantale, or a totally ordered <span class="math inline">\(M\)</span>. Whether it holds in general is open.</li>
-<li>Thm 6.6 (Sine–Soardi): the proof uses more than the statement provides (an isotone <span class="math inline">\(\varphi\)</span> with <span class="math inline">\(\varphi\varphi\beta\le\beta\)</span>, a least element, exact hyperconvexity).</li>
-<li>Thm 5.19, cases 1 and 2: the proof needs the net selection <span class="math inline">\(C\)</span> to be stable under passing to cofinal subnets and under isometric embeddings; “a class of nets” does not say so.</li>
-<li>Thm 6.9: condition (iii) has “upper” and “lower” exchanged relative to what the proof uses, and <span class="math inline">\(X\)</span> must be non-empty.</li>
-<li>Obs. 5.9: the order on the index set must compare triples, not pairs.</li>
+<li><strong>Similarities (Thm 4.20).</strong> I used commuting one-parameter groups of motions and a uniqueness lemma for trigonometric sums. The formal proof studies the orthogonal operators <span class="math inline">\(U_t\)</span> that translations induce on <span class="math inline">\(\operatorname{span}\{h(x)-h(y)\}\)</span> and the radial function <span class="math inline">\(\nu(t)=\lVert 1-U_t\rVert\)</span>. At the first radius where <span class="math inline">\(\nu\)</span> is maximal, the top eigenspaces for different directions are pairwise orthogonal, which is impossible for infinitely many directions in finite dimension. The domain may then be infinite-dimensional.</li>
+<li><strong>Finest distance structures (Thm 4.26, Cor. 4.27, Thm 4.29).</strong> I tracked formulae through word-rewriting steps. The formal proof defines the zero-filter by its maximality and uses a metrization lemma for quasi-uniformities, which is Mathlib’s proof for uniform spaces with the unused symmetry removed.</li>
+<li><strong>Homometries between fields (Thm 2.16).</strong> I distinguished characteristics <span class="math inline">\(3, 5, 7\)</span> and <span class="math inline">\(\ge 11\)</span>. The formal proof needs no case distinction.</li>
 </ul>
+<p>The second item closes a small circle. The lemma in question is the one behind the classical theorem that a uniform space with a countable base is pseudo-metrizable, and its key inequality never uses symmetry. That is the observation about Kelley’s book from which the thesis set out.</p>
 </section>
-<section id="statements-that-hold-in-a-stronger-form" class="level2">
-<h2 class="anchored" data-anchor-id="statements-that-hold-in-a-stronger-form">Statements that hold in a stronger form</h2>
+<section id="what-this-does-and-does-not-show" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-does-and-does-not-show">What this does and does not show</h2>
+<p>A checked proof settles that the formal statement is true. It does not settle that the statement is interesting, that it is the one I meant, or that the list above is complete: the part of the thesis not yet formalised may hold further surprises. Still open are Prop. 1.3 (2), (3); Lemma 2.10 to Prop. 2.12; Prop. 2.26; the point-free part of Chapter 3 (Thm 3.19 to Ex. 3.25); Lemma 4.14 and 4.16 to 4.19; Thm 4.23, 4.28 and 4.30 to 4.34; several examples; and the appendix on visualising distances.</p>
+<p>On choice: the thesis marks which proofs use the Axiom of Choice, and the repository records this for every declaration. In a few places the formal proof needs dependent choice where I wrote countable choice, and in a few it needs none where I marked some.</p>
+<p>A statement-by-statement table and the full list of 21 discrepancies are in the repository’s README.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
 <ul>
-<li>Thm 5.14 (bi-completion): the extra condition on a base of <span class="math inline">\(D\)</span> is not needed; lower distributivity suffices.</li>
-<li>Lemma 5.12 (b): the mixed net distances <span class="math inline">\(n_{\vee\wedge}\)</span> and <span class="math inline">\(n_{\wedge\vee}\)</span> satisfy the triangle inequality for <em>all</em> triples of nets, because <span class="math inline">\(\liminf(\alpha+\beta)\le\liminf\alpha+\limsup\beta\)</span> in every co-quantale.</li>
-<li>Cor. 4.5 does not need completeness; Lemma 4.15 needs neither Euclidean space nor translation-invariance; Lemma 5.1 does not need idempotency.</li>
+<li>Bentley, H. L., Herrlich, H. and Hušek, M. (1998) ‘The historical development of uniform, proximal, and nearness concepts in topology’, in <em>Handbook of the History of General Topology</em>, vol.&nbsp;2. Dordrecht: Kluwer, pp.&nbsp;577–629.</li>
+<li>Bing, R. H. (1951) ‘Metrization of topological spaces’, <em>Canadian Journal of Mathematics</em>, 3, pp.&nbsp;175–186. doi:<a href="https://doi.org/10.4153/CJM-1951-022-3">10.4153/CJM-1951-022-3</a>.</li>
+<li>Flagg, R. C. (1997) ‘Quantales and continuity spaces’, <em>Algebra Universalis</em>, 37, pp.&nbsp;257–276. doi:<a href="https://doi.org/10.1007/s000120050018">10.1007/s000120050018</a>.</li>
+<li>Fréchet, M. (1906) ‘Sur quelques points du calcul fonctionnel’, <em>Rendiconti del Circolo Matematico di Palermo</em>, 22, pp.&nbsp;1–72. doi:<a href="https://doi.org/10.1007/BF03018603">10.1007/BF03018603</a>.</li>
+<li>Hausdorff, F. (1914) <em>Grundzüge der Mengenlehre</em>. Leipzig: Veit.</li>
+<li>Heitzig, J. (2002a) ‘Many familiar categories can be interpreted as categories of generalized metric spaces’, <em>Applied Categorical Structures</em>, 10, pp.&nbsp;505–520. doi:<a href="https://doi.org/10.1023/A:1020526912025">10.1023/A:1020526912025</a>.</li>
+<li>Heitzig, J. (2002b) ‘Every finite system of <span class="math inline">\(T_1\)</span> uniformities comes from a single distance structure’, <em>Applied General Topology</em>, 3(1), pp.&nbsp;65 ff.&nbsp;doi:<a href="https://doi.org/10.4995/agt.2002.2113">10.4995/agt.2002.2113</a>.</li>
+<li>Heitzig, J. <em>Distance and Topology: Back to the Roots of Topology with a General Concept of Distance</em>. Doctoral thesis, Universität Hannover.</li>
+<li>Jawhari, E. M., Misane, D. and Pouzet, M. (1986) ‘Retracts: graphs and ordered sets from the metric point of view’, in <em>Combinatorics and Ordered Sets</em> (Arcata, 1985). Providence: American Mathematical Society, pp.&nbsp;175–226.</li>
+<li>Kelley, J. L. (1955) <em>General Topology</em>. New York: Van Nostrand.</li>
+<li>Kopperman, R. (1988) ‘All topologies come from generalized metrics’, <em>American Mathematical Monthly</em>, 95(2), pp.&nbsp;89–97. doi:<a href="https://doi.org/10.2307/2323060">10.2307/2323060</a>.</li>
+<li>Lawvere, F. W. (1973) ‘Metric spaces, generalized logic, and closed categories’, <em>Rendiconti del Seminario Matematico e Fisico di Milano</em>, 43, pp.&nbsp;135–166. doi:<a href="https://doi.org/10.1007/BF02924844">10.1007/BF02924844</a>.</li>
+<li>Menger, K. (1931) ‘Beiträge zur Gruppentheorie: Über eine Gruppenmetrik’, <em>Mathematische Zeitschrift</em>, 33, pp.&nbsp;396–418.</li>
+<li>Menger, K. (1942) ‘Statistical metrics’, <em>Proceedings of the National Academy of Sciences</em>, 28(12), pp.&nbsp;535–537. doi:<a href="https://doi.org/10.1073/pnas.28.12.535">10.1073/pnas.28.12.535</a>.</li>
+<li>Nagata, J. (1950) ‘On a necessary and sufficient condition of metrizability’, <em>Journal of the Institute of Polytechnics, Osaka City University, Series A</em>, 1, pp.&nbsp;93–100.</li>
+<li>Schweizer, B. and Sklar, A. (1960) ‘Statistical metric spaces’, <em>Pacific Journal of Mathematics</em>, 10, pp.&nbsp;313–334. doi:<a href="https://doi.org/10.2140/pjm.1960.10.313">10.2140/pjm.1960.10.313</a>.</li>
+<li>Smirnov, Yu. M. (1951) ‘A necessary and sufficient condition for metrizability of a topological space’, <em>Doklady Akademii Nauk SSSR</em>, 77, pp.&nbsp;197–200.</li>
+<li>Urysohn, P. (1925) ‘Zum Metrisationsproblem’, <em>Mathematische Annalen</em>, 94, pp.&nbsp;309–315. doi:<a href="https://doi.org/10.1007/BF01208661">10.1007/BF01208661</a>.</li>
+<li>Weil, A. (1937) <em>Sur les espaces à structure uniforme et sur la topologie générale</em>. Paris: Hermann.</li>
+<li>Wilson, W. A. (1931) ‘On quasi-metric spaces’, <em>American Journal of Mathematics</em>, 53(3), pp.&nbsp;675–684. doi:<a href="https://doi.org/10.2307/2371174">10.2307/2371174</a>.</li>
 </ul>
-</section>
-<section id="theorems-proved-by-a-different-route" class="level2">
-<h2 class="anchored" data-anchor-id="theorems-proved-by-a-different-route">Theorems proved by a different route</h2>
-<p>For three of the main results the model did not follow my proof, so the theorems are verified but my arguments are not.</p>
-<ul>
-<li><strong>Thm 4.20</strong> (continuous distance-equivalence-preserving maps <span class="math inline">\(E^m\to E^n\)</span>, <span class="math inline">\(m\ge 2\)</span>, are similarities). My proof uses commuting one-parameter groups of motions and a uniqueness lemma for certain trigonometric sums. The formal proof works with the orthogonal operators <span class="math inline">\(U_t\)</span> induced by translations on <span class="math inline">\(\operatorname{span}\{h(x)-h(y)\}\)</span> and the radial function <span class="math inline">\(\nu(t)=\lVert 1-U_t\rVert\)</span>: at the first radius where <span class="math inline">\(\nu\)</span> is maximal, the top eigenspaces for different directions are pairwise orthogonal, which is impossible for infinitely many directions in finite dimension. It needs no spectral theory and allows an infinite-dimensional domain.</li>
-<li><strong>Thm 4.26, Cor. 4.27, Thm 4.29</strong> (every quasi-uniformity has a finest distance structure; one distance function induces all <span class="math inline">\(T_1\)</span> quasi-uniformities). My proof tracks formulae through word-rewriting steps. The formal proof defines the zero-filter by its maximality and derives the hard facts from a metrization lemma for quasi-uniformities, which is Mathlib’s proof of the symmetric case with the unused symmetry removed.</li>
-<li><strong>Thm 2.16</strong> (homometries between fields). My proof distinguishes characteristics <span class="math inline">\(3,5,7,\ge 11\)</span>. The formal proof is uniform: comparing <span class="math inline">\(d(0,x)\oplus d(0,w)\)</span> with <span class="math inline">\(d(0,x+w)\)</span> gives <span class="math inline">\(h(0)=0\)</span> in three lines.</li>
-</ul>
-</section>
-<section id="cited-results-and-choice" class="level2">
-<h2 class="anchored" data-anchor-id="cited-results-and-choice">Cited results and choice</h2>
-<p>Two results rest on theorems I cited without proof, which are assumed as hypotheses: the representation of abelian ℓ-groups (for the corrected Thm 2.15) and Tuy’s lemma on completely labelled primitive sets (for Thm 6.9 and Cor. 6.10). Tuy’s lemma is proved for two orders, which makes Thm 6.9 unconditional in that case; for more orders it has only been tested by brute force on small instances.</p>
-<p>The thesis marks which proofs use the Axiom of Choice. The repository records this for every declaration and compares it with my marks; in a few places the formal proof needs dependent choice where I wrote countable choice, and in a few it needs none where I marked some.</p>
-</section>
-<section id="still-open" class="level2">
-<h2 class="anchored" data-anchor-id="still-open">Still open</h2>
-<p>Prop. 1.3 (2), (3); Lemma 2.10 to Prop. 2.12; Prop. 2.26; the point-free part of Chapter 3 (Thm 3.19 to Ex. 3.25); Lemma 4.14 and 4.16 to 4.19; Thm 4.23, 4.28 and 4.30 to 4.34; several examples; the appendix.</p>
-</section>
-<section id="reference" class="level2">
-<h2 class="anchored" data-anchor-id="reference">Reference</h2>
-<p>Heitzig, J. <em>Distance and Topology: Back to the Roots of Topology with a General Concept of Distance</em>. Doctoral thesis, Universität Hannover.</p>
 
 
 </section>
