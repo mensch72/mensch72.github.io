@@ -16,7 +16,8 @@ hand-built trees.  Symbols follow Heitzig and Potham (2026), arXiv:2608.08240:
            ties broken uniformly
 
 A tree maps each state to ('T',) for an outcome, ('H', {action: child}) where the human moves,
-or ('R', {action: child}) where the robot moves.  All transitions are deterministic.
+('R', {action: child}) where the robot moves, or ('C', {label: (probability, child)}) for a chance move.
+Apart from chance moves, all transitions are deterministic.
 """
 import math
 import random
@@ -74,7 +75,7 @@ def subtree(tree, s):
     out = {s}
     if tree[s][0] != 'T':
         for child in tree[s][1].values():
-            out |= subtree(tree, child)
+            out |= subtree(tree, child[1] if tree[s][0] == 'C' else child)
     return out
 
 
@@ -111,8 +112,12 @@ def eval_state_goals(tree, root, goals, hpol, zeta=2.0, xieta=1.0, gh=0.99, gr=0
         else:
             kids = tree[s][1]
             for child in kids.values():
-                solve(child)
-            if kind == 'H':
+                solve(child[1] if kind == 'C' else child)
+            if kind == 'C':
+                kids = {a: child for a, (_, child) in tree[s][1].items()}
+                move = [{a: p for a, (p, _) in tree[s][1].items()}] * len(goals)
+                cont = sum(move[0][a] * D[kids[a]] for a in kids)
+            elif kind == 'H':
                 move = [hpol(s, i) for i in range(len(goals))]
                 cont = sum(sum(m[a] * D[kids[a]] for a in m) for m in move) / len(goals)
             else:
@@ -424,6 +429,141 @@ def section_decisiveness_charge():
         print(f"  q={q}, beta_r={beta}: on-policy mean {lehmer:.4f}, charged mean {power:.4f}")
 
 
+# ----------------------------------------------------------------------------- a later self that may fail or turn hostile
+
+def toy_tree_pass(K=0):
+    """Tree 1 with one more action at both robot states: do nothing ('pass'), leading to an outcome (N, N')
+    that fulfils only the trivial goal."""
+    t, _ = toy_tree(0)
+    t[S1] = ('R', {'A': 'A', 'B': 'B', 'pass': 'N'})
+    t[S1P] = ('R', {"A'": "A'", "B'": "B'", 'pass': "N'"})
+    t['N'] = ('T',)
+    t["N'"] = ('T',)
+    return t, add_waits(t, K)
+
+
+def eval_faulty(tree, root, goals, hpol, hazard, fault, bind=None, survives=True, zeta=2.0, xieta=1.0, gh=0.99, gr=0.99):
+    """After every step an intact robot turns faulty for good with probability `hazard` (beta_r = inf, rho = 1).
+    fault = 'defunct': the faulty robot takes the action 'pass' wherever there is one.
+    fault = 'random':  it picks uniformly among its available actions.
+    fault = 'hostile': it takes the action with the LARGEST long-term disempowerment D, and the intact robot
+                       evaluates that future by its true D.  This is the hedge of Heitzig and Potham (2025, App. I.3),
+                       which flips the sign of the reward in corrupted states and of the continuation value where
+                       corruption sets in, both in linear units.
+    bind = {state: action} restricts the intact robot; if `survives`, it restricts the faulty robot as well."""
+    bind = bind or {}
+    C, c, D, pi = {}, {}, {}, {}
+    n = len(goals)
+
+    def uniform(actions):
+        return {a: 1 / len(actions) for a in actions}
+
+    def set_cost(key, caps):
+        C[key] = caps
+        c[key] = sum(v ** zeta for v in caps) ** (-xieta)
+
+    def solve(s):
+        if (s, 'ok') in D:
+            return
+        kind = tree[s][0]
+        if kind == 'T':
+            for mode in ('ok', 'faulty'):
+                set_cost((s, mode), [1.0 if s in g else 0.0 for g in goals])
+                D[s, mode] = c[s, mode]
+            return
+        kids = tree[s][1]
+        for child in kids.values():
+            solve(child)
+        # the faulty robot (it stays faulty)
+        if kind == 'H':
+            move = [hpol(s, i) for i in range(n)]
+        else:
+            avail = [bind[s]] if (s in bind and survives) else list(kids)
+            if fault == 'defunct':
+                p = {'pass': 1.0} if 'pass' in avail else uniform(avail)
+            elif fault == 'random':
+                p = uniform(avail)
+            else:
+                worst = max(D[kids[a], 'faulty'] for a in avail)
+                p = uniform([a for a in avail if abs(D[kids[a], 'faulty'] - worst) < 1e-12])
+            pi[s, 'faulty'] = p
+            move = [p] * n
+        set_cost((s, 'faulty'), [1.0 if s in g else gh * sum(move[i][a] * C[kids[a], 'faulty'][i] for a in move[i])
+                                 for i, g in enumerate(goals)])
+        D[s, 'faulty'] = c[s, 'faulty'] + gr * sum(sum(m[a] * D[kids[a], 'faulty'] for a in m) for m in move) / n
+        # the intact robot (its successor state is faulty with probability `hazard`)
+        value = lambda child: (1 - hazard) * D[child, 'ok'] + hazard * D[child, 'faulty']
+        cap = lambda child, i: (1 - hazard) * C[child, 'ok'][i] + hazard * C[child, 'faulty'][i]
+        if kind == 'H':
+            move = [hpol(s, i) for i in range(n)]
+        else:
+            avail = [bind[s]] if s in bind else list(kids)
+            q = {a: value(kids[a]) for a in avail}
+            pi[s, 'ok'] = robot_policy(q, INF)
+            move = [pi[s, 'ok']] * n
+        set_cost((s, 'ok'), [1.0 if s in g else gh * sum(move[i][a] * cap(kids[a], i) for a in move[i])
+                             for i, g in enumerate(goals)])
+        D[s, 'ok'] = c[s, 'ok'] + gr * sum(sum(m[a] * value(kids[a]) for a in m) for m in move) / n
+
+    solve(root)
+    return dict(D=D, c=c, pi=pi)
+
+
+def section_faulty():
+    print("\n== 10. A later self that may fail or turn hostile (tree 1 with a 'do nothing' action, K=10) ==")
+    t, root = toy_tree_pass(10)
+    goals = toy_goals(t)
+    hpol = lambda s, i: TOY_MOVES[i]
+    bindings = (("what the rule does anyway (A, A')", {S1: 'A', S1P: "A'"}), ("the promise B' after R", {S1P: "B'"}))
+    for fault in ('defunct', 'hostile', 'random'):
+        for h in (0.0, 0.01, 0.02, 0.05):
+            base = eval_faulty(t, root, goals, hpol, h, fault)
+            row = [f"  {fault:8s} h={h:4.2f}: D(root)={base['D'][root, 'ok']:.3f}; intact picks {pick(base['pi'][S1P, 'ok'])},"
+                   f" faulty picks {pick(base['pi'][S1P, 'faulty']) if fault != 'random' else 'at random'};  gain from binding to"]
+            for name, b in bindings:
+                gains = [bits(base['D'][root, 'ok'], eval_faulty(t, root, goals, hpol, h, fault, bind=b, survives=sv)['D'][root, 'ok'])
+                         for sv in (True, False)]
+                row.append(f"{name}: {gains[0]:+.3f} if the binding survives the fault, {gains[1]:+.3f} if not;")
+            print(" ".join(row))
+
+
+# ----------------------------------------------------------------------------- information that arrives later
+
+def two_world_tree(p, K=10):
+    """A chance move at the root decides between world 1 (probability p) and world 2.  Each world is a copy of
+    tree 1 with K waiting steps; states of world w carry the suffix '#w'."""
+    t, first = {}, {}
+    for w in ('1', '2'):
+        tw, root_w = toy_tree(K)
+        for s, node in tw.items():
+            t[f'{s}#{w}'] = node if node[0] == 'T' else (node[0], {a: f'{child}#{w}' for a, child in node[1].items()})
+        first[w] = f'{root_w}#{w}'
+    t['root'] = ('C', {'world 1': (p, first['1']), 'world 2': (1 - p, first['2'])})
+    return t
+
+
+def section_information():
+    print("\n== 11. Information that arrives after the moment of commitment (two worlds, K=10) ==")
+    print("  world 1 (probability p): tree 1 as before.  world 2: the outcome B' serves no goal.")
+    fixed = {"s1'#1": {"A'": 0.0, "B'": 1.0}, "s1'#2": {"A'": 0.0, "B'": 1.0}}
+    contingent = {"s1'#1": {"A'": 0.0, "B'": 1.0}}
+
+    def root_cost(p, bind=None):
+        t = two_world_tree(p)
+        g1 = frozenset({'A#1', "A'#1", 'A#2', "A'#2"})
+        goals = [g1, g1 | {'B#1', 'B#2'}, frozenset({"B'#1"}), frozenset(t), frozenset()]
+        return eval_state_goals(t, 'root', goals, lambda s, i: TOY_MOVES[i], bind=bind, **BASE)['D']['root']
+
+    for p in (1.0, 0.7, 0.5, 0.3, 0.1):
+        print(f"  p={p}: gain over discretion: fixed plan (B' after R in both worlds) {bits(root_cost(p), root_cost(p, fixed)):+.3f} bits;"
+              f"  contingent plan (B' after R in world 1 only) {bits(root_cost(p), root_cost(p, contingent)):+.3f} bits")
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if root_cost(mid, fixed) > root_cost(mid) else (lo, mid)
+    print(f"  the fixed plan pays only if p > {hi:.3f}")
+
+
 if __name__ == '__main__':
     section_softness()
     section_promise()
@@ -434,3 +574,5 @@ if __name__ == '__main__':
     section_front_loading()
     section_parameters()
     section_decisiveness_charge()
+    section_faulty()
+    section_information()

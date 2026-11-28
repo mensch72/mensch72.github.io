@@ -81,3 +81,26 @@
   q=[1.0, 2.0, 3.5], beta_r=0.5: on-policy mean 1.9116, charged mean 1.7911
   q=[1.0, 2.0, 3.5], beta_r=1.0: on-policy mean 1.6800, charged mean 1.6800
   q=[1.0, 2.0, 3.5], beta_r=2.0: on-policy mean 1.3410, charged mean 1.5010
+
+== 10. A later self that may fail or turn hostile (tree 1 with a 'do nothing' action, K=10) ==
+  defunct  h=0.00: D(root)=4.427; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.000 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.288 if the binding survives the fault, +0.288 if not;
+  defunct  h=0.01: D(root)=5.167; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.223 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.371 if the binding survives the fault, +0.245 if not;
+  defunct  h=0.02: D(root)=5.869; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.407 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.436 if the binding survives the fault, +0.212 if not;
+  defunct  h=0.05: D(root)=7.727; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.803 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.571 if the binding survives the fault, +0.144 if not;
+  hostile  h=0.00: D(root)=4.427; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.000 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.288 if the binding survives the fault, +0.288 if not;
+  hostile  h=0.01: D(root)=5.167; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.223 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.371 if the binding survives the fault, +0.245 if not;
+  hostile  h=0.02: D(root)=5.869; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.407 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.436 if the binding survives the fault, +0.212 if not;
+  hostile  h=0.05: D(root)=7.727; intact picks A', faulty picks pass;  gain from binding to what the rule does anyway (A, A'): +0.803 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.571 if the binding survives the fault, +0.144 if not;
+  random   h=0.00: D(root)=4.427; intact picks A', faulty picks at random;  gain from binding to what the rule does anyway (A, A'): +0.000 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.288 if the binding survives the fault, +0.288 if not;
+  random   h=0.01: D(root)=4.762; intact picks A', faulty picks at random;  gain from binding to what the rule does anyway (A, A'): +0.105 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.321 if the binding survives the fault, +0.256 if not;
+  random   h=0.02: D(root)=5.071; intact picks A', faulty picks at random;  gain from binding to what the rule does anyway (A, A'): +0.196 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.347 if the binding survives the fault, +0.228 if not;
+  random   h=0.05: D(root)=5.848; intact picks A', faulty picks at random;  gain from binding to what the rule does anyway (A, A'): +0.401 if the binding survives the fault, +0.000 if not; the promise B' after R: +0.405 if the binding survives the fault, +0.165 if not;
+
+== 11. Information that arrives after the moment of commitment (two worlds, K=10) ==
+  world 1 (probability p): tree 1 as before.  world 2: the outcome B' serves no goal.
+  p=1.0: gain over discretion: fixed plan (B' after R in both worlds) +0.296 bits;  contingent plan (B' after R in world 1 only) +0.296 bits
+  p=0.7: gain over discretion: fixed plan (B' after R in both worlds) +0.148 bits;  contingent plan (B' after R in world 1 only) +0.196 bits
+  p=0.5: gain over discretion: fixed plan (B' after R in both worlds) +0.059 bits;  contingent plan (B' after R in world 1 only) +0.134 bits
+  p=0.3: gain over discretion: fixed plan (B' after R in both worlds) -0.024 bits;  contingent plan (B' after R in world 1 only) +0.077 bits
+  p=0.1: gain over discretion: fixed plan (B' after R in both worlds) -0.100 bits;  contingent plan (B' after R in world 1 only) +0.025 bits
+  the fixed plan pays only if p > 0.359
