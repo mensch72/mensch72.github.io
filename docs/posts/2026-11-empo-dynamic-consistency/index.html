@@ -192,6 +192,12 @@ window.Quarto = {
   <li><a href="#a-later-self-that-may-fail-or-turn-against-the-humans" id="toc-a-later-self-that-may-fail-or-turn-against-the-humans" class="nav-link" data-scroll-target="#a-later-self-that-may-fail-or-turn-against-the-humans">A later self that may fail or turn against the humans</a></li>
   <li><a href="#information-that-arrives-later" id="toc-information-that-arrives-later" class="nav-link" data-scroll-target="#information-that-arrives-later">Information that arrives later</a></li>
   </ul></li>
+  <li><a href="#does-the-robot-look-before-it-acts" id="toc-does-the-robot-look-before-it-acts" class="nav-link" data-scroll-target="#does-the-robot-look-before-it-acts">Does the robot look before it acts?</a>
+  <ul class="collapse">
+  <li><a href="#tree-3" id="toc-tree-3" class="nav-link" data-scroll-target="#tree-3">Tree 3</a></li>
+  <li><a href="#three-effects" id="toc-three-effects" class="nav-link" data-scroll-target="#three-effects">Three effects</a></li>
+  <li><a href="#what-this-asks-of-the-world-model" id="toc-what-this-asks-of-the-world-model" class="nav-link" data-scroll-target="#what-this-asks-of-the-world-model">What this asks of the world model</a></li>
+  </ul></li>
   <li><a href="#what-this-suggests-for-the-parameters" id="toc-what-this-suggests-for-the-parameters" class="nav-link" data-scroll-target="#what-this-suggests-for-the-parameters">What this suggests for the parameters</a></li>
   <li><a href="#keeping-the-rule-without-making-that-the-goal" id="toc-keeping-the-rule-without-making-that-the-goal" class="nav-link" data-scroll-target="#keeping-the-rule-without-making-that-the-goal">Keeping the rule without making that the goal</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
@@ -246,7 +252,7 @@ Status: AI-assisted sketch
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This note came out of one conversation with a language model (Claude Fable 5.2), which did the analysis, wrote the script and wrote the text, starting from my questions. Nothing here is proved, and no human has checked the argument or the script. All numbers come from the script linked below, run on hand-built examples with a single human. They show that certain effects can occur, not how common or how large they are in realistic models. The remark on Proposition 9 of the paper is the model’s reading of that proof and still has to be checked.</p>
+<p>This note came out of one conversation with a language model (Claude Fable 5.2), which did the analysis, wrote the script and wrote the text, starting from my questions. Nothing here is proved, and no human has checked the argument or the script. All numbers come from the script linked below, run on hand-built examples with a single human. They show that certain effects can occur, not how common or how large they are in realistic models. The remark on Proposition 9 of the paper is the model’s reading of that proof and still has to be checked. The same holds for its reading of the 2025 appendix on partial observation, which the last example builds on.</p>
 </div>
 </div>
 <p><strong>Script:</strong> <a href="consistency_checks.py">consistency_checks.py</a> · <strong>Its output:</strong> <a href="consistency_checks_output.txt">consistency_checks_output.txt</a></p>
@@ -260,9 +266,10 @@ Status: AI-assisted sketch
 <li>It would still like to bind its later selves, for three separate reasons. One of them is present even when the robot is perfectly decisive and <span class="math inline">\(\rho=1\)</span>: an option the human has now is a kind of promise by the robot, and when the time comes to keep it, the reason for making it lies in the past.</li>
 <li>Letting the robot commit to everything does not repair this. It replaces one fault (promises are not kept) by others: the plan favours the time before each decision, and it over-supplies options that are costly to use.</li>
 <li>Two further considerations pull in opposite directions. If the robot allows for its later self failing or turning against the humans, binding becomes more valuable, but only for bindings that still hold then. And the more there is to learn later, the less a fixed plan is worth.</li>
+<li>The robot does not always look before it acts. Once its uncertainty about the world is part of its world model, the rule counts the value of deciding better later without any extra term. It also charges for the time during which a result is pending, because the robot is then less predictable, and in the examples the decisive robot sometimes declines a free test.</li>
 <li>This suggests a few things about the parameters of the framework, most clearly that the uncertainty parameter should be <span class="math inline">\(\rho=1\)</span> and that the human’s horizon should be shorter than the robot’s (<span class="math inline">\(\gamma_h^\zeta&lt;\gamma_r\)</span>).</li>
 </ol>
-<p>Everything is illustrated on two small decision trees.</p>
+<p>Everything is illustrated on three small decision trees.</p>
 </section>
 <section id="background-the-measures-in-five-steps" class="level2">
 <h2 class="anchored" data-anchor-id="background-the-measures-in-five-steps">Background: the measures in five steps</h2>
@@ -637,8 +644,94 @@ Status: AI-assisted sketch
 </tbody>
 </table>
 <p>The fixed plan pays only if <span class="math inline">\(p&gt;0.36\)</span>.</p>
-<p>No extra term is needed for this. With <span class="math inline">\(\rho=1\)</span> long-term power is an expectation, so a plan that can respond to what is learned is valued above one that cannot, as long as the world model contains the learning as a chance move. An explicit term for the value of information, in the spirit of active learning, would add to this where the world model cannot represent the learning, above all improvements of the world model itself. Such a term lowers the value of every plan that fixes later behaviour, by as much as that behaviour could have gained from the information. A bonus for information as such, whatever its use, would not have this effect.</p>
+<p>No extra term is needed for this. A plan that may depend on what is learned can do everything a fixed plan can, so the best such plan is valued at least as high, as long as the world model contains the learning as a chance move. What the robot could have gained from the information is lost to every plan that fixes its later behaviour. Whether the robot would also go and get information is a different question, taken up in the next section.</p>
 <p>The two considerations pull in opposite directions. The hazard speaks for bindings that cannot be undone, and later information for plans that can be revised. A binding that the robot cannot undo by itself but that humans can release would serve both and would add to human power. This has not been examined here.</p>
+</section>
+</section>
+<section id="does-the-robot-look-before-it-acts" class="level2">
+<h2 class="anchored" data-anchor-id="does-the-robot-look-before-it-acts">Does the robot look before it acts?</h2>
+<p>In the last example the information arrived by itself. Usually the robot has to do something to get it. Both versions of the paper relate a finite <span class="math inline">\(\beta_r\)</span> to exploration, and neither has a term that rewards information. Is one needed?</p>
+<section id="tree-3" class="level3">
+<h3 class="anchored" data-anchor-id="tree-3">Tree 3</h3>
+<p>The robot is about to hand the human a tool, either an old one or a new one. With the old tool the human can then pick one of two outcomes. With the new tool the human can pick one of five other outcomes if it works, and is left with a single outcome if it does not. The robot gives weight <span class="math inline">\(p\)</span> to the world in which the new tool works. Before deciding, it can test the new tool or wait one step. The test is free and takes as long as waiting. It is passed with probability 0.8 if the tool works and 0.3 if it does not, and everybody sees the result. The goals are the eight single outcomes, and <span class="math inline">\(\beta_r=\infty\)</span>.</p>
+<p><strong>Who is unsure?</strong> The measure has to be told, because a person’s power depends on what that person knows. The 2025 version of the paper gives equations for a world that is only partly observed (Heitzig and Potham, 2025, Appendix C): a human’s power is computed from what that human has observed, and the robot averages over the states it considers possible. Two cases in that spirit are computed here.</p>
+<ul>
+<li><em>Shared uncertainty.</em> The human knows as little as the robot. Capability is then a degree of belief, and it moves with the test result.</li>
+<li><em>Only the robot is unsure.</em> Capability and present cost are what they are in each of the two worlds, as for a human who knows whether the tool works. The robot averages the long-term cost over the worlds with its current weights. (Such a robot could simply ask. The case is here to separate the effects.)</li>
+</ul>
+<p>Without a test the robot hands over the new tool if <span class="math inline">\(p\)</span> exceeds 0.614 in the first case and 0.625 in the second.</p>
+<p>Gain in bits from testing over waiting. A negative entry means that the robot declines the free test.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th>shared</th>
+<th>robot only</th>
+<th>shared, long use</th>
+<th>robot only, long use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>0.5</td>
+<td>−0.068</td>
+<td>+0.004</td>
+<td>+0.077</td>
+<td>+0.100</td>
+</tr>
+<tr class="odd">
+<td>0.7</td>
+<td>−0.008</td>
+<td>+0.071</td>
+<td>+0.160</td>
+<td>+0.185</td>
+</tr>
+<tr class="even">
+<td>0.8</td>
+<td>−0.090</td>
+<td>−0.006</td>
+<td>+0.036</td>
+<td>+0.063</td>
+</tr>
+<tr class="odd">
+<td>0.9</td>
+<td>−0.015</td>
+<td>0</td>
+<td>−0.005</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>“Long use” means that the human holds the tool for twenty more steps before picking an outcome. At <span class="math inline">\(p=0.3\)</span> and <span class="math inline">\(p=0.9\)</span> neither result changes which tool is handed over. At the other values one of the two results does.</p>
+<p>So the robot declines a free test in several cases in which the result would change its decision.</p>
+</section>
+<section id="three-effects" class="level3">
+<h3 class="anchored" data-anchor-id="three-effects">Three effects</h3>
+<ol type="1">
+<li><strong>A better decision later.</strong> This is the value of information in the usual sense (Howard, 1966). It needs no extra term, because the backward computation evaluates every later choice at the weights the robot will then have.</li>
+<li><strong>A pending result makes the robot unpredictable.</strong> While the result is awaited, the human can count on neither tool, because which one is handed over depends on a result that nobody has yet. With <span class="math inline">\(\zeta&gt;1\)</span> this lowers present power for as long as the result is pending.</li>
+<li><strong>News moves measured power.</strong> This occurs with shared uncertainty only. Good news raises the human’s power and bad news lowers it, and here the loss is the larger of the two on average.</li>
+</ol>
+<p>Take shared uncertainty and <span class="math inline">\(p=0.7\)</span>. Waiting has long-term cost 2.64. Testing and then ignoring the result has cost 2.81, which is the third effect. Using the result lowers the costs after the result by 0.32 and raises the present cost of the pending state by 0.17. That gives 2.65, still slightly more than waiting.</p>
+<p>The second effect is Reason 2 once more, and the same cost of unpredictability as under softness. At <span class="math inline">\(p=0.5\)</span> and <span class="math inline">\(p=0.8\)</span> with shared uncertainty, and at <span class="math inline">\(p=0.8\)</span> when only the robot is unsure, the earlier self would prefer its later self to ignore the result. The later self will use it, so the earlier self does not look. For agents whose successive selves disagree, this is known as strategic ignorance (Carrillo and Mariotti, 2000).</p>
+<p>The third effect is a matter of curvature. Take one human and a group of goals that are all reachable with the same probability <span class="math inline">\(p\)</span> and make up a share <span class="math inline">\(\sigma\)</span> of <span class="math inline">\(X_h\)</span>, while the other goals are certain. The present cost is convex in <span class="math inline">\(p\)</span> where <span class="math inline">\(\sigma&gt;(\zeta-1)/\big(\zeta(1+\xi\eta)\big)\)</span>, which is one quarter for the values used here, and concave where <span class="math inline">\(\sigma\)</span> is smaller. Where it is convex, news that leaves the decision unchanged raises the expected cost, and where it is concave, such news lowers it. The exponent <span class="math inline">\(\zeta&gt;1\)</span> rewards making outcomes reliable, as the paper intends. It does not by itself reward finding out early how things stand. This preference about the timing of news enters through present power, is there for <span class="math inline">\(\rho=1\)</span>, and is not at odds with axiom (L1).</p>
+<p><strong>Durations decide.</strong> The first effect lasts as long as the choice of tool matters, and the second as long as the result is pending. In the base tree that is three steps against one. With long use, every entry at which a result changes the decision is positive. With five more steps of use and a result that takes two more steps to arrive, the entries for <span class="math inline">\(p=0.5\)</span>, <span class="math inline">\(0.7\)</span> and <span class="math inline">\(0.8\)</span> are <span class="math inline">\(-0.14\)</span>, <span class="math inline">\(-0.02\)</span> and <span class="math inline">\(-0.11\)</span> with shared uncertainty, and <span class="math inline">\(-0.01\)</span>, <span class="math inline">\(+0.08\)</span> and <span class="math inline">\(-0.02\)</span> when only the robot is unsure.</p>
+</section>
+<section id="what-this-asks-of-the-world-model" class="level3">
+<h3 class="anchored" data-anchor-id="what-this-asks-of-the-world-model">What this asks of the world model</h3>
+<p><strong>The robot’s uncertainty has to be part of the world model.</strong> That takes at least two candidate worlds, weights on them, and each world’s probabilities for what will be observed, which is all that Bayes’ rule needs to update the weights. The model does not have to report its own uncertainty. A set of separately built models, weighted by how well each has predicted so far, would do, and a Bayesian world model that keeps a posterior over theories has these three things built in. Chance inside a single model is not enough: under a single model a test result is noise from which nothing can be learned. The model also has to say who shares the uncertainty.</p>
+<p><strong>An estimate for one action.</strong> When the full computation is out of reach, the contribution of the robot’s own learning can be estimated for one action at a time. For an action <span class="math inline">\(a\)</span> at state <span class="math inline">\(s\)</span>, let <span class="math inline">\(q_0(s,a)\)</span> be its cost if the later selves act on today’s weights, and <span class="math inline">\(q_1(s,a)\)</span> its cost if the next self acts on the weights updated by what <span class="math inline">\(a\)</span> shows. Then</p>
+<p><span class="math display">\[V(s,a)=\log_2\frac{q_0(s,a)}{q_1(s,a)}\]</span></p>
+<p>is what learning adds to <span class="math inline">\(Q_r(s,a)\)</span> in bits, and using <span class="math inline">\(q_1\)</span> in the rule is the same as adding <span class="math inline">\(V\)</span>. It contains whichever of the three effects are present, so it can be negative. It also looks only one result ahead. Give the robot two possible tests and long use, and let only the robot be unsure. At <span class="math inline">\(p=0.3\)</span> one passed test leaves the robot with the old tool and two passed tests do not: the estimate for the first test is 0, while the full computation gives <span class="math inline">\(+0.04\)</span> bits. At <span class="math inline">\(p=0.4\)</span> the estimate is <span class="math inline">\(-0.01\)</span> and the full value is <span class="math inline">\(+0.11\)</span>. That the value of information need not be concave in the number of observations is a known difficulty (Frazier and Powell, 2010).</p>
+<p><strong>Softness is no substitute.</strong> A soft rule takes an action whose cost is <span class="math inline">\(f\)</span> times that of the best one with relative odds <span class="math inline">\(f^{-\beta_r}\)</span>, whether or not anything can be learned from it and however much the robot already knows. In the base tree with <span class="math inline">\(\beta_r=1\)</span> the robot tests with a probability between 0.50 and 0.51 at every <span class="math inline">\(p\)</span> in the table. That is a coin toss, not curiosity.</p>
+<p><strong>A bonus for information as such</strong> would make the robot look. It would also pay for results that change nothing, as at <span class="math inline">\(p=0.3\)</span> and <span class="math inline">\(p=0.9\)</span>. Whether the measure should charge for a pending result at all, and whether early news should be able to count against power, are questions about its design that these examples raise and do not answer.</p>
 </section>
 </section>
 <section id="what-this-suggests-for-the-parameters" class="level2">
@@ -684,6 +777,7 @@ Status: AI-assisted sketch
 <li><em>Resolve the robot’s randomness early.</em> Softness costs power through unpredictability, apart from the quality of the choices. If the lottery that the soft rule would hold at <span class="math inline">\(s_1'\)</span> is drawn and announced at the root instead, the root gains about 0.1 bits in Tree 2 with path goals (<span class="math inline">\(K=10\)</span>), for each of the tested values <span class="math inline">\(\beta_r=1\)</span>, <span class="math inline">\(2\)</span>, <span class="math inline">\(5\)</span> and <span class="math inline">\(20\)</span>.</li>
 <li><em><span class="math inline">\(\beta_r=1\)</span> is special in one respect.</em> It is the only value at which the paper’s way of valuing states agrees with the charged one described in the next section. Both then use the harmonic mean of the <span class="math inline">\(q(s,a)\)</span>, so the charge changes nothing along the rule’s own path.</li>
 <li><em><span class="math inline">\(\beta_r\)</span> cannot be tuned in isolation.</em> What a given value means depends on how finely actions are distinguished and on how early choices are bound.</li>
+<li><em>It does not replace looking for information.</em> In Tree 3 a robot with <span class="math inline">\(\beta_r=1\)</span> tests half of the time, whether or not the test can change anything.</li>
 </ul>
 </section>
 <section id="keeping-the-rule-without-making-that-the-goal" class="level2">
@@ -700,12 +794,13 @@ Status: AI-assisted sketch
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
-<li>One human, two small hand-built trees, and a simple given model of the human.</li>
+<li>One human, three small hand-built trees, and a simple given model of the human.</li>
 <li>No proofs. The numbers show that the effects exist in these examples. Their sizes mean little.</li>
 <li>Averaging the human’s move uniformly over goals, or in proportion to the number of path goals, is an assumption of this note.</li>
 <li>Changing one’s own later behaviour is modelled as an ordinary action with known consequences.</li>
-<li>Finite <span class="math inline">\(\beta_r\)</span> was examined only for Reason 1 and for the cost of unpredictability.</li>
-<li>The hazard example uses one tree in which doing nothing is the worst action, so that a defunct and a hostile robot coincide. The information example is a single chance move.</li>
+<li>Finite <span class="math inline">\(\beta_r\)</span> was examined only for Reason 1, for the cost of unpredictability, and for the probability of testing in Tree 3.</li>
+<li>The hazard example uses one tree in which doing nothing is the worst action, so that a defunct and a hostile robot coincide. The example of information that arrives later is a single chance move.</li>
+<li>Tree 3 has one test and fixed durations, and the signs in its table depend on both. The human acts only at the very end, so what the human could do with the news does not enter. That its two cases match the paper’s equations for partial observation is a reading of the 2025 appendix that has not been checked.</li>
 <li>The path-goal variant of individual power is under development and may change.</li>
 <li>The reading of the proof of Proposition 9 has not been checked by a human.</li>
 </ul>
@@ -713,15 +808,18 @@ Status: AI-assisted sketch
 <section id="files-and-reproduction" class="level2">
 <h2 class="anchored" data-anchor-id="files-and-reproduction">Files and reproduction</h2>
 <ul>
-<li><a href="consistency_checks.py">consistency_checks.py</a>: pure Python 3 without dependencies. It evaluates the equations on both trees and prints every number quoted above. It runs in a few seconds.</li>
+<li><a href="consistency_checks.py">consistency_checks.py</a>: pure Python 3 without dependencies. It evaluates the equations on the three trees and prints every number quoted above. It runs in a few seconds.</li>
 <li><a href="consistency_checks_output.txt">consistency_checks_output.txt</a>: its output.</li>
 </ul>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> consistency_checks.py</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Carrillo, J.D. and Mariotti, T. (2000) ‘Strategic Ignorance as a Self-Disciplining Device’, <em>The Review of Economic Studies</em>, 67(3), pp.&nbsp;529–544. Available at: <a href="https://doi.org/10.1111/1467-937X.00142" class="uri">https://doi.org/10.1111/1467-937X.00142</a>.</p>
+<p>Frazier, P.I. and Powell, W.B. (2010) ‘Paradoxes in Learning and the Marginal Value of Information’, <em>Decision Analysis</em>, 7(4), pp.&nbsp;378–403. Available at: <a href="https://doi.org/10.1287/deca.1100.0190" class="uri">https://doi.org/10.1287/deca.1100.0190</a>.</p>
 <p>Heitzig, J. and Potham, R. (2025) <em>Model-Based Soft Maximization of Suitable Metrics of Long-Term Human Power</em>. arXiv preprint arXiv:2508.00159. Available at: <a href="https://doi.org/10.48550/arXiv.2508.00159" class="uri">https://doi.org/10.48550/arXiv.2508.00159</a>.</p>
 <p>Heitzig, J. and Potham, R. (2026) <em>A Fair Objective for Human-Empowerment-Preserving AI: Desiderata, Design, and Likely Behavioral Consequences</em>. arXiv preprint arXiv:2608.08240. Available at: <a href="https://doi.org/10.48550/arXiv.2608.08240" class="uri">https://doi.org/10.48550/arXiv.2608.08240</a>.</p>
+<p>Howard, R.A. (1966) ‘Information Value Theory’, <em>IEEE Transactions on Systems Science and Cybernetics</em>, 2(1), pp.&nbsp;22–26. Available at: <a href="https://doi.org/10.1109/TSSC.1966.300074" class="uri">https://doi.org/10.1109/TSSC.1966.300074</a>.</p>
 <p>Kreps, D.M. (1979) ‘A Representation Theorem for “Preference for Flexibility”’, <em>Econometrica</em>, 47(3), pp.&nbsp;565–577. Available at: <a href="https://doi.org/10.2307/1910406" class="uri">https://doi.org/10.2307/1910406</a>.</p>
 <p>Kreps, D.M. and Porteus, E.L. (1978) ‘Temporal Resolution of Uncertainty and Dynamic Choice Theory’, <em>Econometrica</em>, 46(1), pp.&nbsp;185–200. Available at: <a href="https://doi.org/10.2307/1913656" class="uri">https://doi.org/10.2307/1913656</a>.</p>
 <p>Kydland, F.E. and Prescott, E.C. (1977) ‘Rules Rather than Discretion: The Inconsistency of Optimal Plans’, <em>Journal of Political Economy</em>, 85(3), pp.&nbsp;473–491. Available at: <a href="https://doi.org/10.1086/260580" class="uri">https://doi.org/10.1086/260580</a>.</p>

@@ -5,7 +5,7 @@ https://mensch72.github.io/posts/2026-11-empo-dynamic-consistency/
 
 Pure Python 3, no dependencies.  Run:  python3 consistency_checks.py
 
-Everything is computed for ONE human, uncertainty parameter rho = 1 (unless stated) and small
+Everything is computed for ONE human, uncertainty parameter rho = 1 (unless stated) and three small
 hand-built trees.  Symbols follow Heitzig and Potham (2026), arXiv:2608.08240:
 
   C^g(s)   goal-attainment capability: 1 if s is in goal g, else gamma_h * E[C^g(s')]
@@ -24,7 +24,7 @@ import random
 
 INF = math.inf
 BASE = dict(zeta=2.0, xieta=1.0, gh=0.99, gr=0.99)
-S1, S1P = 's1', "s1'"      # the robot's two decision states in both trees
+S1, S1P = 's1', "s1'"      # the robot's two decision states in trees 1 and 2
 
 
 # ----------------------------------------------------------------------------- trees
@@ -564,6 +564,221 @@ def section_information():
     print(f"  the fixed plan pays only if p > {hi:.3f}")
 
 
+# ----------------------------------------------------------------------------- looking for information
+
+TOOL_OUTCOMES = ('o1', 'o2', 'n1', 'n2', 'n3', 'n4', 'n5', 'x')
+READINGS = ('shared', 'robot-only')
+
+
+def tool_tree(a=0.8, b=0.3, rounds=1, use=0, lag=0):
+    """Tree 3: the robot may test a new tool or wait, `rounds` times, and then hands the human the old tool or the
+    new one.  With the old tool the human picks one of 2 outcomes.  With the new tool the human picks one of 5 other
+    outcomes if it works (world 1) and is left with a single outcome if it does not (world 2).
+    A test is passed with probability a in world 1 and b in world 2.
+    lag: extra steps during which a test result is pending.
+    use: extra steps during which the human holds the tool (by then known to work or not) before picking an outcome.
+    All paths have the same length.  Chance moves carry one probability per world:
+    ('C', {label: ((p_world1, p_world2), child)}).  States are indexed by the history e of test results
+    ('p' passed, 'f' failed, 'n' not tested)."""
+    t = {}
+    nxt = lambda e: f'D{e}' if len(e) < rounds else f'E{e}'
+
+    def chain(name, n):
+        """n single-action states in front of state `name`; returns the state to enter."""
+        names = [f'{name}.{j}' for j in range(n)] + [name]
+        for x, y in zip(names, names[1:]):
+            t[x] = ('R', {'wait': y})
+        return names[0]
+
+    def build(e):
+        if len(e) < rounds:
+            t[f'D{e}'] = ('R', {'test': chain(f'T{e}', lag), 'wait': chain(f'W{e}', lag)})
+            t[f'T{e}'] = ('C', {'passed': ((a, b), nxt(e + 'p')), 'failed': ((1 - a, 1 - b), nxt(e + 'f'))})
+            t[f'W{e}'] = ('C', {'nothing': ((1.0, 1.0), nxt(e + 'n'))})
+            for x in 'pfn':
+                build(e + x)
+            return
+        t[f'E{e}'] = ('R', {'old': f'S{e}', 'new': f'K{e}'})
+        t[f'S{e}'] = ('C', {'-': ((1.0, 1.0), chain(f'O{e}', use))})
+        t[f'K{e}'] = ('C', {'works': ((1.0, 0.0), chain(f'G{e}', use)), 'broken': ((0.0, 1.0), chain(f'B{e}', use))})
+        t[f'O{e}'] = ('H', {f'o{i}': f'o{i}:{e}' for i in (1, 2)})
+        t[f'G{e}'] = ('H', {f'n{i}': f'n{i}:{e}' for i in (1, 2, 3, 4, 5)})
+        t[f'B{e}'] = ('H', {'x': f'x:{e}'})
+        for node in (f'O{e}', f'G{e}', f'B{e}'):
+            for z in t[node][1].values():
+                t[z] = ('T',)
+
+    build('')
+    return t, nxt('')
+
+
+def tool_model(**kw):
+    """Tree 3 with one goal per outcome (whatever the history of tests) and a human who picks the outcome aimed at."""
+    t, root = tool_tree(**kw)
+    goals = [frozenset(s for s in t if t[s][0] == 'T' and s.split(':')[0] == label) for label in TOOL_OUTCOMES]
+
+    def hpol(s, i):
+        kids = t[s][1]
+        hit = [a for a, child in kids.items() if child in goals[i]]
+        return {a: (1 / len(hit) if a in hit else 0.0) for a in kids} if hit else {a: 1 / len(kids) for a in kids}
+
+    return t, root, goals, hpol
+
+
+def eval_worlds(tree, root, goals, hpol, prior, reading, horizon=None, bind=None, beta=INF,
+                zeta=2.0, xieta=1.0, gh=0.99, gr=0.99):
+    """Several candidate worlds that differ only in the probabilities of the chance moves (rho = 1).
+    The robot's weights on the worlds follow from `prior` and Bayes' rule along the path; everybody sees the
+    outcomes of the chance moves.
+    reading = 'shared': the human is as unsure as the robot.  Capability is a degree of belief: the paper's equations
+        are applied to the one predictive tree, in which the probability of a chance outcome is its average over
+        the worlds with the weights held at that state.
+    reading = 'robot-only': the human knows the world.  Capability, X and c are computed inside each world, and the
+        robot ranks its actions by the average over the worlds, with its weights at that state, of the cost D.
+    horizon: the robot's CHOICES take into account only the outcomes of chance moves at depth <= horizon below the
+        root (None: all of them; 0: none, the robot never learns).  With reading 'shared' the same restriction then
+        applies to the beliefs that power is measured with, so the result is the world as seen by a robot that
+        stops learning; to score its policy in the true predictive tree, pass that policy as `bind`.
+    Returns D (for 'robot-only': averaged with the exact weights), cbar (present cost, likewise), pi and Dw, c
+    per world."""
+    m, n = len(prior), len(goals)
+    bind = bind or {}
+    C, c, D, pi, Dbar, cbar = {}, {}, {}, {}, {}, {}
+    worlds = range(m) if reading == 'robot-only' else (0,)
+
+    def bayes(w, like):
+        z = sum(wi * li for wi, li in zip(w, like))
+        return tuple(wi * li / z for wi, li in zip(w, like)) if z > 0 else w
+
+    def set_cost(s, th, caps):
+        C[s, th] = caps
+        c[s, th] = sum(v ** zeta for v in caps) ** (-xieta)
+
+    def solve(s, w, wc, depth):
+        """w: the exact weights at s;  wc: the weights the robot acts on at s."""
+        kind = tree[s][0]
+        if kind == 'T':
+            for th in worlds:
+                set_cost(s, th, [1.0 if s in g else 0.0 for g in goals])
+                D[s, th] = c[s, th]
+        elif kind == 'C':
+            kids = tree[s][1]
+            child = {a: ch for a, (_, ch) in kids.items()}
+            use = horizon is None or depth <= horizon
+            for a, (like, ch) in kids.items():
+                solve(ch, bayes(w, like), bayes(wc, like) if use else wc, depth + 1)
+            for th in worlds:
+                pr = {a: (like[th] if reading == 'robot-only' else sum(wi * li for wi, li in zip(wc, like)))
+                      for a, (like, _) in kids.items()}
+                set_cost(s, th, [1.0 if s in g else gh * sum(pr[a] * C[child[a], th][i] for a in pr)
+                                 for i, g in enumerate(goals)])
+                D[s, th] = c[s, th] + gr * sum(pr[a] * D[child[a], th] for a in pr)
+        else:
+            kids = tree[s][1]
+            for ch in kids.values():
+                solve(ch, w, wc, depth + 1)
+            if kind == 'H':
+                move = [hpol(s, i) for i in range(n)]
+            else:
+                wq = wc if reading == 'robot-only' else (1.0,)
+                q = {a: sum(wq[th] * D[ch, th] for th in worlds) for a, ch in kids.items()}
+                pi[s] = robot_policy(q, beta, bind.get(s))
+                move = [pi[s]] * n
+            for th in worlds:
+                set_cost(s, th, [1.0 if s in g else gh * sum(move[i][a] * C[kids[a], th][i] for a in move[i])
+                                 for i, g in enumerate(goals)])
+                D[s, th] = c[s, th] + gr * sum(sum(mv[a] * D[kids[a], th] for a in mv) for mv in move) / n
+        ww = w if reading == 'robot-only' else (1.0,)
+        Dbar[s] = sum(ww[th] * D[s, th] for th in worlds)
+        cbar[s] = sum(ww[th] * c[s, th] for th in worlds)
+
+    solve(root, tuple(prior), tuple(prior), 0)
+    return dict(D=Dbar, cbar=cbar, pi=pi, Dw=D, c=c)
+
+
+def tool_costs(p, reading, horizon=None, beta=INF, **kw):
+    """Tree 3: long-term cost of testing and of waiting at the root, and the full result, when the robot's later
+    choices take into account the chance outcomes up to depth `horizon` (None: all)."""
+    t, root, goals, hpol = tool_model(**kw)
+    prior = (p, 1 - p)
+    r = eval_worlds(t, root, goals, hpol, prior, reading, horizon=horizon, beta=beta)
+    if reading == 'shared' and horizon is not None:       # score that policy in the true predictive tree
+        keep = {s: move for s, move in r['pi'].items() if s != root}
+        r = eval_worlds(t, root, goals, hpol, prior, reading, bind=keep, beta=beta)
+    return r['D'][t[root][1]['test']], r['D'][t[root][1]['wait']], r
+
+
+def tool_gain(p, reading, **kw):
+    """Gain in bits from testing over waiting at the root of tree 3."""
+    q_test, q_wait, _ = tool_costs(p, reading, **kw)
+    return bits(q_wait, q_test)
+
+
+def posterior(p, results, a=0.8, b=0.3):
+    w1, w2 = p, 1 - p
+    for x in results:
+        w1, w2 = (w1 * a, w2 * b) if x == 'p' else (w1 * (1 - a), w2 * (1 - b))
+    return w1 / (w1 + w2)
+
+
+def section_looking():
+    print("\n== 12. Looking for information (tree 3: test or wait, then hand the human the old or the new tool) ==")
+    print("  two candidate worlds: the new tool works (weight p) or not; a test is passed with probability 0.8 or 0.3")
+    ps = (0.3, 0.5, 0.7, 0.8, 0.9)
+    for reading in READINGS:
+        t, root, goals, hpol = tool_model(rounds=0)
+        lo, hi = 0.0, 1.0
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            new = eval_worlds(t, root, goals, hpol, (mid, 1 - mid), reading)['pi'][root]['new'] > 0.5
+            lo, hi = (lo, mid) if new else (mid, hi)
+        print(f"  {reading:10s}: without a test the robot hands over the new tool iff p > {hi:.4f}")
+    print("  one test; gain in bits from testing over waiting (negative: the robot declines the free test)")
+    for p in ps:
+        row = f"   p={p}: after 'passed' {posterior(p, 'p'):.3f}, after 'failed' {posterior(p, 'f'):.3f} |"
+        for label, kw in (("base tree", {}), ("20 more steps of use", dict(use=20))):
+            row += f" {label}: " + ", ".join(f"{reading} {tool_gain(p, reading, **kw):+.4f}" for reading in READINGS) + " |"
+        r = tool_costs(p, 'shared')[2]
+        print(row + f" tool handed over (shared): passed -> {pick(r['pi']['Ep'])}, failed -> {pick(r['pi']['Ef'])}, no test -> {pick(r['pi']['En'])}")
+    print("  where the difference comes from: present cost of the state in which the result is pending, and costs after it")
+    for reading in READINGS:
+        for p in (0.5, 0.7, 0.8):
+            used = tool_costs(p, reading)[2]
+            ignored = tool_costs(p, reading, horizon=0)[2]
+            parts = []
+            for name, r, s in (("wait", used, 'W'), ("test, result ignored", ignored, 'T'), ("test, result used", used, 'T')):
+                parts.append(f"{name}: pending {r['cbar'][s]:.4f} + later {r['D'][s] - r['cbar'][s]:.4f} = {r['D'][s]:.4f}")
+            print(f"   {reading:10s} p={p}: " + ";  ".join(parts))
+    print("  durations: 5 more steps of use and a result that is pending for 2 more steps")
+    for reading in READINGS:
+        print(f"   {reading:10s}: " + "  ".join(f"p={p}: {tool_gain(p, reading, use=5, lag=2):+.4f}" for p in ps))
+    print("  soft rule in the base tree: probability of testing")
+    for beta in (1.0, 5.0):
+        for reading in READINGS:
+            print(f"   beta_r={beta:.0f} {reading:10s}: " + "  ".join(f"p={p}: {tool_costs(p, reading, beta=beta)[2]['pi']['D']['test']:.3f}" for p in ps))
+    print("  shared uncertainty: curvature of the present cost in the belief")
+    t, root, goals, hpol = tool_model(rounds=0)
+    cK = lambda p: eval_worlds(t, root, goals, hpol, (p, 1 - p), 'shared', bind={root: {'old': 0.0, 'new': 1.0}})['c']['K', 0]
+    grid = [i / 1000 for i in range(1, 1000)]
+    convex = [p for p in grid if cK(p + 1e-3) - 2 * cK(p) + cK(p - 1e-3) > 0]
+    print(f"   tree 3, state after the new tool is handed over: c is convex in p for p >= {min(convex):.3f}"
+          f" (c = {cK(0.5):.3f}, {cK(0.7):.3f}, {cK(0.9):.3f} at p = 0.5, 0.7, 0.9)")
+    for zeta, xieta in ((2.0, 1.0), (2.0, 2.0), (3.0, 1.0), (1.5, 0.5)):
+        x0, k = 2.0, 5.0                                   # c(p) = (x0 + k p^zeta)^(-xi*eta)
+        cc_ = lambda p: (x0 + k * p ** zeta) ** (-xieta)
+        flip = min(p for p in (i / 10000 for i in range(1, 10000)) if cc_(p + 1e-4) - 2 * cc_(p) + cc_(p - 1e-4) > 0)
+        print(f"   c = (x0 + k p^zeta)^(-xi*eta), zeta={zeta}, xi*eta={xieta}: convex once the uncertain goals' share of X exceeds"
+              f" {k * flip ** zeta / (x0 + k * flip ** zeta):.3f}; (zeta-1)/(zeta(1+xi*eta)) = {(zeta - 1) / (zeta * (1 + xieta)):.3f}")
+    print("  two possible tests, 20 more steps of use, only the robot unsure: what the robot's own learning adds to Q_r(test)")
+    print("  (one-step: the next self uses the first result and nothing is learned after that; full: every self uses all results)")
+    for p in (0.3, 0.4, 0.5, 0.9):
+        q0 = tool_costs(p, 'robot-only', horizon=0, rounds=2, use=20)[0]
+        q1 = tool_costs(p, 'robot-only', horizon=1, rounds=2, use=20)[0]
+        qx, qw, r = tool_costs(p, 'robot-only', rounds=2, use=20)
+        print(f"   p={p}: after one pass {posterior(p, 'p'):.3f}, after two {posterior(p, 'pp'):.3f} | one-step {bits(q0, q1):+.4f} bits,"
+              f" full {bits(q0, qx):+.4f} bits | the rule at the root: {pick(r['pi']['D'])}, after a pass: {pick(r['pi']['Dp'])}")
+
+
 if __name__ == '__main__':
     section_softness()
     section_promise()
@@ -576,3 +791,4 @@ if __name__ == '__main__':
     section_decisiveness_charge()
     section_faulty()
     section_information()
+    section_looking()

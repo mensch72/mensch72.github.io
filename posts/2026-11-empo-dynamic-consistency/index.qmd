@@ -14,6 +14,7 @@ Nothing here is proved, and no human has checked the argument or the script.
 All numbers come from the script linked below, run on hand-built examples with a single human.
 They show that certain effects can occur, not how common or how large they are in realistic models.
 The remark on Proposition 9 of the paper is the model's reading of that proof and still has to be checked.
+The same holds for its reading of the 2025 appendix on partial observation, which the last example builds on.
 :::
 
 **Script:** [consistency_checks.py](consistency_checks.py) · **Its output:** [consistency_checks_output.txt](consistency_checks_output.txt)
@@ -35,9 +36,10 @@ The short answers:
 2. It would still like to bind its later selves, for three separate reasons. One of them is present even when the robot is perfectly decisive and $\rho=1$: an option the human has now is a kind of promise by the robot, and when the time comes to keep it, the reason for making it lies in the past.
 3. Letting the robot commit to everything does not repair this. It replaces one fault (promises are not kept) by others: the plan favours the time before each decision, and it over-supplies options that are costly to use.
 4. Two further considerations pull in opposite directions. If the robot allows for its later self failing or turning against the humans, binding becomes more valuable, but only for bindings that still hold then. And the more there is to learn later, the less a fixed plan is worth.
-5. This suggests a few things about the parameters of the framework, most clearly that the uncertainty parameter should be $\rho=1$ and that the human's horizon should be shorter than the robot's ($\gamma_h^\zeta<\gamma_r$).
+5. The robot does not always look before it acts. Once its uncertainty about the world is part of its world model, the rule counts the value of deciding better later without any extra term. It also charges for the time during which a result is pending, because the robot is then less predictable, and in the examples the decisive robot sometimes declines a free test.
+6. This suggests a few things about the parameters of the framework, most clearly that the uncertainty parameter should be $\rho=1$ and that the human's horizon should be shorter than the robot's ($\gamma_h^\zeta<\gamma_r$).
 
-Everything is illustrated on two small decision trees.
+Everything is illustrated on three small decision trees.
 
 ## Background: the measures in five steps
 
@@ -394,15 +396,123 @@ Gains over acting with discretion, in bits:
 The fixed plan pays only if $p>0.36$.
 
 No extra term is needed for this.
-With $\rho=1$ long-term power is an expectation, so a plan that can respond to what is learned is valued above one that cannot, as long as the world model contains the learning as a chance move.
-An explicit term for the value of information, in the spirit of active learning, would add to this where the world model cannot represent the learning, above all improvements of the world model itself.
-Such a term lowers the value of every plan that fixes later behaviour, by as much as that behaviour could have gained from the information.
-A bonus for information as such, whatever its use, would not have this effect.
+A plan that may depend on what is learned can do everything a fixed plan can, so the best such plan is valued at least as high, as long as the world model contains the learning as a chance move.
+What the robot could have gained from the information is lost to every plan that fixes its later behaviour.
+Whether the robot would also go and get information is a different question, taken up in the next section.
 
 The two considerations pull in opposite directions.
 The hazard speaks for bindings that cannot be undone, and later information for plans that can be revised.
 A binding that the robot cannot undo by itself but that humans can release would serve both and would add to human power.
 This has not been examined here.
+
+## Does the robot look before it acts?
+
+In the last example the information arrived by itself.
+Usually the robot has to do something to get it.
+Both versions of the paper relate a finite $\beta_r$ to exploration, and neither has a term that rewards information.
+Is one needed?
+
+### Tree 3
+
+The robot is about to hand the human a tool, either an old one or a new one.
+With the old tool the human can then pick one of two outcomes.
+With the new tool the human can pick one of five other outcomes if it works, and is left with a single outcome if it does not.
+The robot gives weight $p$ to the world in which the new tool works.
+Before deciding, it can test the new tool or wait one step.
+The test is free and takes as long as waiting.
+It is passed with probability 0.8 if the tool works and 0.3 if it does not, and everybody sees the result.
+The goals are the eight single outcomes, and $\beta_r=\infty$.
+
+**Who is unsure?**
+The measure has to be told, because a person's power depends on what that person knows.
+The 2025 version of the paper gives equations for a world that is only partly observed (Heitzig and Potham, 2025, Appendix C): a human's power is computed from what that human has observed, and the robot averages over the states it considers possible.
+Two cases in that spirit are computed here.
+
+- *Shared uncertainty.* The human knows as little as the robot. Capability is then a degree of belief, and it moves with the test result.
+- *Only the robot is unsure.* Capability and present cost are what they are in each of the two worlds, as for a human who knows whether the tool works. The robot averages the long-term cost over the worlds with its current weights. (Such a robot could simply ask. The case is here to separate the effects.)
+
+Without a test the robot hands over the new tool if $p$ exceeds 0.614 in the first case and 0.625 in the second.
+
+Gain in bits from testing over waiting.
+A negative entry means that the robot declines the free test.
+
+| $p$ | shared | robot only | shared, long use | robot only, long use |
+|---|---|---|---|---|
+| 0.3 | 0 | 0 | 0 | 0 |
+| 0.5 | −0.068 | +0.004 | +0.077 | +0.100 |
+| 0.7 | −0.008 | +0.071 | +0.160 | +0.185 |
+| 0.8 | −0.090 | −0.006 | +0.036 | +0.063 |
+| 0.9 | −0.015 | 0 | −0.005 | 0 |
+
+"Long use" means that the human holds the tool for twenty more steps before picking an outcome.
+At $p=0.3$ and $p=0.9$ neither result changes which tool is handed over.
+At the other values one of the two results does.
+
+So the robot declines a free test in several cases in which the result would change its decision.
+
+### Three effects
+
+1. **A better decision later.** This is the value of information in the usual sense (Howard, 1966). It needs no extra term, because the backward computation evaluates every later choice at the weights the robot will then have.
+2. **A pending result makes the robot unpredictable.** While the result is awaited, the human can count on neither tool, because which one is handed over depends on a result that nobody has yet. With $\zeta>1$ this lowers present power for as long as the result is pending.
+3. **News moves measured power.** This occurs with shared uncertainty only. Good news raises the human's power and bad news lowers it, and here the loss is the larger of the two on average.
+
+Take shared uncertainty and $p=0.7$.
+Waiting has long-term cost 2.64.
+Testing and then ignoring the result has cost 2.81, which is the third effect.
+Using the result lowers the costs after the result by 0.32 and raises the present cost of the pending state by 0.17.
+That gives 2.65, still slightly more than waiting.
+
+The second effect is Reason 2 once more, and the same cost of unpredictability as under softness.
+At $p=0.5$ and $p=0.8$ with shared uncertainty, and at $p=0.8$ when only the robot is unsure, the earlier self would prefer its later self to ignore the result.
+The later self will use it, so the earlier self does not look.
+For agents whose successive selves disagree, this is known as strategic ignorance (Carrillo and Mariotti, 2000).
+
+The third effect is a matter of curvature.
+Take one human and a group of goals that are all reachable with the same probability $p$ and make up a share $\sigma$ of $X_h$, while the other goals are certain.
+The present cost is convex in $p$ where $\sigma>(\zeta-1)/\big(\zeta(1+\xi\eta)\big)$, which is one quarter for the values used here, and concave where $\sigma$ is smaller.
+Where it is convex, news that leaves the decision unchanged raises the expected cost, and where it is concave, such news lowers it.
+The exponent $\zeta>1$ rewards making outcomes reliable, as the paper intends.
+It does not by itself reward finding out early how things stand.
+This preference about the timing of news enters through present power, is there for $\rho=1$, and is not at odds with axiom (L1).
+
+**Durations decide.**
+The first effect lasts as long as the choice of tool matters, and the second as long as the result is pending.
+In the base tree that is three steps against one.
+With long use, every entry at which a result changes the decision is positive.
+With five more steps of use and a result that takes two more steps to arrive, the entries for $p=0.5$, $0.7$ and $0.8$ are $-0.14$, $-0.02$ and $-0.11$ with shared uncertainty, and $-0.01$, $+0.08$ and $-0.02$ when only the robot is unsure.
+
+### What this asks of the world model
+
+**The robot's uncertainty has to be part of the world model.**
+That takes at least two candidate worlds, weights on them, and each world's probabilities for what will be observed, which is all that Bayes' rule needs to update the weights.
+The model does not have to report its own uncertainty.
+A set of separately built models, weighted by how well each has predicted so far, would do, and a Bayesian world model that keeps a posterior over theories has these three things built in.
+Chance inside a single model is not enough: under a single model a test result is noise from which nothing can be learned.
+The model also has to say who shares the uncertainty.
+
+**An estimate for one action.**
+When the full computation is out of reach, the contribution of the robot's own learning can be estimated for one action at a time.
+For an action $a$ at state $s$, let $q_0(s,a)$ be its cost if the later selves act on today's weights, and $q_1(s,a)$ its cost if the next self acts on the weights updated by what $a$ shows.
+Then
+
+$$V(s,a)=\log_2\frac{q_0(s,a)}{q_1(s,a)}$$
+
+is what learning adds to $Q_r(s,a)$ in bits, and using $q_1$ in the rule is the same as adding $V$.
+It contains whichever of the three effects are present, so it can be negative.
+It also looks only one result ahead.
+Give the robot two possible tests and long use, and let only the robot be unsure.
+At $p=0.3$ one passed test leaves the robot with the old tool and two passed tests do not: the estimate for the first test is 0, while the full computation gives $+0.04$ bits.
+At $p=0.4$ the estimate is $-0.01$ and the full value is $+0.11$.
+That the value of information need not be concave in the number of observations is a known difficulty (Frazier and Powell, 2010).
+
+**Softness is no substitute.**
+A soft rule takes an action whose cost is $f$ times that of the best one with relative odds $f^{-\beta_r}$, whether or not anything can be learned from it and however much the robot already knows.
+In the base tree with $\beta_r=1$ the robot tests with a probability between 0.50 and 0.51 at every $p$ in the table.
+That is a coin toss, not curiosity.
+
+**A bonus for information as such** would make the robot look.
+It would also pay for results that change nothing, as at $p=0.3$ and $p=0.9$.
+Whether the measure should charge for a pending result at all, and whether early news should be able to count against power, are questions about its design that these examples raise and do not answer.
 
 ## What this suggests for the parameters
 
@@ -445,6 +555,7 @@ The examples say three other things.
 - *Resolve the robot's randomness early.* Softness costs power through unpredictability, apart from the quality of the choices. If the lottery that the soft rule would hold at $s_1'$ is drawn and announced at the root instead, the root gains about 0.1 bits in Tree 2 with path goals ($K=10$), for each of the tested values $\beta_r=1$, $2$, $5$ and $20$.
 - *$\beta_r=1$ is special in one respect.* It is the only value at which the paper's way of valuing states agrees with the charged one described in the next section. Both then use the harmonic mean of the $q(s,a)$, so the charge changes nothing along the rule's own path.
 - *$\beta_r$ cannot be tuned in isolation.* What a given value means depends on how finely actions are distinguished and on how early choices are bound.
+- *It does not replace looking for information.* In Tree 3 a robot with $\beta_r=1$ tests half of the time, whether or not the test can change anything.
 
 ## Keeping the rule without making that the goal
 
@@ -486,18 +597,19 @@ The aim would then be to keep the rule and its parameters fixed, to let the robo
 
 ## Limitations
 
-- One human, two small hand-built trees, and a simple given model of the human.
+- One human, three small hand-built trees, and a simple given model of the human.
 - No proofs. The numbers show that the effects exist in these examples. Their sizes mean little.
 - Averaging the human's move uniformly over goals, or in proportion to the number of path goals, is an assumption of this note.
 - Changing one's own later behaviour is modelled as an ordinary action with known consequences.
-- Finite $\beta_r$ was examined only for Reason 1 and for the cost of unpredictability.
-- The hazard example uses one tree in which doing nothing is the worst action, so that a defunct and a hostile robot coincide. The information example is a single chance move.
+- Finite $\beta_r$ was examined only for Reason 1, for the cost of unpredictability, and for the probability of testing in Tree 3.
+- The hazard example uses one tree in which doing nothing is the worst action, so that a defunct and a hostile robot coincide. The example of information that arrives later is a single chance move.
+- Tree 3 has one test and fixed durations, and the signs in its table depend on both. The human acts only at the very end, so what the human could do with the news does not enter. That its two cases match the paper's equations for partial observation is a reading of the 2025 appendix that has not been checked.
 - The path-goal variant of individual power is under development and may change.
 - The reading of the proof of Proposition 9 has not been checked by a human.
 
 ## Files and reproduction
 
-- [consistency_checks.py](consistency_checks.py): pure Python 3 without dependencies. It evaluates the equations on both trees and prints every number quoted above. It runs in a few seconds.
+- [consistency_checks.py](consistency_checks.py): pure Python 3 without dependencies. It evaluates the equations on the three trees and prints every number quoted above. It runs in a few seconds.
 - [consistency_checks_output.txt](consistency_checks_output.txt): its output.
 
 ```bash
@@ -506,9 +618,15 @@ python3 consistency_checks.py
 
 ## References
 
+Carrillo, J.D. and Mariotti, T. (2000) 'Strategic Ignorance as a Self-Disciplining Device', *The Review of Economic Studies*, 67(3), pp. 529–544. Available at: <https://doi.org/10.1111/1467-937X.00142>.
+
+Frazier, P.I. and Powell, W.B. (2010) 'Paradoxes in Learning and the Marginal Value of Information', *Decision Analysis*, 7(4), pp. 378–403. Available at: <https://doi.org/10.1287/deca.1100.0190>.
+
 Heitzig, J. and Potham, R. (2025) *Model-Based Soft Maximization of Suitable Metrics of Long-Term Human Power*. arXiv preprint arXiv:2508.00159. Available at: <https://doi.org/10.48550/arXiv.2508.00159>.
 
 Heitzig, J. and Potham, R. (2026) *A Fair Objective for Human-Empowerment-Preserving AI: Desiderata, Design, and Likely Behavioral Consequences*. arXiv preprint arXiv:2608.08240. Available at: <https://doi.org/10.48550/arXiv.2608.08240>.
+
+Howard, R.A. (1966) 'Information Value Theory', *IEEE Transactions on Systems Science and Cybernetics*, 2(1), pp. 22–26. Available at: <https://doi.org/10.1109/TSSC.1966.300074>.
 
 Kreps, D.M. (1979) 'A Representation Theorem for "Preference for Flexibility"', *Econometrica*, 47(3), pp. 565–577. Available at: <https://doi.org/10.2307/1910406>.
 
