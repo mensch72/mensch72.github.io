@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-28">
+
+<title>“They will figure it out”: should we expect rational AIs to cooperate efficiently? – Jobst Heitzig · working notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-98bc5e15ca00986a511e66da801f1277.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Jobst Heitzig · working notes</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Items</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#a-comfortable-thought" id="toc-a-comfortable-thought" class="nav-link active" data-scroll-target="#a-comfortable-thought">A comfortable thought</a></li>
+  <li><a href="#the-game-they-are-actually-in" id="toc-the-game-they-are-actually-in" class="nav-link" data-scroll-target="#the-game-they-are-actually-in">The game they are actually in</a></li>
+  <li><a href="#what-sixty-years-of-theory-have-found" id="toc-what-sixty-years-of-theory-have-found" class="nav-link" data-scroll-target="#what-sixty-years-of-theory-have-found">What sixty years of theory have found</a></li>
+  <li><a href="#and-the-core" id="toc-and-the-core" class="nav-link" data-scroll-target="#and-the-core">And the core?</a></li>
+  <li><a href="#what-survives-the-mess" id="toc-what-survives-the-mess" class="nav-link" data-scroll-target="#what-survives-the-mess">What survives the mess</a></li>
+  <li><a href="#game-theory-written-for-machines" id="toc-game-theory-written-for-machines" class="nav-link" data-scroll-target="#game-theory-written-for-machines">Game theory written for machines</a></li>
+  <li><a href="#so-what-is-wrong-with-the-comfortable-thought" id="toc-so-what-is-wrong-with-the-comfortable-thought" class="nav-link" data-scroll-target="#so-what-is-wrong-with-the-comfortable-thought">So what is wrong with the comfortable thought?</a></li>
+  <li><a href="#where-this-leaves-us" id="toc-where-this-leaves-us" class="nav-link" data-scroll-target="#where-this-leaves-us">Where this leaves us</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">“They will figure it out”: should we expect rational AIs to cooperate efficiently?</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">game theory</div>
+    <div class="quarto-category">cooperative AI</div>
+    <div class="quarto-category">AI safety</div>
+    <div class="quarto-category">coalition formation</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 28, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Status: AI-assisted draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This essay came out of a conversation with a language model (Claude Fable 5.2), which also wrote the text. The model checked most statements about the cited literature against abstracts or secondary summaries, not against the full papers, and I have not checked them myself. The toy model of the core and the condensed condition <span class="math inline">\(\Delta p &gt; \kappa\)</span> are the model’s own and are not taken from the cited papers.</p>
+</div>
+</div>
+<section id="a-comfortable-thought" class="level2">
+<h2 class="anchored" data-anchor-id="a-comfortable-thought">A comfortable thought</h2>
+<p>There is a thought that comes up reliably whenever people who worry about advanced AI talk about a world with several powerful systems in it. It goes like this. These systems will be far smarter than we are. Whatever stands between them and a good deal with each other, they will see it coming and walk around it. Wars, arms build-ups and stalled negotiations are things that happen to creatures like us.</p>
+<p>Yudkowsky (2022, item 34) puts it with characteristic confidence: twenty superintelligences with different utility functions have “a natural and obvious equilibrium” in which they cooperate with each other, though not with us. Dai (2019) gives the friendlier engineering version, in which AIs coordinate far more cheaply than humans ever could, for instance by merging into a single agent with a combined utility function.</p>
+<p>And when someone at the table mentions the prisoner’s dilemma, or bargaining breakdown, or the empty core, the answer is usually a shrug. <em>They will figure it out.</em> <em>Our human game theory may not apply to them, or may simply be wrong.</em></p>
+<p>It is a comfortable thought, and it deserves a closer look over coffee.</p>
+</section>
+<section id="the-game-they-are-actually-in" class="level2">
+<h2 class="anchored" data-anchor-id="the-game-they-are-actually-in">The game they are actually in</h2>
+<p>To be fair to the thought, let us give it the hardest and most realistic setting. Forget tidy textbook games and forget any game whose rules somebody gets to write. Take what Binmore calls the game of life: the whole world, with rules fixed by nature and nobody outside to enforce a contract. Put at least three clearly distinguishable actors into it, perfectly rational, with as much computing power as they like. And assume nothing at all about what they want.</p>
+<p>The game is large, messy and never ends. Things in it can be broken for good. Power is not a fixed endowment but something the actors can build, lose and take.</p>
+<p>Three questions then suggest themselves. Should we expect outcomes that are Pareto-optimal, so that no value is wasted? Should we expect something like a core outcome, which no coalition would want to overturn? And if not, is the trouble that efficient self-enforcing arrangements do not exist, or that they exist and nobody can agree on which one?</p>
+</section>
+<section id="what-sixty-years-of-theory-have-found" class="level2">
+<h2 class="anchored" data-anchor-id="what-sixty-years-of-theory-have-found">What sixty years of theory have found</h2>
+<p>No theorem speaks directly about a game this unruly. What the literature offers is a collection of mechanisms, each found in a cleaner model, and the interesting exercise is to see which of them need the cleanliness.</p>
+<p>Start with rationality itself, which turns out to settle remarkably little. For three or more players, the known conditions under which rational players end up in a Nash equilibrium include a common prior and common knowledge of what everybody expects everybody else to do, and none of these can be dropped (Aumann and Brandenburger, 1995). Rationality tells you to respond well to your beliefs. It does not tell you what to believe about the others. Nor can experience always fill the gap: Foster and Young (2001) describe simple repeated games in which perfectly rational players, unsure of each other’s payoffs, almost never learn to predict each other. And what experience does teach concerns only what actually happens. A belief about what the other side <em>would</em> do if you lowered your guard can stay wrong for ever, because nobody tests it (Fudenberg and Levine, 1993). The most encouraging theorem for idealised reasoners that we know of has them converge to some approximate Nash equilibrium (Leike, Taylor and Fallenstein, 2016), and Nash equilibrium is where the difficulties begin, not where they end.</p>
+<p>Next comes the embarrassment of riches. When patient players meet again and again, efficient cooperation can be sustained, which is the good news of the folk theorem. The bad news is in the same theorem: so can almost anything else (Fudenberg and Maskin, 1986). Add a third player to the classic bargaining game and the neat unique solution dissolves, with any division of the pie supportable as an equilibrium (Shaked’s example, reported in Sutton, 1986). Talking does not obviously help, since a promise to play the better equilibrium need not be believable (Aumann, 1990). Binmore’s own answer to how human societies pick good equilibria is instructive. It is not that we reasoned our way there. Societies with more efficient norms outgrew the others, and fairness norms, tuned by cultural evolution, do the choosing among efficient arrangements (Binmore, 2014). A single world with a handful of newly made actors has no population of societies and no shared culture to lean on.</p>
+<p>Then there are the cases where an efficient arrangement is not on the menu at all. The most sobering one needs no hidden information and no stupidity. When power shifts quickly and nobody can enforce a promise, the rising party cannot credibly commit to treat the declining one well later, and the declining one may prefer a costly fight now (Powell, 2006). Condensed into one line for patient players: no peaceful path exists once the per-period shift in winning probability exceeds the total cost of fighting as a share of the pie, <span class="math inline">\(\Delta p &gt; \kappa\)</span>. Irreversibility makes things worse. The folk theorem’s reassurance survives in changing environments only if long-run prospects do not depend on the current state (Dutta, 1995), which is precisely what elimination and lock-in destroy. Even where permanently binding agreements are simply assumed, four players with spillovers between coalitions can be stuck with inefficiency in every Markov equilibrium (Hyndman and Ray, 2007). If nature also lets the actors hide what they want or what they can do, the classic impossibility results return: two-sided private information rules out fully efficient trade among voluntary participants (Myerson and Satterthwaite, 1983), and with many parties to a joint decision the chance of getting it right can shrink to zero (Mailath and Postlewaite, 1990). For the mathematically inclined there is a final twist. Whether every finite stochastic game with three or more very patient players has an equilibrium at all is a famous open problem, settled only for two (see the survey by Solan and Vieille, 2015).</p>
+</section>
+<section id="and-the-core" class="level2">
+<h2 class="anchored" data-anchor-id="and-the-core">And the core?</h2>
+<p>The core is the cooperative theorist’s idea of stability: an outcome that no coalition could improve on by going it alone. In the game of life nobody hands you the list of what each coalition can achieve, so the only version that makes sense is what a coalition can <em>secure</em> for itself.</p>
+<p>A toy example shows what that depends on. Let <span class="math inline">\(n\)</span> symmetric actors, <span class="math inline">\(n\)</span> odd, share a pie of size 1, and suppose any majority can seize the lot at a deadweight cost <span class="math inline">\(c\)</span>. Then the core is nonempty exactly when <span class="math display">\[c \ge \frac{n-1}{2n},\]</span> which is <span class="math inline">\(1/3\)</span> for three actors and creeps towards <span class="math inline">\(1/2\)</span> as their number grows. In words, the grand coalition holds together only if ganging up on the minority destroys a large part of what there is to gain. Stability, on this view, is a gift of mutual vulnerability.</p>
+<p>The literature adds two less cheerful footnotes. With private information the incentive-compatible core of a perfectly well-behaved exchange economy can be empty (Forges, Mertens and Vohra, 2002). And when farsighted actors cannot commit, stability becomes oddly numerological: under majority rule with roughly equal power, only coalitions of size 1, 3, 7, 15 and so on hold together, a trio surviving merely because any pair would later turn on itself (Acemoglu, Egorov and Sonin, 2008).</p>
+<p>There is good news in the literature too. Tying many independent issues into one bargain makes the cost of incentive constraints negligible (Jackson and Sonnenschein, 2007). With binding agreements and no spillovers between coalitions, every equilibrium ends up efficient (Hyndman and Ray, 2007). But notice what each piece of good news asks for: stationarity, recurrence, a common prior, or enforceable contracts. Those are exactly the furnishings the game of life does not come with.</p>
+</section>
+<section id="what-survives-the-mess" class="level2">
+<h2 class="anchored" data-anchor-id="what-survives-the-mess">What survives the mess</h2>
+<p>So how much of this applies to one big, messy, never-ending game?</p>
+<p>As a prediction, almost none of it. No theory we know of tells you how such a game will be played.</p>
+<p>As an argument against the claim that efficiency is to be expected, quite a lot survives, because the mechanisms on the gloomy side need only two things: distinct optimisers and no outside enforcer. Every agreement, institution or clever mechanism the actors set up is itself just an equilibrium of the big game, so existence and selection are the whole story. History happens once, so nobody gets the repeated trials that would calibrate beliefs about each other. Power moves. Some moves cannot be undone, and foresight, far from helping, lets cooperation unravel backwards from the day someone can no longer be punished.</p>
+<p>Declining to assume anything about utilities does not rescue the optimist either. The claim would then have to hold for every combination of goals. It holds easily when the goals are identical, and emptily when they are strictly opposed, since then every outcome is Pareto-optimal. In the broad middle, unrelated ends tend to require the same means. For most reward functions, optimal policies in single-agent settings keep options open and seek power (Turner et al., 2021), and it is a short, if unproven, step from there to actors with unrelated goals competing for the same resources.</p>
+</section>
+<section id="game-theory-written-for-machines" class="level2">
+<h2 class="anchored" data-anchor-id="game-theory-written-for-machines">Game theory written for machines</h2>
+<p>The shrug at the table has a serious version, and it has been taken seriously. A small literature asks what changes when the players are programs.</p>
+<p>If programs can read each other’s source code, cooperation in a one-shot prisoner’s dilemma becomes an equilibrium (Tennenholtz, 2004). That is a real difference from the human case. But the same result makes almost everything else an equilibrium as well, and the authors of more recent work say so plainly: full transparency is rare, and where it holds it brings many equilibria, including uncooperative and lopsided ones (Oesterheld et al., 2023). The ability to simulate the other player helps when lack of trust is the only obstacle, and in other games leaves both players strictly worse off (Kovařík, Oesterheld and Conitzer, 2023). Commitment has a similar double edge. In a simple bargaining model where cheap commitments stick with probability <span class="math inline">\(q&lt;1\)</span>, both sides commit to incompatible demands and conflict follows with probability <span class="math inline">\(q^2\)</span> (Ellingsen and Miettinen, 2008). Even skill at renegotiation can hurt, because threats that everyone knows will be bargained away deter nobody (Farrell and Maskin, 1989).</p>
+<p>The pattern is consistent. New abilities add equilibria. They do not pick the good one.</p>
+</section>
+<section id="so-what-is-wrong-with-the-comfortable-thought" class="level2">
+<h2 class="anchored" data-anchor-id="so-what-is-wrong-with-the-comfortable-thought">So what is wrong with the comfortable thought?</h2>
+<p><strong>It treats the group as if it were one mind.</strong> A single capable agent leaves no value lying around. But an inefficient equilibrium is exactly a situation in which the value can only be picked up together, and nobody gains by reaching for it alone. The group becomes an agent only if it can bind its members, and whether it can is the very thing in question.</p>
+<p><strong>There may be nothing to figure out.</strong> An engineering problem has an answer that does not depend on what anybody else decides. Here the “answer” is a pattern of choices by parties who want different things, and there are either too many candidates or none that is both efficient and self-enforcing. More computing power helps with neither.</p>
+<p><strong>The theory was never about us.</strong> Its results are theorems about idealised optimisers. Humans regularly do better than those theorems suggest, and we do it with decidedly non-rational equipment, such as a taste for punishing free-riders at our own expense even when we will never meet them again (Fehr and Gächter, 2002). Idealised AIs resemble the theory’s assumed player more than we do. If the theory needs correcting for them, the correction points the other way.</p>
+<p><strong>“They will change the game” is a claim about physics.</strong> Whether verifiable transparency, binding commitment or merging are possible is one of nature’s rules, and intelligence can discover such rules but not legislate them. Where they are possible, commitment serves threats as well as promises, and it rewards whoever commits first, which is to say before figuring things out. With three or more actors, a merger can also be a way of leaving someone out.</p>
+<p><strong>Exotic decision theories lean on similarity.</strong> Arguments from correlated reasoning work for agents that think alike. We stipulated clearly distinguishable ones.</p>
+<p><strong>Doubt about the model is not hope.</strong> “Our theory may be wrong” widens the range of possible outcomes in both directions. It is not evidence for the one we would like.</p>
+<p><strong>The human precedent is a survivor’s tale.</strong> Human cooperation emerged over a very long time, across many societies, with plenty of failures along the way and selection among them. A single run gets none of that.</p>
+</section>
+<section id="where-this-leaves-us" class="level2">
+<h2 class="anchored" data-anchor-id="where-this-leaves-us">Where this leaves us</h2>
+<p>The comfortable thought has a sound kernel. AI agents may well have moves available that humans lack, and anyone who claims to know how their game will go is overreaching. But that is an argument for agnosticism, and agnosticism is not reassurance.</p>
+<p>We see no argument that actors with arbitrary goals, in a messy and irreversible world without an enforcer, should be expected to reach Pareto-optimal or core-like outcomes. We see several mechanisms that stand in the way, and none of them weakens as the actors get smarter. Cleverness was never the scarce input.</p>
+<p>One last thing before the coffee goes cold. Even if they did figure it out, an outcome that is efficient for the players need not be kind to anyone who is not among them.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Acemoglu, D., Egorov, G. and Sonin, K. (2008) ‘Coalition formation in non-democracies’, <em>Review of Economic Studies</em>, 75(4), pp.&nbsp;987–1009. <a href="https://doi.org/10.1111/j.1467-937X.2008.00503.x" class="uri">https://doi.org/10.1111/j.1467-937X.2008.00503.x</a></li>
+<li>Aumann, R.J. (1990) ‘Nash equilibria are not self-enforcing’, in Gabszewicz, J.J., Richard, J.-F. and Wolsey, L.A. (eds) <em>Economic Decision-Making: Games, Econometrics and Optimisation</em>. Amsterdam: North-Holland, pp.&nbsp;201–206. ISBN 0-444-88422-X.</li>
+<li>Aumann, R. and Brandenburger, A. (1995) ‘Epistemic conditions for Nash equilibrium’, <em>Econometrica</em>, 63(5), pp.&nbsp;1161–1180. <a href="https://doi.org/10.2307/2171725" class="uri">https://doi.org/10.2307/2171725</a></li>
+<li>Binmore, K. (2014) ‘Bargaining and fairness’, <em>Proceedings of the National Academy of Sciences</em>, 111(Suppl. 3), pp.&nbsp;10785–10788. <a href="https://doi.org/10.1073/pnas.1400819111" class="uri">https://doi.org/10.1073/pnas.1400819111</a></li>
+<li>Dai, W. (2019) ‘Strategic implications of AIs’ ability to coordinate at low cost, for example by merging’, <em>AI Alignment Forum</em>, 3 January. <a href="https://www.alignmentforum.org/posts/gYaKZeBbSL4y2RLP3/strategic-implications-of-ais-ability-to-coordinate-at-low" class="uri">https://www.alignmentforum.org/posts/gYaKZeBbSL4y2RLP3/strategic-implications-of-ais-ability-to-coordinate-at-low</a></li>
+<li>Dutta, P.K. (1995) ‘A folk theorem for stochastic games’, <em>Journal of Economic Theory</em>, 66(1), pp.&nbsp;1–32. <a href="https://doi.org/10.1006/jeth.1995.1030" class="uri">https://doi.org/10.1006/jeth.1995.1030</a></li>
+<li>Ellingsen, T. and Miettinen, T. (2008) ‘Commitment and conflict in bilateral bargaining’, <em>American Economic Review</em>, 98(4), pp.&nbsp;1629–1635. <a href="https://doi.org/10.1257/aer.98.4.1629" class="uri">https://doi.org/10.1257/aer.98.4.1629</a></li>
+<li>Farrell, J. and Maskin, E. (1989) ‘Renegotiation in repeated games’, <em>Games and Economic Behavior</em>, 1(4), pp.&nbsp;327–360. <a href="https://doi.org/10.1016/0899-8256%2889%2990021-3" class="uri">https://doi.org/10.1016/0899-8256%2889%2990021-3</a></li>
+<li>Fehr, E. and Gächter, S. (2002) ‘Altruistic punishment in humans’, <em>Nature</em>, 415(6868), pp.&nbsp;137–140. <a href="https://doi.org/10.1038/415137a" class="uri">https://doi.org/10.1038/415137a</a></li>
+<li>Forges, F., Mertens, J.-F. and Vohra, R. (2002) ‘The ex ante incentive compatible core in the absence of wealth effects’, <em>Econometrica</em>, 70(5), pp.&nbsp;1865–1892. <a href="https://doi.org/10.1111/1468-0262.00356" class="uri">https://doi.org/10.1111/1468-0262.00356</a></li>
+<li>Foster, D.P. and Young, H.P. (2001) ‘On the impossibility of predicting the behavior of rational agents’, <em>Proceedings of the National Academy of Sciences</em>, 98(22), pp.&nbsp;12848–12853. <a href="https://doi.org/10.1073/pnas.211534898" class="uri">https://doi.org/10.1073/pnas.211534898</a></li>
+<li>Fudenberg, D. and Levine, D.K. (1993) ‘Self-confirming equilibrium’, <em>Econometrica</em>, 61(3), pp.&nbsp;523–545. <a href="https://doi.org/10.2307/2951716" class="uri">https://doi.org/10.2307/2951716</a></li>
+<li>Fudenberg, D. and Maskin, E. (1986) ‘The folk theorem in repeated games with discounting or with incomplete information’, <em>Econometrica</em>, 54(3), pp.&nbsp;533–554. <a href="https://doi.org/10.2307/1911307" class="uri">https://doi.org/10.2307/1911307</a></li>
+<li>Hyndman, K. and Ray, D. (2007) ‘Coalition formation with binding agreements’, <em>Review of Economic Studies</em>, 74(4), pp.&nbsp;1125–1147. <a href="https://doi.org/10.1111/j.1467-937X.2007.00450.x" class="uri">https://doi.org/10.1111/j.1467-937X.2007.00450.x</a></li>
+<li>Jackson, M.O. and Sonnenschein, H.F. (2007) ‘Overcoming incentive constraints by linking decisions’, <em>Econometrica</em>, 75(1), pp.&nbsp;241–257. <a href="https://doi.org/10.1111/j.1468-0262.2007.00737.x" class="uri">https://doi.org/10.1111/j.1468-0262.2007.00737.x</a></li>
+<li>Kovařík, V., Oesterheld, C. and Conitzer, V. (2023) ‘Game theory with simulation of other players’, in <em>Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI-23)</em>, pp.&nbsp;2800–2807. <a href="https://doi.org/10.24963/ijcai.2023/312" class="uri">https://doi.org/10.24963/ijcai.2023/312</a></li>
+<li>Leike, J., Taylor, J. and Fallenstein, B. (2016) ‘A formal solution to the grain of truth problem’, in <em>Proceedings of the 32nd Conference on Uncertainty in Artificial Intelligence (UAI 2016)</em>. <a href="https://doi.org/10.48550/arXiv.1609.05058" class="uri">https://doi.org/10.48550/arXiv.1609.05058</a></li>
+<li>Mailath, G.J. and Postlewaite, A. (1990) ‘Asymmetric information bargaining problems with many agents’, <em>Review of Economic Studies</em>, 57(3), pp.&nbsp;351–367. <a href="https://doi.org/10.2307/2298018" class="uri">https://doi.org/10.2307/2298018</a></li>
+<li>Myerson, R.B. and Satterthwaite, M.A.&nbsp;(1983) ‘Efficient mechanisms for bilateral trading’, <em>Journal of Economic Theory</em>, 29(2), pp.&nbsp;265–281. <a href="https://doi.org/10.1016/0022-0531%2883%2990048-0" class="uri">https://doi.org/10.1016/0022-0531%2883%2990048-0</a></li>
+<li>Oesterheld, C., Treutlein, J., Grosse, R., Conitzer, V. and Foerster, J. (2023) ‘Similarity-based cooperative equilibrium’, in <em>Advances in Neural Information Processing Systems 36 (NeurIPS 2023)</em>. <a href="https://doi.org/10.48550/arXiv.2211.14468" class="uri">https://doi.org/10.48550/arXiv.2211.14468</a></li>
+<li>Powell, R. (2006) ‘War as a commitment problem’, <em>International Organization</em>, 60(1), pp.&nbsp;169–203. <a href="https://doi.org/10.1017/S0020818306060061" class="uri">https://doi.org/10.1017/S0020818306060061</a></li>
+<li>Solan, E. and Vieille, N. (2015) ‘Stochastic games’, <em>Proceedings of the National Academy of Sciences</em>, 112(45), pp.&nbsp;13743–13746. <a href="https://doi.org/10.1073/pnas.1513508112" class="uri">https://doi.org/10.1073/pnas.1513508112</a></li>
+<li>Sutton, J. (1986) ‘Non-cooperative bargaining theory: an introduction’, <em>Review of Economic Studies</em>, 53(5), pp.&nbsp;709–724. <a href="https://doi.org/10.2307/2297715" class="uri">https://doi.org/10.2307/2297715</a></li>
+<li>Tennenholtz, M. (2004) ‘Program equilibrium’, <em>Games and Economic Behavior</em>, 49(2), pp.&nbsp;363–373. <a href="https://doi.org/10.1016/j.geb.2004.02.002" class="uri">https://doi.org/10.1016/j.geb.2004.02.002</a></li>
+<li>Turner, A.M., Smith, L., Shah, R., Critch, A. and Tadepalli, P. (2021) ‘Optimal policies tend to seek power’, in <em>Advances in Neural Information Processing Systems 34 (NeurIPS 2021)</em>. <a href="https://doi.org/10.48550/arXiv.1912.01683" class="uri">https://doi.org/10.48550/arXiv.1912.01683</a></li>
+<li>Yudkowsky, E. (2022) ‘AGI ruin: a list of lethalities’, <em>LessWrong</em>, 5 June. <a href="https://www.lesswrong.com/posts/uMQ3cqWDPHhjtiesc/agi-ruin-a-list-of-lethalities" class="uri">https://www.lesswrong.com/posts/uMQ3cqWDPHhjtiesc/agi-ruin-a-list-of-lethalities</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/mensch72\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
