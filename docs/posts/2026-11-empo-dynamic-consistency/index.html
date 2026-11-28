@@ -187,6 +187,11 @@ window.Quarto = {
   </ul></li>
   <li><a href="#reason-3-uncertainty-aversion-other-than-rho1" id="toc-reason-3-uncertainty-aversion-other-than-rho1" class="nav-link" data-scroll-target="#reason-3-uncertainty-aversion-other-than-rho1">Reason 3: uncertainty aversion other than <span class="math inline">\(\rho=1\)</span></a></li>
   <li><a href="#what-if-the-robot-could-commit-to-everything" id="toc-what-if-the-robot-could-commit-to-everything" class="nav-link" data-scroll-target="#what-if-the-robot-could-commit-to-everything">What if the robot could commit to everything?</a></li>
+  <li><a href="#two-things-that-shift-the-balance" id="toc-two-things-that-shift-the-balance" class="nav-link" data-scroll-target="#two-things-that-shift-the-balance">Two things that shift the balance</a>
+  <ul class="collapse">
+  <li><a href="#a-later-self-that-may-fail-or-turn-against-the-humans" id="toc-a-later-self-that-may-fail-or-turn-against-the-humans" class="nav-link" data-scroll-target="#a-later-self-that-may-fail-or-turn-against-the-humans">A later self that may fail or turn against the humans</a></li>
+  <li><a href="#information-that-arrives-later" id="toc-information-that-arrives-later" class="nav-link" data-scroll-target="#information-that-arrives-later">Information that arrives later</a></li>
+  </ul></li>
   <li><a href="#what-this-suggests-for-the-parameters" id="toc-what-this-suggests-for-the-parameters" class="nav-link" data-scroll-target="#what-this-suggests-for-the-parameters">What this suggests for the parameters</a></li>
   <li><a href="#keeping-the-rule-without-making-that-the-goal" id="toc-keeping-the-rule-without-making-that-the-goal" class="nav-link" data-scroll-target="#keeping-the-rule-without-making-that-the-goal">Keeping the rule without making that the goal</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
@@ -254,6 +259,7 @@ Status: AI-assisted sketch
 <li>The robot never surprises itself. Its policy is defined so that it correctly anticipates its own later behaviour, and in that sense it is consistent.</li>
 <li>It would still like to bind its later selves, for three separate reasons. One of them is present even when the robot is perfectly decisive and <span class="math inline">\(\rho=1\)</span>: an option the human has now is a kind of promise by the robot, and when the time comes to keep it, the reason for making it lies in the past.</li>
 <li>Letting the robot commit to everything does not repair this. It replaces one fault (promises are not kept) by others: the plan favours the time before each decision, and it over-supplies options that are costly to use.</li>
+<li>Two further considerations pull in opposite directions. If the robot allows for its later self failing or turning against the humans, binding becomes more valuable, but only for bindings that still hold then. And the more there is to learn later, the less a fixed plan is worth.</li>
 <li>This suggests a few things about the parameters of the framework, most clearly that the uncertainty parameter should be <span class="math inline">\(\rho=1\)</span> and that the human’s horizon should be shorter than the robot’s (<span class="math inline">\(\gamma_h^\zeta&lt;\gamma_r\)</span>).</li>
 </ol>
 <p>Everything is illustrated on two small decision trees.</p>
@@ -535,6 +541,106 @@ Status: AI-assisted sketch
 <p><strong>Relation to Proposition 9 of the paper.</strong> Proposition 9 considers exactly this situation: binding commitment to any pure policy at the first state, <span class="math inline">\(\beta_r=\infty\)</span>, one perfectly rational human. Its proof takes the policy that maximises <span class="math inline">\(L\)</span> in the subgame without commitment to be what the robot would do there anyway, so that committing changes only what the human knows. In the table above the two differ: without commitment the state-wise rule plays <span class="math inline">\((A,A')\)</span>, while <span class="math inline">\(L\)</span> at the root is highest under <span class="math inline">\((A,B')\)</span>. The statement holds in this example if “the pure policy that would maximise <span class="math inline">\(L\)</span>” is read as the maximiser at the root, and fails if it is read as “what the robot would do anyway”. Whether the proof can be repaired in general has not been checked.</p>
 <p><strong>The opposite fault</strong> is no commitment at all. An instruction is then in the past by the time the robot acts on it, as in the tie-breaking case above. This is why instruction-following in the paper runs through commitments. The problem is total commitment from the viewpoint of one moment, not commitment as such. How much commitment, and over what horizon, is a design question that these examples leave open.</p>
 </section>
+<section id="two-things-that-shift-the-balance" class="level2">
+<h2 class="anchored" data-anchor-id="two-things-that-shift-the-balance">Two things that shift the balance</h2>
+<section id="a-later-self-that-may-fail-or-turn-against-the-humans" class="level3">
+<h3 class="anchored" data-anchor-id="a-later-self-that-may-fail-or-turn-against-the-humans">A later self that may fail or turn against the humans</h3>
+<p>The paper proposes a safeguard in which the robot assumes that it may, at some rate per step, become defunct, or become corrupted and work against human power (Heitzig and Potham, 2026, appendix on hedging). Does this make binding more attractive? That depends on whether the binding still holds once the robot is faulty.</p>
+<p>Take Tree 1 with <span class="math inline">\(K=10\)</span> and give the robot one more action at each of its two states: doing nothing, which leads to an outcome that fulfils only the trivial goal. After every step the intact robot becomes faulty for good with probability <span class="math inline">\(h\)</span>. A defunct robot does nothing. A corrupted robot takes the action with the highest long-term cost <span class="math inline">\(D\)</span>, and the intact robot counts that future at its true cost. This is the safeguard as stated by Heitzig and Potham (2025), in linear units. In this tree doing nothing is also the most disempowering action, so both kinds of faulty robot behave alike.</p>
+<p>Root gain in bits from two bindings:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>binding</th>
+<th><span class="math inline">\(h=0\)</span></th>
+<th><span class="math inline">\(h=0.01\)</span></th>
+<th><span class="math inline">\(h=0.02\)</span></th>
+<th><span class="math inline">\(h=0.05\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>to what the rule does anyway, <span class="math inline">\((A,A')\)</span>; holds for the faulty robot</td>
+<td>0</td>
+<td>0.22</td>
+<td>0.41</td>
+<td>0.80</td>
+</tr>
+<tr class="even">
+<td>to the promise <span class="math inline">\(B'\)</span> after R; holds for the faulty robot</td>
+<td>0.29</td>
+<td>0.37</td>
+<td>0.44</td>
+<td>0.57</td>
+</tr>
+<tr class="odd">
+<td>to the promise <span class="math inline">\(B'\)</span> after R; lapses when the robot is faulty</td>
+<td>0.29</td>
+<td>0.24</td>
+<td>0.21</td>
+<td>0.14</td>
+</tr>
+</tbody>
+</table>
+<p>A binding to what the rule does anyway gains nothing if it lapses with the fault. A binding holds for the faulty robot if it removes actions from what the robot is able to do, or if somebody else carries it out. It lapses if it is only a resolution inside the robot’s own program.</p>
+<ul>
+<li><strong>If the binding holds,</strong> the hazard adds a motive that was absent before, namely insurance. Even binding to exactly what the rule does anyway now pays, and at <span class="math inline">\(h=0.05\)</span> this is worth more than the promise.</li>
+<li><strong>If the binding lapses,</strong> the hazard makes the promise worth less, because it is kept less often.</li>
+</ul>
+<p>So the safeguard makes commitment more attractive only for bindings that outlast the fault. What it favours is the robot restricting what it can later do, not the robot promising more. For options that need the robot’s later cooperation the effect is the opposite, in line with the paper’s stated aim of keeping humans from depending on the robot’s presence.</p>
+</section>
+<section id="information-that-arrives-later" class="level3">
+<h3 class="anchored" data-anchor-id="information-that-arrives-later">Information that arrives later</h3>
+<p>A plan fixed today cannot use what the robot learns tomorrow. This is the classical argument for flexibility (Kreps, 1979).</p>
+<p>Put a chance move in front of Tree 1 (<span class="math inline">\(K=10\)</span>) that decides between two worlds. In world 1, which has probability <span class="math inline">\(p\)</span>, everything is as before. In world 2 the outcome <span class="math inline">\(B'\)</span> serves no goal, so that honouring the choice of R only costs. Which world it is becomes known right after the moment at which a plan could be fixed. A <em>fixed</em> plan plays <span class="math inline">\(B'\)</span> after R in both worlds, and a <em>contingent</em> plan does so in world 1 only. Gains over acting with discretion, in bits:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th>fixed plan</th>
+<th>contingent plan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>+0.30</td>
+<td>+0.30</td>
+</tr>
+<tr class="even">
+<td>0.7</td>
+<td>+0.15</td>
+<td>+0.20</td>
+</tr>
+<tr class="odd">
+<td>0.5</td>
+<td>+0.06</td>
+<td>+0.13</td>
+</tr>
+<tr class="even">
+<td>0.3</td>
+<td>−0.02</td>
+<td>+0.08</td>
+</tr>
+<tr class="odd">
+<td>0.1</td>
+<td>−0.10</td>
+<td>+0.02</td>
+</tr>
+</tbody>
+</table>
+<p>The fixed plan pays only if <span class="math inline">\(p&gt;0.36\)</span>.</p>
+<p>No extra term is needed for this. With <span class="math inline">\(\rho=1\)</span> long-term power is an expectation, so a plan that can respond to what is learned is valued above one that cannot, as long as the world model contains the learning as a chance move. An explicit term for the value of information, in the spirit of active learning, would add to this where the world model cannot represent the learning, above all improvements of the world model itself. Such a term lowers the value of every plan that fixes later behaviour, by as much as that behaviour could have gained from the information. A bonus for information as such, whatever its use, would not have this effect.</p>
+<p>The two considerations pull in opposite directions. The hazard speaks for bindings that cannot be undone, and later information for plans that can be revised. A binding that the robot cannot undo by itself but that humans can release would serve both and would add to human power. This has not been examined here.</p>
+</section>
+</section>
 <section id="what-this-suggests-for-the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="what-this-suggests-for-the-parameters">What this suggests for the parameters</h2>
 <p>These are directions to test, obtained from two small trees, with one exception that follows from the recursion.</p>
@@ -576,7 +682,7 @@ Status: AI-assisted sketch
 <p><strong><span class="math inline">\(\beta_r\)</span>: no value removes Reason 1.</strong> The examples say three other things.</p>
 <ul>
 <li><em>Resolve the robot’s randomness early.</em> Softness costs power through unpredictability, apart from the quality of the choices. If the lottery that the soft rule would hold at <span class="math inline">\(s_1'\)</span> is drawn and announced at the root instead, the root gains about 0.1 bits in Tree 2 with path goals (<span class="math inline">\(K=10\)</span>), for each of the tested values <span class="math inline">\(\beta_r=1\)</span>, <span class="math inline">\(2\)</span>, <span class="math inline">\(5\)</span> and <span class="math inline">\(20\)</span>.</li>
-<li><em><span class="math inline">\(\beta_r=1\)</span> is special in one respect.</em> It is the only value at which the paper’s value of the rule equals its value under the charge for decisiveness described in the next section. Both then use the harmonic mean of the <span class="math inline">\(q(s,a)\)</span>.</li>
+<li><em><span class="math inline">\(\beta_r=1\)</span> is special in one respect.</em> It is the only value at which the paper’s way of valuing states agrees with the charged one described in the next section. Both then use the harmonic mean of the <span class="math inline">\(q(s,a)\)</span>, so the charge changes nothing along the rule’s own path.</li>
 <li><em><span class="math inline">\(\beta_r\)</span> cannot be tuned in isolation.</em> What a given value means depends on how finely actions are distinguished and on how early choices are bound.</li>
 </ul>
 </section>
@@ -584,17 +690,22 @@ Status: AI-assisted sketch
 <h2 class="anchored" data-anchor-id="keeping-the-rule-without-making-that-the-goal">Keeping the rule without making that the goal</h2>
 <p>A robot can be made to preserve its policy by making preservation its overriding objective, which defeats the purpose. Three milder options follow. They are options, not results.</p>
 <p><strong>A small prior weight.</strong> Use <span class="math inline">\(\pi_r(s)(a)\propto u(a)\,q(s,a)^{-\beta_r}\)</span> with a small total weight <span class="math inline">\(u\)</span> on actions that change the rule, and <span class="math inline">\(u=0\)</span> as the hard constraint. This acts like a surcharge of <span class="math inline">\(-\tfrac1{\beta_r}\log_2 u\)</span> bits, so a large enough gain in long-term power still overrides it.</p>
-<p><strong>A charge for decisiveness.</strong> Score any continuation <span class="math inline">\(\pi'\)</span> by <span class="math inline">\(\mathbb E_{\pi'}Q_r-\tfrac1{\beta_r}\mathrm{KL}(\pi'\,\|\,\text{uniform})\)</span> at each decision. By Gibbs’ variational principle the power-law rule is the exact maximiser of this score, so no alternative scores higher than keeping the rule, and Reason 1 disappears. On a random tree with given costs and <span class="math inline">\(\beta_r=2\)</span>, the rule has charged cost 2.52, the always-best policy 3.88, and the best of 6,000 random policies 2.81. Under the paper’s own evaluation the always-best policy wins, 1.75 against 2.26. The charge leaves Reason 2 untouched, and it treats the robot’s own randomness differently from chance, which again contradicts axiom (L1).</p>
+<p><strong>A charge for decisiveness.</strong> This option is partly a description of the present rule and partly a change to it.</p>
+<p><em>As a description of a single decision it changes nothing.</em> Given the values <span class="math inline">\(q(s,a)\)</span> of the actions, the power-law probabilities are exactly those that maximise <span class="math inline">\(\mathbb E_{\pi}Q_r-\tfrac1{\beta_r}\mathrm{KL}(\pi\,\|\,\text{uniform})\)</span>, by Gibbs’ variational principle. The rule can always be read as trading long-term power against decisiveness at a price of <span class="math inline">\(1/\beta_r\)</span> bits of power per bit.</p>
+<p><em>As a way of valuing states it is a change, except for <span class="math inline">\(\beta_r=1\)</span>.</em> The paper values a state by what the soft rule achieves on average, <span class="math inline">\(c(s)+\gamma_r\sum_a\pi_r(a)\,q(s,a)\)</span>, and charges nothing. The charged version values it by the best score that can be achieved, which as a cost is <span class="math inline">\(c(s)+\gamma_r\big(\tfrac1n\sum_a q(s,a)^{-\beta_r}\big)^{-1/\beta_r}\)</span> for <span class="math inline">\(n\)</span> actions. For <span class="math inline">\(\beta_r=1\)</span> both expressions are the harmonic mean of the <span class="math inline">\(q(s,a)\)</span>, so values and behaviour are the same. For other <span class="math inline">\(\beta_r\)</span> they differ, and so does the behaviour that follows from them.</p>
+<p><em>As a yardstick for alternatives it is a change for every <span class="math inline">\(\beta_r\)</span>,</em> and this is the part that removes Reason 1. The paper’s evaluation applies no charge to a more decisive successor, which therefore looks better. With the charge, the rule’s own continuation is the best one, so no rewrite scores higher than keeping the rule. On a random tree with given costs and <span class="math inline">\(\beta_r=2\)</span>, the rule has charged cost 2.52, the always-best policy 3.88, and the best of 6,000 random policies 2.81. Under the paper’s own evaluation the always-best policy wins, 1.75 against 2.26.</p>
+<p>The charge has a price. It treats the robot’s own randomness as worth something, while the power measure counts the robot’s unpredictability as a loss for the humans. It treats that randomness differently from chance, which again contradicts axiom (L1). And it leaves Reason 2 untouched.</p>
 <p><strong>Visible commitments from a restricted menu.</strong> Reason 2 is the motive for commitment that the paper welcomes, because it is what makes instructions effective. The aim would then be to keep the rule and its parameters fixed, to let the robot narrow its own later choices openly, and to restrict what can be committed to, so that the menu cannot be used to become a hard maximiser or to pile up costly options.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
-<li>One human, two hand-built trees without chance moves, and a simple given model of the human.</li>
+<li>One human, two small hand-built trees, and a simple given model of the human.</li>
 <li>No proofs. The numbers show that the effects exist in these examples. Their sizes mean little.</li>
 <li>Averaging the human’s move uniformly over goals, or in proportion to the number of path goals, is an assumption of this note.</li>
 <li>Changing one’s own later behaviour is modelled as an ordinary action with known consequences.</li>
 <li>Finite <span class="math inline">\(\beta_r\)</span> was examined only for Reason 1 and for the cost of unpredictability.</li>
+<li>The hazard example uses one tree in which doing nothing is the worst action, so that a defunct and a hostile robot coincide. The information example is a single chance move.</li>
 <li>The path-goal variant of individual power is under development and may change.</li>
 <li>The reading of the proof of Proposition 9 has not been checked by a human.</li>
 </ul>
@@ -602,14 +713,16 @@ Status: AI-assisted sketch
 <section id="files-and-reproduction" class="level2">
 <h2 class="anchored" data-anchor-id="files-and-reproduction">Files and reproduction</h2>
 <ul>
-<li><a href="consistency_checks.py">consistency_checks.py</a>: pure Python 3 without dependencies. It evaluates the equations on both trees and prints every number quoted above. It runs in about a second.</li>
+<li><a href="consistency_checks.py">consistency_checks.py</a>: pure Python 3 without dependencies. It evaluates the equations on both trees and prints every number quoted above. It runs in a few seconds.</li>
 <li><a href="consistency_checks_output.txt">consistency_checks_output.txt</a>: its output.</li>
 </ul>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> consistency_checks.py</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Heitzig, J. and Potham, R. (2025) <em>Model-Based Soft Maximization of Suitable Metrics of Long-Term Human Power</em>. arXiv preprint arXiv:2508.00159. Available at: <a href="https://doi.org/10.48550/arXiv.2508.00159" class="uri">https://doi.org/10.48550/arXiv.2508.00159</a>.</p>
 <p>Heitzig, J. and Potham, R. (2026) <em>A Fair Objective for Human-Empowerment-Preserving AI: Desiderata, Design, and Likely Behavioral Consequences</em>. arXiv preprint arXiv:2608.08240. Available at: <a href="https://doi.org/10.48550/arXiv.2608.08240" class="uri">https://doi.org/10.48550/arXiv.2608.08240</a>.</p>
+<p>Kreps, D.M. (1979) ‘A Representation Theorem for “Preference for Flexibility”’, <em>Econometrica</em>, 47(3), pp.&nbsp;565–577. Available at: <a href="https://doi.org/10.2307/1910406" class="uri">https://doi.org/10.2307/1910406</a>.</p>
 <p>Kreps, D.M. and Porteus, E.L. (1978) ‘Temporal Resolution of Uncertainty and Dynamic Choice Theory’, <em>Econometrica</em>, 46(1), pp.&nbsp;185–200. Available at: <a href="https://doi.org/10.2307/1913656" class="uri">https://doi.org/10.2307/1913656</a>.</p>
 <p>Kydland, F.E. and Prescott, E.C. (1977) ‘Rules Rather than Discretion: The Inconsistency of Optimal Plans’, <em>Journal of Political Economy</em>, 85(3), pp.&nbsp;473–491. Available at: <a href="https://doi.org/10.1086/260580" class="uri">https://doi.org/10.1086/260580</a>.</p>
 <p>Strotz, R.H. (1955) ‘Myopia and Inconsistency in Dynamic Utility Maximization’, <em>The Review of Economic Studies</em>, 23(3), pp.&nbsp;165–180. Available at: <a href="https://doi.org/10.2307/2295722" class="uri">https://doi.org/10.2307/2295722</a>.</p>
