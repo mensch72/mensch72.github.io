@@ -104,3 +104,41 @@
   p=0.3: gain over discretion: fixed plan (B' after R in both worlds) -0.024 bits;  contingent plan (B' after R in world 1 only) +0.077 bits
   p=0.1: gain over discretion: fixed plan (B' after R in both worlds) -0.100 bits;  contingent plan (B' after R in world 1 only) +0.025 bits
   the fixed plan pays only if p > 0.359
+
+== 12. Looking for information (tree 3: test or wait, then hand the human the old or the new tool) ==
+  two candidate worlds: the new tool works (weight p) or not; a test is passed with probability 0.8 or 0.3
+  shared    : without a test the robot hands over the new tool iff p > 0.6141
+  robot-only: without a test the robot hands over the new tool iff p > 0.6250
+  one test; gain in bits from testing over waiting (negative: the robot declines the free test)
+   p=0.3: after 'passed' 0.533, after 'failed' 0.109 | base tree: shared +0.0000, robot-only -0.0000 | 20 more steps of use: shared +0.0000, robot-only +0.0000 | tool handed over (shared): passed -> old, failed -> old, no test -> old
+   p=0.5: after 'passed' 0.727, after 'failed' 0.222 | base tree: shared -0.0677, robot-only +0.0038 | 20 more steps of use: shared +0.0766, robot-only +0.1004 | tool handed over (shared): passed -> new, failed -> old, no test -> old
+   p=0.7: after 'passed' 0.862, after 'failed' 0.400 | base tree: shared -0.0076, robot-only +0.0715 | 20 more steps of use: shared +0.1602, robot-only +0.1848 | tool handed over (shared): passed -> new, failed -> old, no test -> new
+   p=0.8: after 'passed' 0.914, after 'failed' 0.533 | base tree: shared -0.0898, robot-only -0.0055 | 20 more steps of use: shared +0.0359, robot-only +0.0633 | tool handed over (shared): passed -> new, failed -> old, no test -> new
+   p=0.9: after 'passed' 0.960, after 'failed' 0.720 | base tree: shared -0.0148, robot-only +0.0000 | 20 more steps of use: shared -0.0053, robot-only +0.0000 | tool handed over (shared): passed -> new, failed -> new, no test -> new
+  where the difference comes from: present cost of the state in which the result is pending, and costs after it
+   shared     p=0.5: wait: pending 0.5419 + later 2.4915 = 3.0334;  test, result ignored: pending 0.5419 + later 2.4915 = 3.0334;  test, result used: pending 0.8829 + later 2.2963 = 3.1792
+   shared     p=0.7: wait: pending 0.4267 + later 2.2119 = 2.6385;  test, result ignored: pending 0.4267 + later 2.3823 = 2.8090;  test, result used: pending 0.5951 + later 2.0574 = 2.6525
+   shared     p=0.8: wait: pending 0.3345 + later 1.9565 = 2.2909;  test, result ignored: pending 0.3345 + later 2.0424 = 2.3769;  test, result used: pending 0.4856 + later 1.9524 = 2.4380
+   robot-only p=0.5: wait: pending 0.5419 + later 2.4915 = 3.0334;  test, result ignored: pending 0.5419 + later 2.4915 = 3.0334;  test, result used: pending 0.6716 + later 2.3537 = 3.0253
+   robot-only p=0.7: wait: pending 0.4768 + later 2.3078 = 2.7846;  test, result ignored: pending 0.4768 + later 2.3078 = 2.7846;  test, result used: pending 0.5351 + later 2.1149 = 2.6500
+   robot-only p=0.8: wait: pending 0.3901 + later 2.0629 = 2.4530;  test, result ignored: pending 0.3901 + later 2.0629 = 2.4530;  test, result used: pending 0.4669 + later 1.9955 = 2.4624
+  durations: 5 more steps of use and a result that is pending for 2 more steps
+   shared    : p=0.3: +0.0000  p=0.5: -0.1429  p=0.7: -0.0216  p=0.8: -0.1125  p=0.9: -0.0081
+   robot-only: p=0.3: +0.0000  p=0.5: -0.0136  p=0.7: +0.0783  p=0.8: -0.0212  p=0.9: +0.0000
+  soft rule in the base tree: probability of testing
+   beta_r=1 shared    : p=0.3: 0.505  p=0.5: 0.511  p=0.7: 0.504  p=0.8: 0.500  p=0.9: 0.499
+   beta_r=1 robot-only: p=0.3: 0.503  p=0.5: 0.505  p=0.7: 0.506  p=0.8: 0.504  p=0.9: 0.502
+   beta_r=5 shared    : p=0.3: 0.425  p=0.5: 0.645  p=0.7: 0.657  p=0.8: 0.517  p=0.9: 0.477
+   beta_r=5 robot-only: p=0.3: 0.518  p=0.5: 0.620  p=0.7: 0.638  p=0.8: 0.570  p=0.9: 0.501
+  shared uncertainty: curvature of the present cost in the belief
+   tree 3, state after the new tool is handed over: c is convex in p for p >= 0.382 (c = 0.694, 0.410, 0.256 at p = 0.5, 0.7, 0.9)
+   c = (x0 + k p^zeta)^(-xi*eta), zeta=2.0, xi*eta=1.0: convex once the uncertain goals' share of X exceeds 0.250; (zeta-1)/(zeta(1+xi*eta)) = 0.250
+   c = (x0 + k p^zeta)^(-xi*eta), zeta=2.0, xi*eta=2.0: convex once the uncertain goals' share of X exceeds 0.167; (zeta-1)/(zeta(1+xi*eta)) = 0.167
+   c = (x0 + k p^zeta)^(-xi*eta), zeta=3.0, xi*eta=1.0: convex once the uncertain goals' share of X exceeds 0.333; (zeta-1)/(zeta(1+xi*eta)) = 0.333
+   c = (x0 + k p^zeta)^(-xi*eta), zeta=1.5, xi*eta=0.5: convex once the uncertain goals' share of X exceeds 0.222; (zeta-1)/(zeta(1+xi*eta)) = 0.222
+  two possible tests, 20 more steps of use, only the robot unsure: what the robot's own learning adds to Q_r(test)
+  (one-step: the next self uses the first result and nothing is learned after that; full: every self uses all results)
+   p=0.3: after one pass 0.533, after two 0.753 | one-step +0.0000 bits, full +0.0405 bits | the rule at the root: test, after a pass: test
+   p=0.4: after one pass 0.640, after two 0.826 | one-step -0.0118 bits, full +0.1095 bits | the rule at the root: test, after a pass: test
+   p=0.5: after one pass 0.727, after two 0.877 | one-step +0.1025 bits, full +0.1820 bits | the rule at the root: test, after a pass: test
+   p=0.9: after one pass 0.960, after two 0.985 | one-step +0.0000 bits, full +0.0349 bits | the rule at the root: test, after a pass: {'test': 0.5, 'wait': 0.5}
