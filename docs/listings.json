@@ -2,11 +2,12 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/2026-11-common-lean-framework/index.html",
       "/posts/2026-11-empo-dynamic-consistency/index.html",
       "/posts/2026-11-they-will-figure-it-out/index.html",
+      "/posts/2026-11-consequence-invariance-lean/index.html",
       "/posts/2026-11-distance-topology-lean/index.html",
       "/posts/2026-11-lattice-counting/index.html",
-      "/posts/2026-11-consequence-invariance-lean/index.html",
       "/posts/2026-11-verified-design-cooperation/index.html",
       "/posts/2026-11-fleet-steerability/index.html",
       "/posts/2026-11-maxparc-llm-replication/index.html",

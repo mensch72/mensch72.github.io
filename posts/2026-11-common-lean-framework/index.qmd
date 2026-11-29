@@ -1,0 +1,110 @@
+---
+title: "One formal framework for human power, oversight, responsibility and assistance"
+subtitle: "Why we want it, and a design document for formalising it in Lean"
+date: 2026-11-30
+status: "AI-assisted · draft · design proposal, nothing formalised yet; not checked by a human"
+categories: [AI safety, empowerment, formalisation, Lean, game theory]
+---
+
+::: {.callout-warning appearance="simple"}
+## Status: AI-assisted draft
+
+This note and the design document it introduces were written by Claude (Anthropic; the latest revision with Claude Opus 5.5) in a conversation with me, from my requirements and questions.
+The design document is a proposal: nothing in it has been formalised yet, and no human has checked its statements about the cited literature.
+:::
+
+**Design document:** [A common Lean framework for EMPO, steerability, responsibility, assistance games and world-model updating](design.qmd)
+
+## What this is about
+
+AI systems increasingly act in the world alongside people and on their behalf.
+Whether such a system is safe depends not only on whether it does what it is told, but also on what it does to the people around it.
+Do they keep the ability to pursue their own goals?
+Can someone still stop or redirect the system?
+Is it clear who is responsible when something goes wrong?
+And is the help it offers actually help?
+
+Several strands of my work try to make these questions precise enough to compute answers and to prove things about them:
+
+- **Human power** (EMPO): how many different goals people could reach if they wanted to, and how an AI system can let such a measure guide its behaviour without becoming an optimiser of it (Heitzig and Potham, 2026).
+- **Steerability**: how well a human overseer can steer a fleet of AI systems, in particular prevent certain of their actions (Heitzig, 2026).
+- **Responsibility**: how much backward-looking responsibility individuals and groups bear for an undesired outcome, and how much forward-looking responsibility for avoiding one, when several agents act under uncertainty (Heitzig and Hiller, 2020).
+- **Assistance games**: an AI system helps a person whose goals it does not know and has to infer from their behaviour (Hadfield-Menell et al., 2016).
+- **World-model updating**: AI systems revise their models of the world as they learn, and the guarantees above should survive such revisions.
+
+## Why one framework
+
+Today these strands use different mathematical models.
+Power, steerability and assistance are formulated as *stochastic games*, in which everyone moves at the same time, in rounds.
+Responsibility is formulated in *game trees*, in which moves happen one after another and it is spelled out who knows what at each point.
+Both kinds of model are discrete: time advances in steps, and the world has finitely many states.
+
+This makes it hard to combine results.
+An AI system that we would want to deploy should do all of these things at once: help, preserve people's power, stay steerable, keep responsibility clear, and learn.
+To show that one design does all this, the measures have to be defined on one and the same model of the world, and their properties have to be proved there.
+
+## Why the details of the model matter
+
+A safety measure should describe the world, not the way it was modelled.
+That is harder than it sounds.
+Here is an example.
+If goals can be paths through time, a natural count of the goals a person could reach credits a person who can do nothing at all with more and more goals as the model's time step gets finer, simply because there are more steps along the way.
+Similar effects arise when states are split into finer cells, or when several people are treated as one group.
+
+A framework therefore has to say how coarse models relate to finer ones.
+It also has to say which extra quantities a coarse model must record, so that the measures computed on it agree with those computed on a finer model, exactly or within stated bounds.
+This is what we mean by a hierarchical approach with weights.
+
+## Events in continuous time
+
+The real world does not move in rounds.
+Things happen at different times: a message arrives, a threshold is crossed, someone decides.
+At the lowest level, decisions are triggered by such events, and in continuous time two events almost never happen at exactly the same instant.
+The proposal therefore takes a sequence of events in continuous time as the basic model, with one actor per event.
+The familiar round-based models appear in it in two ways: as exact special cases, and as approximations that are good when each actor commits to a plan for a while, so that plans are chosen at roughly the same time.
+Continuous time is allowed but not required, and every definition also has a finite version that a computer can evaluate exactly.
+Since the universe will not run forever, neither do the models: every model ends after finitely many events, and models that are cut short carry values for what would have come after.
+
+## Beliefs as part of the world
+
+What a person can achieve depends on what they know and believe.
+What an AI system will do depends on what it will learn.
+So the framework treats people's beliefs, memories and goals, and the AI system's memory, as parts of the state of the world.
+Wrong beliefs and forgetting are allowed.
+
+## Why a proof assistant
+
+We will write the framework in Lean, a programming language in which definitions and proofs are written so that a computer checks every step (de Moura and Ullrich, 2021).
+Its mathematical library, Mathlib, already provides the probability kernels and finite compositions of them that the core of the framework needs (The mathlib Community, 2020; Degenne, 2025).
+There are three reasons for this effort:
+
+- **The definitions are subtle.** Small changes in them change the results, as the time-step example shows. A formal definition admits only one reading.
+- **Much of this work is done with AI assistance**, which produces plausible text and proofs quickly. A proof checker accepts a proof only if it is correct, whoever wrote it. What still needs human judgement is whether the formal statements say what we mean.
+- **Formal results can be reused**, by other people and by AI systems, without re-deriving the foundations.
+
+## Room for other ways of deciding
+
+The framework should also host decision rules that we do not use yet.
+One is *active inference*, a theory from theoretical neuroscience in which agents choose actions that bring about the observations they prefer and that reduce their uncertainty about the world (Da Costa et al., 2020).
+It may serve as a model of how people behave.
+Another is the *aspiration-based* agent, which does not maximise anything but keeps its expected outcomes within a target set (Dima et al., 2025).
+Designs that do not maximise matter for safety: an agent that pushes a single number to its extreme is prone to exploiting gaps between that number and what we actually want, a version of Goodhart's law.
+The design document explains how both can be added later without changing the core, and how the two can be combined.
+
+## What comes next
+
+The design document describes the challenges in detail, compares seven options for the core of such a framework and makes a tentative recommendation.
+It also sketches the Lean architecture, a roadmap of theorems and the decisions that are still open.
+It proposes to start with the parts that every strand needs: a common algebraic core and the embeddings of the existing models.
+
+## References
+
+- Da Costa, L., Parr, T., Sajid, N., Veselic, S., Neacsu, V. and Friston, K. (2020) 'Active inference on discrete state-spaces: a synthesis', *Journal of Mathematical Psychology*, 99, 102447. <https://doi.org/10.1016/j.jmp.2020.102447>
+- de Moura, L. and Ullrich, S. (2021) 'The Lean 4 theorem prover and programming language', in Platzer, A. and Sutcliffe, G. (eds) *Automated Deduction – CADE 28*. Lecture Notes in Computer Science, 12699. Cham: Springer, pp. 625–635. <https://doi.org/10.1007/978-3-030-79876-5_37>
+- Degenne, R. (2025) 'Markov kernels in Mathlib's probability library', arXiv:2510.04070. <https://doi.org/10.48550/arXiv.2510.04070>
+- Dima, S., Fischer, S., Heitzig, J. and Oliver, J. (2025) 'Non-maximizing policies that fulfill multi-criterion aspirations in expectation', in Freeman, R. and Mattei, N. (eds) *Algorithmic Decision Theory. ADT 2024*. Lecture Notes in Computer Science, 15248. Cham: Springer. arXiv:2408.04385. <https://doi.org/10.48550/arXiv.2408.04385>
+- Hadfield-Menell, D., Dragan, A., Abbeel, P. and Russell, S. (2016) 'Cooperative inverse reinforcement learning', *Advances in Neural Information Processing Systems 29*. arXiv:1606.03137. <https://doi.org/10.48550/arXiv.1606.03137>
+- Heitzig, J. (2026) 'Steerability of a robot fleet by one overseer: mirrored axioms and their relation to human power', working note. <https://mensch72.github.io/posts/2026-11-fleet-steerability/>
+- Heitzig, J. and Hiller, S. (2020) 'Degrees of individual and groupwise backward and forward responsibility in extensive-form games with ambiguity, and their application to social choice problems', arXiv:2007.07352. <https://doi.org/10.48550/arXiv.2007.07352>
+- Heitzig, J. and Potham, R. (2026) 'A fair objective for human-empowerment-preserving AI: desiderata, design, and likely behavioral consequences', arXiv:2608.08240. <https://doi.org/10.48550/arXiv.2608.08240>
+- The mathlib Community (2020) 'The Lean mathematical library', in *Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)*. New York: ACM, pp. 367–381. <https://doi.org/10.1145/3372885.3373824>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-30">
+
+<title>One formal framework for human power, oversight, responsibility and assistance – Jobst Heitzig · working notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-98bc5e15ca00986a511e66da801f1277.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Jobst Heitzig · working notes</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Items</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-this-is-about" id="toc-what-this-is-about" class="nav-link active" data-scroll-target="#what-this-is-about">What this is about</a></li>
+  <li><a href="#why-one-framework" id="toc-why-one-framework" class="nav-link" data-scroll-target="#why-one-framework">Why one framework</a></li>
+  <li><a href="#why-the-details-of-the-model-matter" id="toc-why-the-details-of-the-model-matter" class="nav-link" data-scroll-target="#why-the-details-of-the-model-matter">Why the details of the model matter</a></li>
+  <li><a href="#events-in-continuous-time" id="toc-events-in-continuous-time" class="nav-link" data-scroll-target="#events-in-continuous-time">Events in continuous time</a></li>
+  <li><a href="#beliefs-as-part-of-the-world" id="toc-beliefs-as-part-of-the-world" class="nav-link" data-scroll-target="#beliefs-as-part-of-the-world">Beliefs as part of the world</a></li>
+  <li><a href="#why-a-proof-assistant" id="toc-why-a-proof-assistant" class="nav-link" data-scroll-target="#why-a-proof-assistant">Why a proof assistant</a></li>
+  <li><a href="#room-for-other-ways-of-deciding" id="toc-room-for-other-ways-of-deciding" class="nav-link" data-scroll-target="#room-for-other-ways-of-deciding">Room for other ways of deciding</a></li>
+  <li><a href="#what-comes-next" id="toc-what-comes-next" class="nav-link" data-scroll-target="#what-comes-next">What comes next</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">One formal framework for human power, oversight, responsibility and assistance</h1>
+<p class="subtitle lead">Why we want it, and a design document for formalising it in Lean</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">AI safety</div>
+    <div class="quarto-category">empowerment</div>
+    <div class="quarto-category">formalisation</div>
+    <div class="quarto-category">Lean</div>
+    <div class="quarto-category">game theory</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 30, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Status: AI-assisted draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This note and the design document it introduces were written by Claude (Anthropic; the latest revision with Claude Opus 5.5) in a conversation with me, from my requirements and questions. The design document is a proposal: nothing in it has been formalised yet, and no human has checked its statements about the cited literature.</p>
+</div>
+</div>
+<p><strong>Design document:</strong> <a href="../../posts/2026-11-common-lean-framework/design.html">A common Lean framework for EMPO, steerability, responsibility, assistance games and world-model updating</a></p>
+<section id="what-this-is-about" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-is-about">What this is about</h2>
+<p>AI systems increasingly act in the world alongside people and on their behalf. Whether such a system is safe depends not only on whether it does what it is told, but also on what it does to the people around it. Do they keep the ability to pursue their own goals? Can someone still stop or redirect the system? Is it clear who is responsible when something goes wrong? And is the help it offers actually help?</p>
+<p>Several strands of my work try to make these questions precise enough to compute answers and to prove things about them:</p>
+<ul>
+<li><strong>Human power</strong> (EMPO): how many different goals people could reach if they wanted to, and how an AI system can let such a measure guide its behaviour without becoming an optimiser of it (Heitzig and Potham, 2026).</li>
+<li><strong>Steerability</strong>: how well a human overseer can steer a fleet of AI systems, in particular prevent certain of their actions (Heitzig, 2026).</li>
+<li><strong>Responsibility</strong>: how much backward-looking responsibility individuals and groups bear for an undesired outcome, and how much forward-looking responsibility for avoiding one, when several agents act under uncertainty (Heitzig and Hiller, 2020).</li>
+<li><strong>Assistance games</strong>: an AI system helps a person whose goals it does not know and has to infer from their behaviour (Hadfield-Menell et al., 2016).</li>
+<li><strong>World-model updating</strong>: AI systems revise their models of the world as they learn, and the guarantees above should survive such revisions.</li>
+</ul>
+</section>
+<section id="why-one-framework" class="level2">
+<h2 class="anchored" data-anchor-id="why-one-framework">Why one framework</h2>
+<p>Today these strands use different mathematical models. Power, steerability and assistance are formulated as <em>stochastic games</em>, in which everyone moves at the same time, in rounds. Responsibility is formulated in <em>game trees</em>, in which moves happen one after another and it is spelled out who knows what at each point. Both kinds of model are discrete: time advances in steps, and the world has finitely many states.</p>
+<p>This makes it hard to combine results. An AI system that we would want to deploy should do all of these things at once: help, preserve people’s power, stay steerable, keep responsibility clear, and learn. To show that one design does all this, the measures have to be defined on one and the same model of the world, and their properties have to be proved there.</p>
+</section>
+<section id="why-the-details-of-the-model-matter" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-details-of-the-model-matter">Why the details of the model matter</h2>
+<p>A safety measure should describe the world, not the way it was modelled. That is harder than it sounds. Here is an example. If goals can be paths through time, a natural count of the goals a person could reach credits a person who can do nothing at all with more and more goals as the model’s time step gets finer, simply because there are more steps along the way. Similar effects arise when states are split into finer cells, or when several people are treated as one group.</p>
+<p>A framework therefore has to say how coarse models relate to finer ones. It also has to say which extra quantities a coarse model must record, so that the measures computed on it agree with those computed on a finer model, exactly or within stated bounds. This is what we mean by a hierarchical approach with weights.</p>
+</section>
+<section id="events-in-continuous-time" class="level2">
+<h2 class="anchored" data-anchor-id="events-in-continuous-time">Events in continuous time</h2>
+<p>The real world does not move in rounds. Things happen at different times: a message arrives, a threshold is crossed, someone decides. At the lowest level, decisions are triggered by such events, and in continuous time two events almost never happen at exactly the same instant. The proposal therefore takes a sequence of events in continuous time as the basic model, with one actor per event. The familiar round-based models appear in it in two ways: as exact special cases, and as approximations that are good when each actor commits to a plan for a while, so that plans are chosen at roughly the same time. Continuous time is allowed but not required, and every definition also has a finite version that a computer can evaluate exactly. Since the universe will not run forever, neither do the models: every model ends after finitely many events, and models that are cut short carry values for what would have come after.</p>
+</section>
+<section id="beliefs-as-part-of-the-world" class="level2">
+<h2 class="anchored" data-anchor-id="beliefs-as-part-of-the-world">Beliefs as part of the world</h2>
+<p>What a person can achieve depends on what they know and believe. What an AI system will do depends on what it will learn. So the framework treats people’s beliefs, memories and goals, and the AI system’s memory, as parts of the state of the world. Wrong beliefs and forgetting are allowed.</p>
+</section>
+<section id="why-a-proof-assistant" class="level2">
+<h2 class="anchored" data-anchor-id="why-a-proof-assistant">Why a proof assistant</h2>
+<p>We will write the framework in Lean, a programming language in which definitions and proofs are written so that a computer checks every step (de Moura and Ullrich, 2021). Its mathematical library, Mathlib, already provides the probability kernels and finite compositions of them that the core of the framework needs (The mathlib Community, 2020; Degenne, 2025). There are three reasons for this effort:</p>
+<ul>
+<li><strong>The definitions are subtle.</strong> Small changes in them change the results, as the time-step example shows. A formal definition admits only one reading.</li>
+<li><strong>Much of this work is done with AI assistance</strong>, which produces plausible text and proofs quickly. A proof checker accepts a proof only if it is correct, whoever wrote it. What still needs human judgement is whether the formal statements say what we mean.</li>
+<li><strong>Formal results can be reused</strong>, by other people and by AI systems, without re-deriving the foundations.</li>
+</ul>
+</section>
+<section id="room-for-other-ways-of-deciding" class="level2">
+<h2 class="anchored" data-anchor-id="room-for-other-ways-of-deciding">Room for other ways of deciding</h2>
+<p>The framework should also host decision rules that we do not use yet. One is <em>active inference</em>, a theory from theoretical neuroscience in which agents choose actions that bring about the observations they prefer and that reduce their uncertainty about the world (Da Costa et al., 2020). It may serve as a model of how people behave. Another is the <em>aspiration-based</em> agent, which does not maximise anything but keeps its expected outcomes within a target set (Dima et al., 2025). Designs that do not maximise matter for safety: an agent that pushes a single number to its extreme is prone to exploiting gaps between that number and what we actually want, a version of Goodhart’s law. The design document explains how both can be added later without changing the core, and how the two can be combined.</p>
+</section>
+<section id="what-comes-next" class="level2">
+<h2 class="anchored" data-anchor-id="what-comes-next">What comes next</h2>
+<p>The design document describes the challenges in detail, compares seven options for the core of such a framework and makes a tentative recommendation. It also sketches the Lean architecture, a roadmap of theorems and the decisions that are still open. It proposes to start with the parts that every strand needs: a common algebraic core and the embeddings of the existing models.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Da Costa, L., Parr, T., Sajid, N., Veselic, S., Neacsu, V. and Friston, K. (2020) ‘Active inference on discrete state-spaces: a synthesis’, <em>Journal of Mathematical Psychology</em>, 99, 102447. <a href="https://doi.org/10.1016/j.jmp.2020.102447" class="uri">https://doi.org/10.1016/j.jmp.2020.102447</a></li>
+<li>de Moura, L. and Ullrich, S. (2021) ‘The Lean 4 theorem prover and programming language’, in Platzer, A. and Sutcliffe, G. (eds) <em>Automated Deduction – CADE 28</em>. Lecture Notes in Computer Science, 12699. Cham: Springer, pp.&nbsp;625–635. <a href="https://doi.org/10.1007/978-3-030-79876-5_37" class="uri">https://doi.org/10.1007/978-3-030-79876-5_37</a></li>
+<li>Degenne, R. (2025) ‘Markov kernels in Mathlib’s probability library’, arXiv:2510.04070. <a href="https://doi.org/10.48550/arXiv.2510.04070" class="uri">https://doi.org/10.48550/arXiv.2510.04070</a></li>
+<li>Dima, S., Fischer, S., Heitzig, J. and Oliver, J. (2025) ‘Non-maximizing policies that fulfill multi-criterion aspirations in expectation’, in Freeman, R. and Mattei, N. (eds) <em>Algorithmic Decision Theory. ADT 2024</em>. Lecture Notes in Computer Science, 15248. Cham: Springer. arXiv:2408.04385. <a href="https://doi.org/10.48550/arXiv.2408.04385" class="uri">https://doi.org/10.48550/arXiv.2408.04385</a></li>
+<li>Hadfield-Menell, D., Dragan, A., Abbeel, P. and Russell, S. (2016) ‘Cooperative inverse reinforcement learning’, <em>Advances in Neural Information Processing Systems 29</em>. arXiv:1606.03137. <a href="https://doi.org/10.48550/arXiv.1606.03137" class="uri">https://doi.org/10.48550/arXiv.1606.03137</a></li>
+<li>Heitzig, J. (2026) ‘Steerability of a robot fleet by one overseer: mirrored axioms and their relation to human power’, working note. <a href="https://mensch72.github.io/posts/2026-11-fleet-steerability/" class="uri">https://mensch72.github.io/posts/2026-11-fleet-steerability/</a></li>
+<li>Heitzig, J. and Hiller, S. (2020) ‘Degrees of individual and groupwise backward and forward responsibility in extensive-form games with ambiguity, and their application to social choice problems’, arXiv:2007.07352. <a href="https://doi.org/10.48550/arXiv.2007.07352" class="uri">https://doi.org/10.48550/arXiv.2007.07352</a></li>
+<li>Heitzig, J. and Potham, R. (2026) ‘A fair objective for human-empowerment-preserving AI: desiderata, design, and likely behavioral consequences’, arXiv:2608.08240. <a href="https://doi.org/10.48550/arXiv.2608.08240" class="uri">https://doi.org/10.48550/arXiv.2608.08240</a></li>
+<li>The mathlib Community (2020) ‘The Lean mathematical library’, in <em>Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)</em>. New York: ACM, pp.&nbsp;367–381. <a href="https://doi.org/10.1145/3372885.3373824" class="uri">https://doi.org/10.1145/3372885.3373824</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/mensch72\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-30">
+
+<title>A common Lean framework for EMPO, steerability, responsibility, assistance games and world-model updating – Jobst Heitzig · working notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-98bc5e15ca00986a511e66da801f1277.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Jobst Heitzig · working notes</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Items</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#summary" id="toc-summary" class="nav-link active" data-scroll-target="#summary">Summary</a></li>
+  <li><a href="#where-the-strands-stand" id="toc-where-the-strands-stand" class="nav-link" data-scroll-target="#where-the-strands-stand">Where the strands stand</a></li>
+  <li><a href="#requirements-made-precise" id="toc-requirements-made-precise" class="nav-link" data-scroll-target="#requirements-made-precise">Requirements, made precise</a></li>
+  <li><a href="#challenges-in-detail" id="toc-challenges-in-detail" class="nav-link" data-scroll-target="#challenges-in-detail">Challenges in detail</a>
+  <ul class="collapse">
+  <li><a href="#c1-simultaneous-versus-sequential-moves" id="toc-c1-simultaneous-versus-sequential-moves" class="nav-link" data-scroll-target="#c1-simultaneous-versus-sequential-moves">C1 Simultaneous versus sequential moves</a></li>
+  <li><a href="#c2-time" id="toc-c2-time" class="nav-link" data-scroll-target="#c2-time">C2 Time</a></li>
+  <li><a href="#c3-state-goals-and-weights" id="toc-c3-state-goals-and-weights" class="nav-link" data-scroll-target="#c3-state-goals-and-weights">C3 State, goals and weights</a></li>
+  <li><a href="#c4-hierarchy-and-what-consistent-means" id="toc-c4-hierarchy-and-what-consistent-means" class="nav-link" data-scroll-target="#c4-hierarchy-and-what-consistent-means">C4 Hierarchy, and what “consistent” means</a></li>
+  <li><a href="#c5-human-epistemic-states-inside-the-state" id="toc-c5-human-epistemic-states-inside-the-state" class="nav-link" data-scroll-target="#c5-human-epistemic-states-inside-the-state">C5 Human epistemic states inside the state</a></li>
+  <li><a href="#c6-robot-epistemic-states-and-world-model-updating" id="toc-c6-robot-epistemic-states-and-world-model-updating" class="nav-link" data-scroll-target="#c6-robot-epistemic-states-and-world-model-updating">C6 Robot epistemic states and world-model updating</a></li>
+  <li><a href="#c7-ambiguity" id="toc-c7-ambiguity" class="nav-link" data-scroll-target="#c7-ambiguity">C7 Ambiguity</a></li>
+  <li><a href="#c8-lean-and-mathlib" id="toc-c8-lean-and-mathlib" class="nav-link" data-scroll-target="#c8-lean-and-mathlib">C8 Lean and Mathlib</a></li>
+  </ul></li>
+  <li><a href="#framework-options" id="toc-framework-options" class="nav-link" data-scroll-target="#framework-options">Framework options</a>
+  <ul class="collapse">
+  <li><a href="#a.-extensive-form-core-histories-first" id="toc-a.-extensive-form-core-histories-first" class="nav-link" data-scroll-target="#a.-extensive-form-core-histories-first">A. Extensive-form core (histories first)</a></li>
+  <li><a href="#b.-stochastic-game-core-posg-or-fosg" id="toc-b.-stochastic-game-core-posg-or-fosg" class="nav-link" data-scroll-target="#b.-stochastic-game-core-posg-or-fosg">B. Stochastic-game core (POSG or FOSG)</a></li>
+  <li><a href="#c.-event-driven-sequential-markov-game-form" id="toc-c.-event-driven-sequential-markov-game-form" class="nav-link" data-scroll-target="#c.-event-driven-sequential-markov-game-form">C. Event-driven sequential Markov game form</a></li>
+  <li><a href="#d.-abstract-interface-functorial" id="toc-d.-abstract-interface-functorial" class="nav-link" data-scroll-target="#d.-abstract-interface-functorial">D. Abstract interface (functorial)</a></li>
+  <li><a href="#e.-continuous-time-first-core-generators" id="toc-e.-continuous-time-first-core-generators" class="nav-link" data-scroll-target="#e.-continuous-time-first-core-generators">E. Continuous-time-first core (generators)</a></li>
+  <li><a href="#f.-federation-with-bridges" id="toc-f.-federation-with-bridges" class="nav-link" data-scroll-target="#f.-federation-with-bridges">F. Federation with bridges</a></li>
+  <li><a href="#g.-causal-graphical-core-maids-causal-games" id="toc-g.-causal-graphical-core-maids-causal-games" class="nav-link" data-scroll-target="#g.-causal-graphical-core-maids-causal-games">G. Causal-graphical core (MAIDs, causal games)</a></li>
+  </ul></li>
+  <li><a href="#comparison" id="toc-comparison" class="nav-link" data-scroll-target="#comparison">Comparison</a></li>
+  <li><a href="#tentative-recommendation" id="toc-tentative-recommendation" class="nav-link" data-scroll-target="#tentative-recommendation">Tentative recommendation</a>
+  <ul class="collapse">
+  <li><a href="#the-core-object" id="toc-the-core-object" class="nav-link" data-scroll-target="#the-core-object">The core object</a></li>
+  <li><a href="#special-cases-each-a-theorem" id="toc-special-cases-each-a-theorem" class="nav-link" data-scroll-target="#special-cases-each-a-theorem">Special cases, each a theorem</a></li>
+  <li><a href="#three-derived-views" id="toc-three-derived-views" class="nav-link" data-scroll-target="#three-derived-views">Three derived views</a></li>
+  <li><a href="#discounting-per-rate" id="toc-discounting-per-rate" class="nav-link" data-scroll-target="#discounting-per-rate">Discounting per rate</a></li>
+  <li><a href="#finite-time-and-continuation-values" id="toc-finite-time-and-continuation-values" class="nav-link" data-scroll-target="#finite-time-and-continuation-values">Finite time and continuation values</a></li>
+  <li><a href="#design-principles" id="toc-design-principles" class="nav-link" data-scroll-target="#design-principles">Design principles</a></li>
+  <li><a href="#one-algebraic-core-for-the-linear-metrics" id="toc-one-algebraic-core-for-the-linear-metrics" class="nav-link" data-scroll-target="#one-algebraic-core-for-the-linear-metrics">One algebraic core for the linear metrics</a></li>
+  </ul></li>
+  <li><a href="#hooks-for-active-inference-and-aspiration-based-policies" id="toc-hooks-for-active-inference-and-aspiration-based-policies" class="nav-link" data-scroll-target="#hooks-for-active-inference-and-aspiration-based-policies">Hooks for active inference and aspiration-based policies</a>
+  <ul class="collapse">
+  <li><a href="#active-inference" id="toc-active-inference" class="nav-link" data-scroll-target="#active-inference">Active inference</a></li>
+  <li><a href="#aspiration-based-policies" id="toc-aspiration-based-policies" class="nav-link" data-scroll-target="#aspiration-based-policies">Aspiration-based policies</a></li>
+  <li><a href="#a-bridge-satisficing-active-inference" id="toc-a-bridge-satisficing-active-inference" class="nav-link" data-scroll-target="#a-bridge-satisficing-active-inference">A bridge: satisficing active inference</a></li>
+  <li><a href="#cautions" id="toc-cautions" class="nav-link" data-scroll-target="#cautions">Cautions</a></li>
+  </ul></li>
+  <li><a href="#lean-architecture-sketch" id="toc-lean-architecture-sketch" class="nav-link" data-scroll-target="#lean-architecture-sketch">Lean architecture sketch</a></li>
+  <li><a href="#theorem-roadmap" id="toc-theorem-roadmap" class="nav-link" data-scroll-target="#theorem-roadmap">Theorem roadmap</a></li>
+  <li><a href="#decisions-needed" id="toc-decisions-needed" class="nav-link" data-scroll-target="#decisions-needed">Decisions needed</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">A common Lean framework for EMPO, steerability, responsibility, assistance games and world-model updating</h1>
+<p class="subtitle lead">Design document: challenges, options, tentative recommendation</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">AI safety</div>
+    <div class="quarto-category">empowerment</div>
+    <div class="quarto-category">formalisation</div>
+    <div class="quarto-category">Lean</div>
+    <div class="quarto-category">game theory</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 30, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Status: AI-assisted draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This design document was written by Claude (Anthropic; the latest revision with Claude Opus 5.5) in a conversation with me, from my requirements and questions. It is a proposal: nothing in it has been formalised in Lean yet, and no human has checked its statements about the cited literature. In this public copy, references to unpublished work are shortened. “ADT” refers to the model of Heitzig and Potham (2026), presented at ADT 2026, not to the aspiration-based policies of Dima et al.&nbsp;(2025), presented at ADT 2024.</p>
+</div>
+</div>
+<p><strong>Overview for general readers:</strong> <a href="../../posts/2026-11-common-lean-framework/index.html">One formal framework for human power, oversight, responsibility and assistance</a></p>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<p><strong>Tentative recommendation:</strong> make an event-driven, sequential Markov game form the core, and derive both extensive-form and stochastic-game models from it as views.</p>
+<ul>
+<li><strong>Core.</strong> Micro-steps on a state space X, each with exactly one mover (a human, a robot, chance or ambiguity). A pre-event kernel draws the holding time, the event type and the pre-event state; a landing kernel draws the next state. A waypoint flag marks which landings complete an event. Simultaneous moves become sequential sub-moves with hidden information inside one event.</li>
+<li><strong>Views.</strong> The extensive-form view is the unfolding; truncations map into the <code>GTree</code> of responsibility_theory. The stochastic-game view is either the synchronous special case, which contains the ADT setting, or a macro model in which each actor commits to an option for a coarse step.</li>
+<li><strong>Hierarchy.</strong> Three reductions: eliminate events (time), aggregate cells (space), group actors. A coarse model is a semi-Markov game form plus metric-specific annotations: counts and weights for EMPO and steerability, brackets for responsibility, discounted accumulations for LP. Consistency means each metric commutes with each reduction, exactly or within a stated bracket.</li>
+<li><strong>Finite time.</strong> No model is cyclic or runs for infinite time: a rank that every micro-step lowers bounds the depth, so every metric is a backward induction. Truncated models attach continuation values to terminal states, which is the same operation as eliminating the future.</li>
+<li><strong>Continuum optional.</strong> Between events anything uncontrolled and Markov may happen: flows, diffusions, state-dependent event intensities. The finite layer stores one discounted pre-event kernel per discount rate; the measurable layer composes finitely many Mathlib kernels. The core needs no continuous-time process theory.</li>
+<li><strong>Discounting.</strong> Player-specific exponential discounting needs one discounted kernel per distinct rate, not the full timing law, because every metric in use is linear along paths. For EMPO this relies on ρ = 1.</li>
+<li><strong>Epistemic states.</strong> Human beliefs, memory and actual goals are components of x, and human behaviour depends on x only through information maps b_h. The robot’s memory or belief m_r is also a component, updated by a Bayes or credal filter. The robot’s uncertainty about the model enters only at the LP level and in the AG value, never inside human capabilities.</li>
+<li><strong>Extensions.</strong> Active inference and the aspiration-based policies of Dima et al.&nbsp;(2025) fit the core as it stands. They need three hooks: a factored landing kernel, subjective models inside mental states and set-valued annotations (see <a href="#hooks-for-active-inference-and-aspiration-based-policies">Hooks for active inference and aspiration-based policies</a>).</li>
+<li><strong>Open decisions</strong> (section below): waypoint convention, continuous-time LP aggregation, horizon type, behavioural versus pure strategies for responsibility, the dependency on responsibility_theory, and how PP is evaluated for an aspiration-driven robot.</li>
+</ul>
+</section>
+<section id="where-the-strands-stand" class="level2">
+<h2 class="anchored" data-anchor-id="where-the-strands-stand">Where the strands stand</h2>
+<p>All strands are discrete in time and state today. EMPO, steerability and assistance games use simultaneous-move stochastic games; responsibility uses finite extensive-form trees.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Strand</th>
+<th>Current formal setting</th>
+<th>Core objects</th>
+<th>What the framework must carry</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EMPO (<a href="https://doi.org/10.48550/arXiv.2608.08240">Heitzig &amp; Potham 2026</a>)</td>
+<td>Finite acyclic stochastic game form; simultaneous moves; goal-conditioned human policy π_H(s, g); robot policy π_r(s)</td>
+<td>GAC → IP → PP → LP; power-law robot policy; LP used mainly as a constraint; ρ = 1 suggested by the dynamic-consistency note</td>
+<td>Goals as state sets; discount inside GAC; LP’s per-step time aggregation</td>
+</tr>
+<tr class="even">
+<td>Trajectory-power note (in preparation)</td>
+<td>Micro-model: measurable X, importance measure Ψ, events in continuous time, human acts only at events, information state b(x), aiming map σ, precision p₀</td>
+<td>Count kernel K with V = 1 + KV; unique weight (Ψ(A)/p₀)^(1−ζ); exact elimination (c, K̃); aggregation under unresolvability; flows and threshold events</td>
+<td>Coarse models need c and K̃ beyond transition laws; goals are event-outcome sequences</td>
+</tr>
+<tr class="odd">
+<td>Steerability (<a href="https://mensch72.github.io/posts/2026-11-fleet-steerability/">working note</a>)</td>
+<td>Finite stochastic game; overseer actions; fixed robot policies; prevention goals</td>
+<td>Prevention capability q(s, a_r); S_r = −ζ′ log₂(1 + Σ_c (q(c)^(−1/ζ′) − 1)); fleet aggregate F; trajectory recursion R_e</td>
+<td>Same linear-system structure as the counts; robot individuation as a modelling choice</td>
+</tr>
+<tr class="even">
+<td>Responsibility (<a href="https://doi.org/10.48550/arXiv.2007.07352">Heitzig &amp; Hiller 2020</a>; responsibility_theory, a private Lean library)</td>
+<td>Finite trees with decision, chance and ambiguity nodes; information sets as labels; pure strategy profiles; generic ordered field K</td>
+<td>Backward and forward, individual and group degrees; resolutions of ambiguity; information models ownerInfo and groupRecall</td>
+<td>Ordered moves, information sets, ambiguity, coalitions; finite only so far</td>
+</tr>
+<tr class="odd">
+<td>Assistance games (<a href="https://doi.org/10.48550/arXiv.1606.03137">Hadfield-Menell et al.&nbsp;2016</a>; <a href="https://doi.org/10.48550/arXiv.2504.07091">Laidlaw et al.&nbsp;2025</a>)</td>
+<td>Two-player game with a human reward parameter θ hidden from the robot; a POMDP for the robot once the human policy is fixed</td>
+<td>Robot posterior over θ; human model π_H(a | s, θ)</td>
+<td>θ inside the human’s state; robot beliefs; hypothesis classes of world models</td>
+</tr>
+<tr class="even">
+<td>World-model updating (NAMDP, in preparation)</td>
+<td>Nested ambiguous MDP with C(s, a) ∈ {prior(P), model(M′), final(P)}</td>
+<td>Guarantee and ceiling brackets, monotone under refinement</td>
+<td>Refinement as a map between models; brackets; consistency under updates</td>
+</tr>
+</tbody>
+</table>
+<p>The trajectory-power note already contains the template for the whole framework: a continuous micro-model, exact reductions, and a list of what a coarse model must record.</p>
+</section>
+<section id="requirements-made-precise" class="level2">
+<h2 class="anchored" data-anchor-id="requirements-made-precise">Requirements, made precise</h2>
+<p>R1–R5, R11 and R12 restate the request; R6–R10 follow from the existing strands.</p>
+<ol type="1">
+<li><strong>R1 One semantics.</strong> A single object from which all metric families are defined, without strand-specific copies of states, policies or information.</li>
+<li><strong>R2 Hierarchy with weights.</strong> Coarse models are derived from finer ones by explicit reductions in time, space and actors. Each reduction carries the weights and other data that a metric needs, and every metric commutes with every reduction, exactly or within a stated bound.</li>
+<li><strong>R3 Continuum allowed, not required.</strong> Every definition has a finite, computable instance. Continuous time and state are generalisations whose finite specialisations provably coincide with the finite layer. The ADT recursion is a special case at theorem level.</li>
+<li><strong>R4 Human epistemic states in the state.</strong> Beliefs, memory, observations and actual goals of humans are components of x. Human behaviour depends on x only through an information map b_h(x). Wrong beliefs and forgetting are allowed.</li>
+<li><strong>R5 AI epistemic states, conveniently.</strong> The robot’s information state is explicit, updated by a lawful filter, and available to human-side quantities, which depend on what the robot will do.</li>
+<li><strong>R6 No simultaneity at the bottom.</strong> One mover per micro-step. Simultaneity arises only from hidden information or from coarse-graining.</li>
+<li><strong>R7 Ambiguity.</strong> Non-probabilistic uncertainty is first-class: ambiguity nodes in responsibility, credal world models, NAMDP polytopes.</li>
+<li><strong>R8 Goals as properties of histories.</strong> Reach goals and event-outcome sequences (EMPO), prevention goals (steerability), undesired outcomes (responsibility) and rewards (AG) are measurable sets or functions of event histories.</li>
+<li><strong>R9 Non-maximising decision rules.</strong> Robot policies may be prescribed functional forms, such as the power-law policy or constraints on LP and on aggregate steerability, not only optima.</li>
+<li><strong>R10 Lean discipline.</strong> Generic scalars, mathematics separated from computation, encodings that do not leak into results (<code>LESSONS_LEAN.md</code>), and reuse of the existing <code>GTree</code> library.</li>
+<li><strong>R11 Finite time.</strong> No cyclic or infinite-time models. Every model terminates, and truncated models attach continuation values to terminal states.</li>
+<li><strong>R12 Extensibility.</strong> Active inference, as a human model and possibly as a robot rule, and the aspiration-based policies of Dima et al.&nbsp;(2025) can be added later without changing the core.</li>
+</ol>
+</section>
+<section id="challenges-in-detail" class="level2">
+<h2 class="anchored" data-anchor-id="challenges-in-detail">Challenges in detail</h2>
+<p>The central difficulty is resolution. Every metric changes with the model’s time step, its partition and its grouping of actors, and the hierarchy must control these changes.</p>
+<section id="c1-simultaneous-versus-sequential-moves" class="level3">
+<h3 class="anchored" data-anchor-id="c1-simultaneous-versus-sequential-moves">C1 Simultaneous versus sequential moves</h3>
+<ul>
+<li>A stochastic-game step bundles all moves; an extensive form orders them. A simultaneous step is a sequence of sub-moves in which later movers do not observe earlier ones; the correspondence between both formalisms is worked out via FOSGs (<a href="https://doi.org/10.48550/arXiv.1906.11110">Kovařík et al.&nbsp;2022</a>).</li>
+<li>The bundling matters for metrics. ADT’s one-step hitting probability q(s′|s) composes the robot’s and the other humans’ moves before the ζ-th power is taken. Declaring each sub-move a waypoint would change the count.</li>
+<li>Responsibility needs the order of moves and the information sets; EMPO needs the composite step. The core therefore needs sub-moves and a notion of which landings complete an event.</li>
+<li>The order of hidden sub-moves inside a round is arbitrary. Invariance of every metric under reordering them is a theorem to prove, not an assumption.</li>
+</ul>
+</section>
+<section id="c2-time" class="level3">
+<h3 class="anchored" data-anchor-id="c2-time">C2 Time</h3>
+<ul>
+<li>In discrete models every step is a waypoint, idle steps included. For a human who cannot act and stays in one state, ADT’s trajectory recursion counts every step: with horizon T and step Δt it gives V = Σ_{k=0}^{T/Δt} γ_h^(ζk), which grows without bound as Δt shrinks (trajectory-power note).</li>
+<li>Continuous-time extensive forms are ill-posed in general: strategy profiles need not induce a unique play (<a href="https://doi.org/10.2307/1913627">Simon &amp; Stinchcombe 1989</a>), and continuous-time games fail the playability conditions of <a href="https://doi.org/10.1007/978-3-662-49944-3">Alós-Ferrer &amp; Ritzberger (2016)</a>. The remedy is to allow decisions only at events, with finitely many events in bounded time and finitely many zero-time sub-moves per event. Random revision opportunities (<a href="https://doi.org/10.3982/ECTA15272">Kamada &amp; Kandori 2020</a>) are one instance.</li>
+<li>Control acting continuously, as in a controlled diffusion, makes counts degenerate (trajectory-power note). Uncontrolled dynamics between events are fine, as are controls chosen at an event and held until the next one. Deterministic flows and diffusions with state-dependent event intensities both qualify; flows give piecewise-deterministic Markov processes (<a href="https://doi.org/10.1111/j.2517-6161.1984.tb01308.x">Davis 1984</a>).</li>
+<li>Uniformisation (<a href="https://doi.org/10.1287/opre.23.4.687">Lippman 1975</a>) inserts fictitious self-transitions. It preserves expected discounted rewards but not counts, because it adds waypoints; the trajectory-power note avoids it for that reason.</li>
+<li>The discount belongs inside capabilities, as the transform E[e^(−ω_h τ); hit], taken before the ζ-th power.</li>
+<li>LP aggregates per step, Σ_u γ_r^(u−t) 2^(−η PP(s_u)), and this sum also depends on the step length. A continuous-time form needs the ADT time-aggregation axioms restated, which the note leaves open.</li>
+<li>Ties: threshold events can coincide, and synchronous rounds coincide by design. A fixed order plus hidden information resolves them.</li>
+</ul>
+</section>
+<section id="c3-state-goals-and-weights" class="level3">
+<h3 class="anchored" data-anchor-id="c3-state-goals-and-weights">C3 State, goals and weights</h3>
+<ul>
+<li>In a continuous X, the probability of reaching a small set g vanishes with its size once landings have densities. The trajectory-power note resolves this with an importance measure Ψ, a precision p₀ and a weight that is forced by invariance under refinements the human cannot resolve:</li>
+</ul>
+<p><span class="math display">\[
+q^{\omega}(A\mid x)=\mathbb E_x\!\left[e^{-\omega_h\tau}\,\mu_{\sigma(A\mid b(x),\tau)}(A\mid x,\tau)\right],\qquad k(A\mid x)=\Big(\frac{\Psi(A)}{p_0}\Big)^{1-\zeta}q^{\omega}(A\mid x)^{\zeta}.
+\]</span></p>
+<ul>
+<li>Without the weight, splitting a target into n parts changes its contribution by a factor between n^(1−ζ) and n.</li>
+<li>Coordinate densities are not invariant: a count of the form g_Ψ g^ζ dy acquires a factor |J|^ζ under a change of coordinates. Counts must be measures relative to Ψ.</li>
+<li>Ψ and p₀ are normative inputs, like ζ. They must be fixed independently of the system whose behaviour they constrain.</li>
+<li>Goal types differ: reach sets (ADT), event-outcome sequences (note), prevention of robot action cells (steerability), undesired outcomes (responsibility), reward parameters (AG). All are measurable sets or functions of event histories, which should be the common type.</li>
+</ul>
+</section>
+<section id="c4-hierarchy-and-what-consistent-means" class="level3">
+<h3 class="anchored" data-anchor-id="c4-hierarchy-and-what-consistent-means">C4 Hierarchy, and what “consistent” means</h3>
+<ul>
+<li>Three reductions: eliminate events (time), aggregate states into cells (space), group actors.</li>
+<li>Coarse models need more than transition laws. Options with identical laws of duration and next state can have different counts c and K̃ (note, “options do not determine counts”). Abstractions that preserve values of reward processes, such as bisimulation (<a href="https://doi.org/10.1016/S0004-3702(02)00376-4">Givan et al.&nbsp;2003</a>), therefore do not preserve power.</li>
+<li>Each metric family has its own sufficient statistics for a coarse step:
+<ul>
+<li>linear metrics (counts, reach probabilities, expected discounted sums): a constant and a kernel per metric and discount rate;</li>
+<li>min/max metrics (responsibility, robust values): guarantee and ceiling brackets;</li>
+<li>LP: with ρ = 1, which the dynamic-consistency note suggests for EMPO, LP is a linear metric; ρ ≠ 1 would need joint laws of step duration and within-step accumulation.</li>
+</ul></li>
+<li>Exactness: eliminating events is exact (a Schur complement). Aggregating cells is exact when the human cannot steer within cells; otherwise there are one-sided bounds, and lumping can overstate power. Without a micro-model, annotations must be estimated or corrected, for example by the note’s uninformed correction F(w) = (w^ζ − 1)/(ζ ln w).</li>
+<li>Abstraction in games changes strategy spaces, because merging states changes what agents can distinguish. Refining a game abstraction can even worsen the resulting strategy (<a href="https://doi.org/10.1145/1558109.1558119">Waugh et al.&nbsp;2009</a>).</li>
+<li>Actors: grouping must use the additive quantity of each metric, e.g.&nbsp;the powerlessness mass Σ_{h∈G} 2^(−ξ IP_h) for PP and its analogue for fleet steerability, never a pooled capability. Responsibility groups use coalition strategy spaces and group information models.</li>
+<li>Consistency under updates: a refinement must reduce back to the old model, exactly or inside its brackets. Local refinements must leave the rest of a coarse model unchanged; elimination is transitive (note), and NAMDP brackets only tighten.</li>
+</ul>
+</section>
+<section id="c5-human-epistemic-states-inside-the-state" class="level3">
+<h3 class="anchored" data-anchor-id="c5-human-epistemic-states-inside-the-state">C5 Human epistemic states inside the state</h3>
+<ul>
+<li>Information maps b_h : X → B_h make human information a function of the state. Policies π_h(· | b_h(x)) and aiming maps σ_h(· | b_h(x), A) then depend on x only through b_h.</li>
+<li>Wrong beliefs break consistent aiming, and a coarse target can then overstate counts (note, remark on wrong beliefs).</li>
+<li>Forgetting gives imperfect recall: the same label can recur along one path (<a href="https://doi.org/10.1006/game.1997.0536">Piccione &amp; Rubinstein 1997</a>). Kuhn’s equivalence of mixed and behavioural strategies can then fail, which matters for responsibility measures defined via pure strategies.</li>
+<li>Two human models coexist. Actual behaviour π_h serves predictions and AG and may depend on the actual goal θ_h stored in the mental state. Goal-conditioned aiming σ_h(·, g) for hypothetical goals serves EMPO. The link π_h = σ_h(·, θ_h) is an optional axiom.</li>
+<li>Belief hierarchies are avoided by putting types into the state, which is Harsanyi’s construction (<a href="https://doi.org/10.1287/mnsc.14.3.159">Harsanyi 1967</a>; universality: <a href="https://doi.org/10.1007/BF01770224">Mertens &amp; Zamir 1985</a>). The price is a large state space and a type space chosen by the modeller.</li>
+</ul>
+</section>
+<section id="c6-robot-epistemic-states-and-world-model-updating" class="level3">
+<h3 class="anchored" data-anchor-id="c6-robot-epistemic-states-and-world-model-updating">C6 Robot epistemic states and world-model updating</h3>
+<ul>
+<li>Human capabilities depend on the robot’s future behaviour, hence on its future information states. So the robot’s memory m_r must be part of the state on which capabilities are computed.</li>
+<li>Belief spaces are continuous even for finite worlds. Finite computation needs finite memory (finite-state controllers, bounded histories) or exactly representable beliefs. When most observations are public, common-information formulations work with public beliefs instead (Nayyar et al.&nbsp;2013).</li>
+<li>The robot is uncertain about the current micro-state and about the model itself (parameters ϑ, unresolved microstructure). The note places both kinds at the LP level (“quenched”), not inside V.</li>
+<li>Three kinds of update: Bayesian updates over (ϑ, x) inside a fixed model, as in Bayes-adaptive POMDPs (<a href="https://jmlr.org/papers/v12/ross11a.html">Ross et al.&nbsp;2011</a>); credal updates, which can dilate (<a href="https://doi.org/10.1214/aos/1176349254">Seidenfeld &amp; Wasserman 1993</a>); and model revision, i.e.&nbsp;refining a coarse step or cell (NAMDP’s prior → model) or adding variables and event types. Revision is where hierarchy consistency bites.</li>
+<li>With the human policy fixed, an assistance game is a POMDP for the robot; Hadfield-Menell et al.&nbsp;(2016) also reduce computing optimal joint policies to a POMDP. Learning-theoretic guarantees need hypothesis classes of world models, i.e.&nbsp;a measurable family ϑ ↦ 𝔊_ϑ.</li>
+</ul>
+</section>
+<section id="c7-ambiguity" class="level3">
+<h3 class="anchored" data-anchor-id="c7-ambiguity">C7 Ambiguity</h3>
+<ul>
+<li>Responsibility resolves ambiguity by scenarios, NAMDP by selections from polytopes, robust world models by credal sets.</li>
+<li>Rectangular ambiguity, chosen per state and action, keeps Bellman-type recursions (<a href="https://doi.org/10.1287/moor.1040.0129">Iyengar 2005</a>; <a href="https://doi.org/10.1287/opre.1050.0216">Nilim &amp; El Ghaoui 2005</a>); trajectory-level ambiguity does not.</li>
+<li>Unresolved choices read angelically give ceilings, read demonically give guarantees (<a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-89.html">Marthi et al.&nbsp;2007</a>).</li>
+</ul>
+</section>
+<section id="c8-lean-and-mathlib" class="level3">
+<h3 class="anchored" data-anchor-id="c8-lean-and-mathlib">C8 Lean and Mathlib</h3>
+<ul>
+<li>EMPO and steerability need real powers and logarithms; responsibility works over any ordered field. Generic scalars and rpow/log do not mix.</li>
+<li>Mathlib’s probability library is built on Markov kernels (<a href="https://doi.org/10.48550/arXiv.2510.04070">Degenne 2025</a>) and contains finite trajectory kernels (partialTraj), developed with its Ionescu–Tulcea theorem (<a href="https://doi.org/10.48550/arXiv.2506.18616">Marion 2025</a>). Continuous-time process theory is younger: Brownian motion lives in a separate package that is being migrated (<a href="https://doi.org/10.48550/arXiv.2511.20118">Degenne et al.&nbsp;2025</a>).</li>
+<li>All models are finite-time, so inductive trees and finite compositions of kernels suffice, without coinduction or infinite path spaces. Constructing pre-event kernels from SDEs (existence of solutions, Feynman–Kac) needs stochastic calculus beyond Mathlib; the core only consumes the kernels.</li>
+<li>Dependent action types cause casts; responsibility_theory avoids them with index shapes <code>Ix</code> for finite trees.</li>
+<li>Encodings (enumerations of actions, choice of labels, order of hidden sub-moves) must not leak into results; invariance has to be proved.</li>
+<li>Prior art: responsibility_theory (finite trees with ambiguity, generic field); <a href="https://github.com/elazarg/GameTheory">elazarg/GameTheory</a> (discrete PMF-based semantics shared by normal-form, extensive-form, FOSG, MAID and stochastic-game encodings, with general measurable games outside its core); <a href="https://doi.org/10.48550/arXiv.2511.03618">Zhang 2026</a> (probability spaces of MDP trajectories for Q-learning and TD convergence).</li>
+<li>Builds took about 40% of agent time in responsibility_theory, and memory was the binding limit (<code>LESSONS_LEAN.md</code>): heavy measure theory in upstream files slows every downstream build.</li>
+</ul>
+</section>
+</section>
+<section id="framework-options" class="level2">
+<h2 class="anchored" data-anchor-id="framework-options">Framework options</h2>
+<p>The seven options differ in what the core object is. Whatever is not the core becomes a view, an interface or a bridge.</p>
+<section id="a.-extensive-form-core-histories-first" class="level3">
+<h3 class="anchored" data-anchor-id="a.-extensive-form-core-histories-first">A. Extensive-form core (histories first)</h3>
+<p>The core is a game tree: a prefix-closed set of finite histories, a player function into N ∪ {chance, ambiguity}, moves, chance laws, ambiguity sets and information partitions. Plays may be infinite; time stamps are optional decorations.</p>
+<ul>
+<li><strong>Pros:</strong> native for responsibility (decision, chance and ambiguity nodes, information sets, groups); recall is explicit; backward responsibility along realised histories; the finite <code>GTree</code> code exists.</li>
+<li><strong>Cons:</strong> no state compression, so EMPO, steerability and AG recursions need a Markov state map from histories to X, which is option C in disguise. Continuous branching needs measure-theoretic trees. Continuous-time trees fail playability unless decisions sit at discrete events. Hierarchy as subtree merging has no place for weights.</li>
+</ul>
+</section>
+<section id="b.-stochastic-game-core-posg-or-fosg" class="level3">
+<h3 class="anchored" data-anchor-id="b.-stochastic-game-core-posg-or-fosg">B. Stochastic-game core (POSG or FOSG)</h3>
+<p>The core is (N, X, (A_i), T(x′ | x, a₁, …, a_n), (O_i)) with a joint action per step. Extensive forms embed as turn-based games over history states (<a href="https://doi.org/10.48550/arXiv.1906.11110">Kovařík et al.&nbsp;2022</a>).</p>
+<ul>
+<li><strong>Pros:</strong> native for EMPO, steerability and AG as currently stated; Markov recursions; MARL algorithms; a published correspondence with extensive forms.</li>
+<li><strong>Cons:</strong> makes simultaneity primitive, against R6. Fixes a time step, which is a resolution lever for counts and for LP. Continuous-time limits of simultaneous-move games are delicate (Simon &amp; Stinchcombe 1989). Imperfect recall and ambiguity are not native, and responsibility on turn-based encodings carries dummy moves.</li>
+</ul>
+</section>
+<section id="c.-event-driven-sequential-markov-game-form" class="level3">
+<h3 class="anchored" data-anchor-id="c.-event-driven-sequential-markov-game-form">C. Event-driven sequential Markov game form</h3>
+<p>The core is a chain of micro-steps with one mover each. From a post-landing state x, a pre-event kernel draws a holding time τ, an event type e and the pre-event state y; in between, a flow, a diffusion or other uncontrolled Markov dynamics may act. The owner o(e) acts on its information b_{o(e)}(y), and a landing kernel draws the next state:</p>
+<p><span class="math display">\[
+x_n\;\xrightarrow{(\tau_n,e_n,y_n)\sim\kappa(x_n,\cdot)}\;y_n\;\xrightarrow{a_n\sim\pi_{o(e_n)}(\cdot\mid b_{o(e_n)}(y_n))}\;x_{n+1}\sim L_{e_n}(y_n,a_n,\cdot),\qquad T_n=\sum_{k&lt;n}\tau_k .
+\]</span></p>
+<p>A waypoint flag wp(e, y) ∈ {0, 1} marks landings that complete an event; zero-time sub-moves with wp = 0 form the inside of one event. A rank that every micro-step lowers makes every model terminate; terminal states carry continuation values.</p>
+<ul>
+<li><strong>Pros:</strong> matches asynchronous events at the lowest level and contains the micro-model of the trajectory-power note as a special case. Both extensive forms (unfolding) and stochastic games (synchronous special case, macro models) are derived. Discrete time is the special case of deterministic holding times. Continuous time enters only through the pre-event kernel. Information maps implement R4; ambiguity is one more mover.</li>
+<li><strong>Cons:</strong> existing SG results must be restated through the synchronous special case, which is mechanical but needs a theorem. Waypoint flags add a concept. Information hiding inside rounds must be specified with care. A new Lean core has to be written.</li>
+</ul>
+</section>
+<section id="d.-abstract-interface-functorial" class="level3">
+<h3 class="anchored" data-anchor-id="d.-abstract-interface-functorial">D. Abstract interface (functorial)</h3>
+<p>The core is an interface: world models as objects, reductions as maps, metrics as functors with exactness and soundness laws, and C, B and A as instances.</p>
+<ul>
+<li><strong>Pros:</strong> hierarchy consistency becomes one statement, metric ∘ reduce = reduce ∘ metric (exactly or up to a bracket). World-model updates become maps. Proofs about reductions are reused across metrics.</li>
+<li><strong>Cons:</strong> abstraction overhead for collaborators; concrete results still need a concrete core; Mathlib’s probability library works with concrete kernels, so an interface sits on top of it; risk of a framework without theorems.</li>
+<li><strong>Use:</strong> as a thin layer on top of C, i.e.&nbsp;structures for reductions with their proof obligations, not as the core.</li>
+</ul>
+</section>
+<section id="e.-continuous-time-first-core-generators" class="level3">
+<h3 class="anchored" data-anchor-id="e.-continuous-time-first-core-generators">E. Continuous-time-first core (generators)</h3>
+<p>The core is a controlled jump process or PDMP given by rates or generators; discrete time appears as a limit.</p>
+<ul>
+<li><strong>Pros:</strong> physically faithful; limits are native.</li>
+<li><strong>Cons:</strong> makes the continuum required, against R3. Synchronous stochastic games are not special cases. Measure theory from day one, filtering and ambiguity in continuous time are hard, and Lean support is young.</li>
+<li><strong>Use:</strong> none as a core. C already contains exponential clocks, flows and diffusions through its pre-event kernel.</li>
+</ul>
+</section>
+<section id="f.-federation-with-bridges" class="level3">
+<h3 class="anchored" data-anchor-id="f.-federation-with-bridges">F. Federation with bridges</h3>
+<p>Keep <code>GTree</code> for responsibility and stochastic games for the rest, and prove translations: unrolling stochastic games into trees, trees as stochastic games over histories.</p>
+<ul>
+<li><strong>Pros:</strong> least disruption; usable now; reuses all existing code.</li>
+<li><strong>Cons:</strong> no common hierarchy and no common continuum; every cross-strand theorem passes through translations; consistency under updates cannot be stated once.</li>
+<li><strong>Use:</strong> interim, for papers already under way.</li>
+</ul>
+</section>
+<section id="g.-causal-graphical-core-maids-causal-games" class="level3">
+<h3 class="anchored" data-anchor-id="g.-causal-graphical-core-maids-causal-games">G. Causal-graphical core (MAIDs, causal games)</h3>
+<p>The core is a (mechanised) multi-agent influence diagram. Finite MAIDs and extensive forms have equal expressive power (<a href="https://doi.org/10.1016/j.artint.2023.103919">Hammond et al.&nbsp;2023</a>), and there is a theory of exact and approximate causal abstraction (<a href="https://doi.org/10.1609/aaai.v33i01.33012678">Beckers &amp; Halpern 2019</a>).</p>
+<ul>
+<li><strong>Pros:</strong> factored representations; interventions and counterfactual queries; an existing abstraction theory.</li>
+<li><strong>Cons:</strong> time-indexed, hence discrete; continuous time is awkward; ambiguity is not native; heavy in Lean.</li>
+<li><strong>Use:</strong> optional factored representation of X and of the landing kernels inside C, for example for world models built by language models.</li>
+</ul>
+</section>
+</section>
+<section id="comparison" class="level2">
+<h2 class="anchored" data-anchor-id="comparison">Comparison</h2>
+<p>Only C meets R3, R4 and R6 together without encoding tricks. A and B serve best as views, D as an interface, F as a stopgap.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>R1 one semantics</th>
+<th>R2 hierarchy, weights</th>
+<th>R3 continuum optional</th>
+<th>R4, R5 epistemic states</th>
+<th>R6 no simultaneity</th>
+<th>R7 ambiguity</th>
+<th>Lean effort</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A Extensive form</td>
+<td>~ responsibility native; others need a state map</td>
+<td>✗ subtree merging, no weights</td>
+<td>~ only with discrete event times</td>
+<td>✓ information sets; robot via histories</td>
+<td>✓</td>
+<td>✓ native</td>
+<td>finite <code>GTree</code> exists; continuous branching new</td>
+</tr>
+<tr class="even">
+<td>B Stochastic game</td>
+<td>~ EMPO, AG native; responsibility via turn-based encoding</td>
+<td>~ time step fixed</td>
+<td>✗ only via limits; counts diverge</td>
+<td>~ via observations; perfect recall built in</td>
+<td>✗</td>
+<td>✗</td>
+<td>finite-support library exists (elazarg)</td>
+</tr>
+<tr class="odd">
+<td>C Event-driven</td>
+<td>✓ all strands via views</td>
+<td>✓ exact elimination and aggregation results</td>
+<td>✓ discrete is a special case</td>
+<td>✓ information maps; robot memory in state</td>
+<td>✓</td>
+<td>✓ ambiguity as a mover</td>
+<td>new core; finite kernel compositions suffice</td>
+</tr>
+<tr class="even">
+<td>D Interface</td>
+<td>✓ by construction</td>
+<td>✓ first-class</td>
+<td>inherited</td>
+<td>inherited</td>
+<td>inherited</td>
+<td>~ needs credal kernels</td>
+<td>high abstraction cost</td>
+</tr>
+<tr class="odd">
+<td>E Continuous first</td>
+<td>✓</td>
+<td>~ via generators</td>
+<td>✗ continuum required</td>
+<td>~ filtering hard</td>
+<td>✓</td>
+<td>✗ hard</td>
+<td>high; young library support</td>
+</tr>
+<tr class="even">
+<td>F Federation</td>
+<td>✗ bridges only</td>
+<td>✗ duplicated</td>
+<td>✗</td>
+<td>~ per formalism</td>
+<td>~ mixed</td>
+<td>~ tree side only</td>
+<td>lowest now</td>
+</tr>
+<tr class="odd">
+<td>G Causal-graphical</td>
+<td>~ MAIDs equal finite extensive forms</td>
+<td>~ causal abstraction, no counts</td>
+<td>✗ discrete time</td>
+<td>✓ as variables</td>
+<td>~ per time slice</td>
+<td>✗</td>
+<td>heavy</td>
+</tr>
+</tbody>
+</table>
+<p>✓ meets the requirement, ~ partly, ✗ fails.</p>
+</section>
+<section id="tentative-recommendation" class="level2">
+<h2 class="anchored" data-anchor-id="tentative-recommendation">Tentative recommendation</h2>
+<p>Adopt C as the semantic core, add a thin reduction interface (D), keep extensive forms and stochastic games as views (A, B), allow causal factorisations inside the core (G), and use bridges (F) only for papers already under way.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="architecture.svg" class="img-fluid figure-img" alt="Three special cases (ADT stochastic game, finite extensive form, trajectory micro-model) are instances of one core, the event game form. The core unfolds into the extensive-form view, reduces to the macro view and filters into the robot view; these feed responsibility, EMPO with steerability and assistance games, and LP with decision rules."></p>
+<figcaption>Architecture: one core, three special cases, three views.</figcaption>
+</figure>
+</div>
+<p>Special cases are theorems about the core; views are constructions on it, and each view mainly feeds the metrics below it.</p>
+<section id="the-core-object" class="level3">
+<h3 class="anchored" data-anchor-id="the-core-object">The core object</h3>
+<p><span class="math display">\[
+\mathfrak G=\big(N,\;X,\;E,\;o,\;\kappa,\;(A_e)_{e\in E},\;(L_e)_{e\in E},\;(b_i)_{i\in N},\;\mathrm{wp},\;r\big)
+\]</span></p>
+<ul>
+<li>N = H ∪ R ∪ {chance, amb}: humans, robots, chance and ambiguity.</li>
+<li>X: micro-states on a measurable space. X contains clocks or ages where needed, flowing or diffusing variables Z, human mental states m_h (beliefs, memory, actual goal θ_h), robot memory m_r, held controls, and static model parameters ϑ when the robot is uncertain about the model.</li>
+<li>E: event types with owners o : E → N.</li>
+<li>κ(x; dτ, de, dy): the pre-event kernel, i.e.&nbsp;the joint law of holding time, event type and pre-event state. Instances: hazard and threshold events along a deterministic flow (PDMPs); diffusions dZ = b(Z) dt + Σ(Z) dW with intensities λ_e(Z) and forced events at exits from a domain D; Cox processes, in which an intensity is itself a component of Z.</li>
+<li>A_e(y): actions of o(e) at the pre-event state y; L_e(y, a, dx′) is the landing kernel. Chance has a single action; the actions of amb are selections from a set. Nobody acts between events; controls chosen at an event and held until the next one are state components.</li>
+<li>b_i : X → B_i: information maps. Policies are kernels π_i(da | b) on B_i, so behaviour factors through information. History dependence comes from memory in X; agents who do not observe Z carry a filter of it in their mental state.</li>
+<li>wp(e, y) ∈ {0, 1}: waypoint flag. Zero-time micro-steps with wp = 0 are the sub-moves of one event.</li>
+<li>r : X → ℕ: rank, strictly lowered by every micro-step. States without further micro-steps are terminal and carry continuation values, one per metric and discount rate.</li>
+</ul>
+<p>Because the rank bounds the number of micro-steps, the path law of (x_n, τ_n, e_n, y_n, a_n) under a policy profile and a resolution of ambiguity is a finite composition of kernels, and every metric is a backward induction on r. Continuous time enters only through κ, so the core needs no continuous-time process theory; only constructing κ from an SDE does.</p>
+</section>
+<section id="special-cases-each-a-theorem" class="level3">
+<h3 class="anchored" data-anchor-id="special-cases-each-a-theorem">Special cases, each a theorem</h3>
+<ol type="1">
+<li><strong>Synchronous stochastic game (ADT).</strong> Each round has holding time Δt on its first micro-step and 0 on the others. The robot and then each human move with hidden information, chance lands, and wp = 1 only for the landing. The waypoint chain is the ADT game form. GAC, IP and PP coincide; LP coincides exactly under per-event aggregation, and up to an additive constant under the time integral of decision 2.</li>
+<li><strong>Finite extensive form (Heitzig &amp; Hiller).</strong> X is the set of histories, ambiguity nodes are owned by amb, b_i is the information-set label, and wp = 1 at outcome nodes.</li>
+<li><strong>Trajectory-power micro-model.</strong> Exponential, flow-driven or diffusion-driven clocks, threshold events, one decision per event, wp ≡ 1, cut by an event budget, a terminal hazard or a time horizon.</li>
+</ol>
+</section>
+<section id="three-derived-views" class="level3">
+<h3 class="anchored" data-anchor-id="three-derived-views">Three derived views</h3>
+<ul>
+<li><strong>Extensive-form view.</strong> Unfold the micro-step chain. A finite truncation maps into <code>GTree</code> with labels (i, b_i(x)), and perfect recall becomes a checkable property of the information maps. Responsibility measures are then defined on the core.</li>
+<li><strong>Macro view.</strong> Choose retained states Y ⊆ X, a partition S of Y into cells, actor groups, and option sets, i.e.&nbsp;partial policies that run until the return to Y. The result is a semi-Markov game form on S whose actions are option profiles chosen simultaneously, plus annotations per metric:
+<ul>
+<li>EMPO: per human, the constant c_h and kernel K̃_h, with weights w(s′)^(1−ζ) and ζ-power means over source cells;</li>
+<li>steerability: the same data for the prevention recursion;</li>
+<li>responsibility: guarantee and ceiling brackets of the undesired event per option profile;</li>
+<li>AG and LP (with ρ = 1): per-rate discounted transition kernels and discounted accumulations.</li>
+</ul>
+The macro model is exact for option-restricted policies. It approximates the micro-model only in that it forbids reacting inside a coarse step, which is what “approximately simultaneous” means formally.</li>
+<li><strong>Robot view.</strong> The robot’s memory or belief m_r is a component of x, updated by a filter F_r (Bayes or credal) from the robot’s observations, and its policy is π_r(· | m_r). Human capabilities are computed on this augmented state, per model hypothesis ϑ. The robot’s credence over (ϑ, x) enters only the outer LP expectation and the AG value.</li>
+</ul>
+</section>
+<section id="discounting-per-rate" class="level3">
+<h3 class="anchored" data-anchor-id="discounting-per-rate">Discounting per rate</h3>
+<p>With exponential discounting, e^(−ωT_n) = ∏_k e^(−ωτ_k), and by the Markov property each factor is conditioned only on the current state. Each distinct rate ω therefore needs one discounted pre-event kernel and, for quantities accumulated between events, one discounted occupation kernel:</p>
+<p><span class="math display">\[
+R^{\omega}(x;\,de,\,dy)=\mathbb E_x\big[e^{-\omega\tau};\ e_\tau\in de,\ Y_\tau\in dy\big],\qquad O^{\omega}(x;\,dz)=\mathbb E_x\Big[\int_0^{\tau}e^{-\omega t}\,\mathbf 1\{Z_t\in dz\}\,dt\Big].
+\]</span></p>
+<ul>
+<li>Decision and landing happen at the event, without discounting, so the per-rate event kernel is Q^ω = R^ω ∘ π ∘ L. Policies plug in without recomputing R^ω.</li>
+<li>Rates in use: ω_h per human for GAC and counts, where the ζ-th power is taken after the transform, so the rate stays ω_h; ω_r for LP; 0 for responsibility and for steerability, which is currently undiscounted.</li>
+<li>Elimination works per rate, so coarse models store one kernel per distinct rate.</li>
+</ul>
+<p>For a diffusion with generator 𝓛, intensities λ_e and exit domain D, both kernels are Feynman–Kac resolvents of the diffusion killed at rate ω + λ. The function u(z) = E_z[e^(−ωτ) g(e_τ, Y_τ)] solves</p>
+<p><span class="math display">\[
+(\mathcal L-\omega-\lambda)\,u+\textstyle\sum_e\lambda_e\,g(e,\cdot)=0\ \text{ in }D,\qquad u=g(\partial,\cdot)\ \text{ on }\partial D ,
+\]</span></p>
+<p>and integrals against O^ω solve the same equation with source f and u = 0 on ∂D. Each rate costs one linear solve or one Monte Carlo estimate.</p>
+<p>Per-rate summaries need care in three cases:</p>
+<ul>
+<li>non-exponential discounting: a mixture of exponentials needs one rate per component, hyperbolic discounting a continuum;</li>
+<li>fixed time horizons: the clock is then in the state, and moving it needs the law of τ;</li>
+<li>decisions that depend on elapsed time: put the age into y, and per-rate kernels suffice again.</li>
+</ul>
+<p>With ρ = 1, LP needs nothing beyond them.</p>
+</section>
+<section id="finite-time-and-continuation-values" class="level3">
+<h3 class="anchored" data-anchor-id="finite-time-and-continuation-values">Finite time and continuation values</h3>
+<p>No model is cyclic or runs for infinite time. The rank r bounds the depth, so every recursion is a backward induction and every path law a finite composition of kernels.</p>
+<ul>
+<li>Truncated models stop at terminal states that carry continuation values, one per metric and discount rate: continuation capabilities for GAC, continuation counts per human, continuation values of the LP sum and of AG rewards, and, for responsibility, a chance or ambiguity node over outcomes.</li>
+<li>Truncation is elimination: the continuation values are the constant c̃ of the eliminated future (algebraic core below). A coarse continuation value is an annotation like any other and obeys the same exactness and bracket rules.</li>
+<li>Three ways to cut: an event budget in the state, a terminal hazard (a termination event at some rate), or a fixed time horizon. The first two need only per-rate kernels; a fixed horizon needs the clock in the state.</li>
+<li>For bounded metrics with continuation values in their range, cutting after n events changes the value by at most the range times the probability of more than n events before the model ends. With event rates at most Λ and horizon T, that is at most P(Poisson(ΛT) &gt; n).</li>
+</ul>
+</section>
+<section id="design-principles" class="level3">
+<h3 class="anchored" data-anchor-id="design-principles">Design principles</h3>
+<ol type="1">
+<li>One mover per micro-step; simultaneity is hidden information inside one event.</li>
+<li>Events are waypoints, sub-moves are not; sub-moves are composed before any ζ-th power.</li>
+<li>Discounting lives inside capabilities, via per-rate transforms R^ω.</li>
+<li>Human epistemic states act inside capabilities. The robot’s memory enters them only through the robot’s future actions; its credence is aggregated outside them, in LP and in the AG value.</li>
+<li>Every reduction comes with an exactness theorem or a bracket, for every metric.</li>
+<li>The linear metrics share one algebraic core.</li>
+<li>Every model terminates; continuation values at terminal states are annotations like any other.</li>
+<li>Decision rules are plug-ins. The power-law policy, constrained assistance-game policies, aspiration propagation and EFE-based rules are entries in <code>Rules</code>, not parts of the core.</li>
+</ol>
+</section>
+<section id="one-algebraic-core-for-the-linear-metrics" class="level3">
+<h3 class="anchored" data-anchor-id="one-algebraic-core-for-the-linear-metrics">One algebraic core for the linear metrics</h3>
+<p>Reach probabilities, trajectory counts, the prevention recursion and expected discounted sums all solve V = c + KV over events, one system per discount rate. Since every micro-step lowers the rank, K is nilpotent and V = Σ_{n&lt;N} K^n c is the unique solution, computed by backward induction; continuation values at terminal states enter c.&nbsp;Eliminating the states Z = X \ Y keeps this form on Y:</p>
+<p><span class="math display">\[
+V=c+KV\ \Longrightarrow\ V_Y=\tilde c+\tilde K\,V_Y,\qquad \tilde c=c_Y+K_{YZ}(I-K_{ZZ})^{-1}c_Z,\qquad \tilde K=K_{YY}+K_{YZ}(I-K_{ZZ})^{-1}K_{ZY},
+\]</span></p>
+<p>with (I − K_ZZ)^(−1) = Σ_n K_ZZ^n.&nbsp;The instances differ only in c and K:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>c</th>
+<th>K</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GAC for a fixed goal g</td>
+<td>indicator of g</td>
+<td>discounted kernel, killed on g and on terminal states</td>
+</tr>
+<tr class="even">
+<td>Trajectory count 2^IP_h</td>
+<td>1</td>
+<td>count kernel K_h with weights (Ψ(A)/p₀)^(1−ζ)</td>
+</tr>
+<tr class="odd">
+<td>Prevention recursion R_e (steerability)</td>
+<td>1</td>
+<td>Σ_{a_r} q(s, a_r)^e σ̃(s, a_r)(s′), with e = −1/ζ′</td>
+</tr>
+<tr class="even">
+<td>Expected discounted sum (AG value; LP with ρ = 1)</td>
+<td>accumulated reward per event</td>
+<td>discounted transition kernel</td>
+</tr>
+</tbody>
+</table>
+<p>Elimination is transitive, so local refinements leave the rest of a coarse model unchanged. Truncation is the special case that eliminates everything beyond the cut, so continuation values are c̃. Cell aggregation is a lumping lemma with metric-specific weights (trajectory-power note). Responsibility and other min/max metrics are not linear: for them elimination holds at the level of monotone operators, and coarse models store brackets, as in NAMDP.</p>
+</section>
+</section>
+<section id="hooks-for-active-inference-and-aspiration-based-policies" class="level2">
+<h2 class="anchored" data-anchor-id="hooks-for-active-inference-and-aspiration-based-policies">Hooks for active inference and aspiration-based policies</h2>
+<p>Two further families of decision rules should fit later: active inference, and the aspiration-based policies of Dima et al.&nbsp;(2025). Both fit the core as it stands. Three hooks keep them cheap to add: a factored landing kernel (A), subjective models inside mental states (B) and set-valued annotations (C). None of them changes the core object.</p>
+<section id="active-inference" class="level3">
+<h3 class="anchored" data-anchor-id="active-inference">Active inference</h3>
+<p>Versions with discrete decisions fit natively: expected free energy (EFE) over policies, and its recursive form, sophisticated inference (Da Costa et al.&nbsp;2020; Friston et al.&nbsp;2021).</p>
+<ul>
+<li><strong>Role.</strong> First as a human model. The aiming maps become σ_h(a | b_h(x), g) ∝ exp(−γ_h G_g(a | b_h(x))), where a preference prior p̃_g encodes the goal g and G_g is computed in the human’s subjective model. A robot version would be one more entry in <code>Rules</code>.</li>
+<li><strong>Hook A: factored landing kernel.</strong> L_e(y, a, ·) is a world transition T_e, followed by an emission Ω_i(o | x′) for each agent i and a memory update m_i′ = U_i(m_i, o). This is a constructor beside the general landing kernel, not a change to it. The ambiguity term of EFE needs Ω as an object, and so do the filter theorems.</li>
+<li><strong>Hook B: subjective models inside mental states.</strong> A mental state m_i may hold a finite subjective model, itself a finite event game form, and its parameters, such as Dirichlet counts. Nesting depth is finite. Active-inference learning and world-model updating then use the same state component. Variational updates are allowed as U_i, but the Bayes-specific theorems do not cover them.</li>
+</ul>
+<p><strong>Computation.</strong> Sophisticated inference evaluates EFE recursively on beliefs q, as a search over sequences of belief states rather than states (Friston et al.&nbsp;2021):</p>
+<p><span class="math display">\[
+G(a\mid q)=g(q,a)+\mathbb E_{o'}\,\mathbb E_{a'\sim\pi(\cdot\mid q')}\,G(a'\mid q'),\qquad q'=U(q,a,o'),\qquad g(q,a)=\mathrm{KL}\big[q(o'\mid a)\,\big\|\,\tilde p\,\big]+\mathbb E_{q(s'\mid a)}\,H\big[\Omega(\cdot\mid s')\big].
+\]</span></p>
+<p>With a finite horizon, only finitely many beliefs are reachable. For a fixed policy the recursion is V = c + K_π V on the graph of reachable beliefs; with π ∝ exp(−γG) it is a backward induction, as for the power-law policy. Entropy and KL live in the ℝ layer; Mathlib provides <code>negMulLog</code> and <code>klDiv</code>.</p>
+<p>Continuous-time active inference with continuous action conflicts with control only at events and would need sample-and-hold. Mixed generative models, which combine discrete and continuous parts (Da Costa et al.&nbsp;2020), resemble the split into macro and micro levels here.</p>
+</section>
+<section id="aspiration-based-policies" class="level3">
+<h3 class="anchored" data-anchor-id="aspiration-based-policies">Aspiration-based policies</h3>
+<p>Dima et al.&nbsp;(2025) keep the vector of expected totals of d evaluation metrics inside a convex aspiration set. They approximate feasibility sets by simplices and propagate aspirations so that they stay feasible, at a cost linear in the number of state–action–successor triples and polynomial in d.</p>
+<p><strong>Fits as is.</strong> Vector metrics are V = c + KV with vector-valued c.&nbsp;The current aspiration E_t is a component of m_r. Aspiration propagation, with the paper’s safety criteria, is an entry in <code>Rules</code>. Since the paper treats the aspiration set as an instruction to the agent, it can arrive through a human instruction event.</p>
+<p><strong>Hook C: set-valued annotations.</strong> Feasibility sets solve a set-valued version of the linear core, with the policies of humans and chance folded into c and K at their events:</p>
+<p><span class="math display">\[
+\mathcal V(x)=\operatorname{conv}\bigcup_{a}\Big[c(x,a)+\sum_{x'}K(x,a,x')\,\mathcal V(x')\Big]\ \text{at robot events},\qquad \mathcal V(x)=c(x)+\sum_{x'}K(x,x')\,\mathcal V(x')\ \text{at human and chance events.}
+\]</span></p>
+<ul>
+<li>Sums of sets are Minkowski sums. Truncated models carry continuation sets. Eliminating robot choice nodes gives conv ⋃_σ (c̃_σ + K̃_σ 𝒱), with one Schur complement for each robot sub-policy σ on the eliminated states.</li>
+<li>For d = 1 the sets are intervals [V^(π_min), V^(π_max)]. They have the same type as the guarantee and ceiling brackets of C4 and C7, which are taken over unresolved choices rather than over the robot’s own.</li>
+<li>Inner approximations, such as the paper’s simplices, are guarantees, and outer approximations are ceilings. This is the angelic reading of Marthi et al.&nbsp;(2007) in expectation space.</li>
+<li>By Carathéodory’s theorem, d + 1 policy values suffice to span any feasible point. Mathlib states the theorem over any linearly ordered field, so this layer stays over the generic field.</li>
+<li>The paper motivates aspirations as subtasks that a higher level hands down to lower levels. Here that is the refinement of a macro model into a micro model, with the soundness condition 𝒱^in_macro ⊆ 𝒱_micro.</li>
+<li>Different discount rates per coordinate turn the scalar weights K(x, a, x′) into diagonal matrices. The recursion stays linear, so convexity is kept.</li>
+<li>Under partial observability of the robot, 𝒱 lives on the robot’s information states. This is exact for a finite horizon, at a worst-case cost exponential in the horizon.</li>
+</ul>
+</section>
+<section id="a-bridge-satisficing-active-inference" class="level3">
+<h3 class="anchored" data-anchor-id="a-bridge-satisficing-active-inference">A bridge: satisficing active inference</h3>
+<p>Classical EFE is a convex function of expected totals. Take the metrics f_{τ,o}(x) = Ω(o | x) at step τ and h(x) = H[Ω(· | x)]. Then E_π f_τ is the predicted distribution of outcomes at step τ, and</p>
+<p><span class="math display">\[
+G(\pi)=\sum_{\tau}\mathrm{KL}\big[\mathbb E_\pi f_\tau\,\big\|\,\tilde p\,\big]+\mathbb E_\pi\sum_{\tau}h(x_\tau).
+\]</span></p>
+<p>KL is convex in its first argument, so {G ≤ g} is a convex aspiration set in d = T|O| + 1 dimensions, where T is the number of steps and |O| the number of outcomes. Aspiration propagation then gives a satisficing active inference: whenever G ≤ g is feasible, it guarantees G ≤ g by mixing actions instead of moving towards the minimiser of G. The argument covers classical EFE only.</p>
+</section>
+<section id="cautions" class="level3">
+<h3 class="anchored" data-anchor-id="cautions">Cautions</h3>
+<ul>
+<li><strong>PP depends on the robot’s own future actions</strong> (principle 4). With an aspiration-driven robot, the per-step term 2^(−η PP(x_u)) of LP then depends on m_r and is nonlinear in the robot’s mixing. Convexity of 𝒱 and the guarantee of Dima et al.&nbsp;(2025) are then no longer automatic. One clean option evaluates PP under a fixed reference robot policy, at the price of measuring power under that reference rather than under actual behaviour. With ρ = 1, the constraint LP ≥ ℓ is then the one-sided aspiration E Σ_u γ_r^(u−t) 2^(−η PP(x_u)) ≤ 2^(−ℓ), and LP together with task metrics forms one aspiration in d dimensions (decision 13).</li>
+<li><strong>Ambiguity moves.</strong> The construction propagates expectations under one model, so a demonic, robust version is new theory.</li>
+<li><strong>EFE as a robot rule.</strong> At high precision it acts as an optimiser. Per step, G = −E ln p̃(o) − I(S; O), so it rewards the robot for information about hidden states, including those of humans. This is why the human model comes first.</li>
+</ul>
+</section>
+</section>
+<section id="lean-architecture-sketch" class="level2">
+<h2 class="anchored" data-anchor-id="lean-architecture-sketch">Lean architecture sketch</h2>
+<p>Two semantic layers with agreement theorems: a finite, computable layer over a generic ordered field, and a measurable layer over Mathlib kernels. Metrics that need real powers and logarithms are stated over ℝ.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Content</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Core.Linear</code></td>
+<td>systems V = c + KV over ordered semirings, solved by backward induction on a rank; elimination; lumping</td>
+<td>Mathlib</td>
+</tr>
+<tr class="even">
+<td><code>Core.Sets</code></td>
+<td>set-valued annotations: convex sets of value vectors, the Minkowski recursion, set-valued elimination, inner and outer approximations</td>
+<td><code>Core.Linear</code>, Mathlib convexity</td>
+</tr>
+<tr class="odd">
+<td><code>Core.Fin</code></td>
+<td>finite event game form: <code>Fintype</code> states, per-rate discounted pre-event and occupation kernels, rate-free landing kernels, information maps, waypoint flags, rank, continuation values</td>
+<td><code>Core.Linear</code></td>
+</tr>
+<tr class="even">
+<td><code>Core.Factored</code></td>
+<td>factored landing kernels (world transition, emission, memory update) and the general landing kernels they define</td>
+<td><code>Core.Fin</code></td>
+</tr>
+<tr class="odd">
+<td><code>Core.Meas</code></td>
+<td>measurable event game form: pre-event kernels into ℝ≥0 × E × X, landing kernels, rank-bounded termination, path law by finite kernel composition</td>
+<td>Mathlib probability</td>
+</tr>
+<tr class="even">
+<td><code>Core.Agree</code></td>
+<td>the finite layer as the discrete instance of the measurable one, via the transforms R^ω and O^ω</td>
+<td><code>Core.Fin</code>, <code>Core.Meas</code></td>
+</tr>
+<tr class="odd">
+<td><code>Instances</code></td>
+<td>flows with hazard and threshold events; later, diffusions with state-dependent intensities via Feynman–Kac</td>
+<td><code>Core.Meas</code>, stochastic-calculus packages</td>
+</tr>
+<tr class="even">
+<td><code>Views.EFG</code></td>
+<td>unfolding; truncation into <code>GTree</code>; labels from information maps; recall predicates</td>
+<td><code>Core.Fin</code>, responsibility_theory</td>
+</tr>
+<tr class="odd">
+<td><code>Views.SG</code></td>
+<td>synchronous rounds; embedding of the ADT game form</td>
+<td><code>Core.Fin</code></td>
+</tr>
+<tr class="even">
+<td><code>Views.Macro</code></td>
+<td>options; elimination; aggregation; actor groups; annotations; <code>Reduction</code> structures with proof obligations</td>
+<td><code>Core.Linear</code>, <code>Core.Fin</code></td>
+</tr>
+<tr class="odd">
+<td><code>Robot</code></td>
+<td>augmented state; Bayes filter via Mathlib’s posterior kernels; credal and variational filters; model hypotheses ϑ</td>
+<td><code>Core.Meas</code>, <code>Core.Fin</code></td>
+</tr>
+<tr class="even">
+<td><code>Subjective</code></td>
+<td>subjective models inside mental states; graphs of reachable beliefs; the EFE recursion</td>
+<td><code>Core.Factored</code>, <code>Robot</code></td>
+</tr>
+<tr class="odd">
+<td><code>Metrics.*</code></td>
+<td>EMPO (ρ = 1), steerability, responsibility, AG, LP, EFE: definitions plus exactness or soundness per reduction</td>
+<td>views</td>
+</tr>
+<tr class="even">
+<td><code>Rules</code></td>
+<td>power-law policy; constrained assistance-game policy; aspiration propagation (Dima et al.&nbsp;2025); EFE softmax</td>
+<td><code>Metrics.*</code>, <code>Core.Sets</code></td>
+</tr>
+<tr class="odd">
+<td><code>Examples</code></td>
+<td>ADT examples; two-good economy on finite grids; Heitzig–Hiller figures</td>
+<td>all</td>
+</tr>
+</tbody>
+</table>
+<p>Encoding choices:</p>
+<ul>
+<li>Generic scalars in <code>Core.Linear</code> and <code>Core.Fin</code>, as item 1 of <code>LESSONS_LEAN.md</code> demands. EMPO and steerability metrics over ℝ, since they need real powers and logarithms. Computable examples over ℚ with natural exponents such as ζ = 2, lifted to every field by cast lemmas.</li>
+<li>Global action types with an availability <code>Finset</code> per state, not dependent action types. Index shapes <code>Ix</code> appear only in the extensive-form view, where relabelling invariance can draw on responsibility_theory’s invariance results.</li>
+<li>Behavioural policies, i.e.&nbsp;kernels on information states, as primitive. Pure strategies are the deterministic case; mixed–behavioural equivalence is proved only where recall holds.</li>
+<li>Finite time only: definitions by well-founded recursion on the rank, path laws by finite composition of kernels (Mathlib’s <code>partialTraj</code>), no coinduction and no infinite path spaces.</li>
+<li>In the finite layer, holding times enter only through per-rate transforms. Decisions may depend on elapsed time only through a discretised age in the pre-event state.</li>
+<li>Propositional definitions as the reference, Boolean checkers with agreement lemmas (item 2 of <code>LESSONS_LEAN.md</code>).</li>
+<li>One Lean and Mathlib pin shared with responsibility_theory (currently <code>v4.35.0-rc3</code>) if it becomes a dependency.</li>
+<li>Before writing <code>Core.Fin</code>, read the shared protocol semantics of elazarg/GameTheory, and align with it if its policy and information encodings fit.</li>
+<li>Entropy and KL come from Mathlib (<code>negMulLog</code>, <code>klDiv</code>). Mathlib states Carathéodory’s theorem for linearly ordered fields, so set-valued annotations stay over the generic field.</li>
+</ul>
+<pre class="lean"><code>-- Sketch, not compiled. Laws (nonnegativity, normalisation, rank decrease)
+-- are separate predicates, as `GTree.WF` is in responsibility_theory.
+structure FinEventGame (K : Type*) (Rate : Type*) where
+  X : Type*                           -- micro-states, incl. mental states and robot memory
+  [finX : Fintype X]
+  M : Type*                           -- movers: humans, robots, chance, ambiguity
+  E : Type*                           -- event types
+  owner : E → M
+  B : M → Type*                       -- information states
+  info : (i : M) → X → B i
+  A : M → Type*                       -- global action types
+  avail : (e : E) → X → Finset (A (owner e))
+  pre  : Rate → X → E → X → K         -- R^ω(x; e, y) = E[e^(−ωτ); event e, pre-event state y]
+  occ  : Rate → X → X → K             -- O^ω(x; z): discounted occupation between events
+  land : (e : E) → X → A (owner e) → X → K   -- rate-free landing kernel L_e(y, a; x′)
+  waypoint : E → X → Bool
+  rank : X → ℕ                        -- lowered by every micro-step; terminal states end the chain
+
+/-- Metric-specific continuation values, read only on terminal states. -/
+structure Continuation {K Rate : Type*} (G : FinEventGame K Rate) (V : Type*) where
+  value : G.X → V</code></pre>
+<p>Hooks A and C in the same style:</p>
+<pre class="lean"><code>-- Hook A (sketch, not compiled): a landing kernel that factors as world transition,
+-- emission and memory update, shown for one event and one agent; `land` is defined from it.
+structure FactoredLanding (K W A Obs Mem : Type*) where
+  trans  : W → A → W → K      -- T_e(w, a; w′)
+  emit   : W → Obs → K        -- Ω(w′; o)
+  update : Mem → Obs → Mem    -- m′ = U(m, o)
+
+-- Hook C: set-valued continuations reuse `Continuation G (Set (Fin d → K))`.
+-- Sets under Minkowski sums do not form a module, so they get their own
+-- backward operator instead of the one in Core.Linear.</code></pre>
+</section>
+<section id="theorem-roadmap" class="level2">
+<h2 class="anchored" data-anchor-id="theorem-roadmap">Theorem roadmap</h2>
+<p>Start with the algebraic core and the two embeddings: they serve every strand and need no measure theory. Stages 1–3 depend only on decisions 1, 7 and 8 below.</p>
+<ol type="1">
+<li><strong>Algebraic core (finite).</strong>
+<ul>
+<li>Unique solution of V = c + KV by backward induction on the rank (K nilpotent), one system per discount rate.</li>
+<li>Exact elimination and its transitivity (local refinement); truncation as elimination, i.e.&nbsp;continuation values as c̃.</li>
+<li>Aggregation lemma; exact aggregation under unresolvability; super-resolution bounds.</li>
+<li>Uniqueness of the weight: calibration (W1) and invariance under unresolvable refinement (W2) force W(p) = (p/p₀)^(1−ζ), over ℝ.</li>
+</ul></li>
+<li><strong>Embeddings.</strong>
+<ul>
+<li>The ADT game form is the synchronous instance, and GAC, IP, PP and LP with ρ = 1 agree (finite, acyclic).</li>
+<li>Finite unfolding into <code>GTree</code>, with labels from information maps; perfect recall characterised by the information maps.</li>
+<li>Invariance of the waypoint chain, and of every metric, under reordering hidden sub-moves within a round.</li>
+<li>The steerability recursion as an instance of stage 1.</li>
+</ul></li>
+<li><strong>Counterexamples that fix the design</strong> (over ℚ, decided by the kernel).
+<ul>
+<li>Options do not determine counts.</li>
+<li>Treating sub-moves as waypoints changes counts.</li>
+<li>At a fixed horizon, shrinking the time step without waypoint flags makes counts grow without bound.</li>
+</ul></li>
+<li><strong>Measurable layer.</strong>
+<ul>
+<li>Path law by finite kernel composition; rank-bounded termination.</li>
+<li>Agreement of the finite layer with the discrete instance, via the per-rate transforms R^ω and O^ω.</li>
+<li>Flows and threshold events (the note’s proposition on flows); truncation error bounds for event budgets, i.e.&nbsp;Poisson tails under bounded rates.</li>
+</ul></li>
+<li><strong>Robot and updating.</strong>
+<ul>
+<li>Markov property of the augmented state; the Bayes filter equals the posterior.</li>
+<li>Assistance games as POMDPs for the robot, inside the framework.</li>
+<li>Model uncertainty at the LP level; refinement maps; a consistency theorem schema for model hierarchies.</li>
+</ul></li>
+<li><strong>Macro models and approximation.</strong>
+<ul>
+<li>The macro model is exact for option-restricted policies.</li>
+<li>Error bounds for synchronous discretisation of expected-value metrics, in terms of event rates and step length.</li>
+<li>Sound responsibility brackets on macro models, monotone under refinement.</li>
+</ul></li>
+<li><strong>Continuous-time LP with ρ = 1.</strong> Restate the time-aggregation axioms and derive the integral form.</li>
+<li><strong>Diffusion instances (later).</strong> Pre-event kernels of diffusions with state-dependent intensities via Feynman–Kac, on top of stochastic-calculus packages.</li>
+<li><strong>Extensions (later).</strong>
+<ul>
+<li>Factored landing kernels are lawful landing kernels; the robot’s Bayes filter uses the emission.</li>
+<li>Feasibility sets: every policy value lies in 𝒱(x), and every point of 𝒱(x) is the value of some randomised, history-dependent policy; set-valued elimination.</li>
+<li>Aspiration propagation keeps E_t inside an inner approximation and fulfils the aspiration in expectation (Dima et al.&nbsp;2025, restated over the generic field); soundness of macro aspirations under refinement.</li>
+<li>Sophisticated EFE as a backward induction on the belief graph; convexity of classical EFE in expected totals.</li>
+</ul></li>
+</ol>
+</section>
+<section id="decisions-needed" class="level2">
+<h2 class="anchored" data-anchor-id="decisions-needed">Decisions needed</h2>
+<p>Thirteen choices change the core definitions. Each has a default, which the recommendation above assumes, except decision 13, which is open.</p>
+<ol type="1">
+<li><strong>Waypoints.</strong> Events only, sub-moves never, and other agents’ events count as waypoints for every human, as in the trajectory-power note. Default: yes.</li>
+<li><strong>LP in continuous time.</strong> With ρ = 1, as the dynamic-consistency note suggests, LP is linear. Remaining choice: aggregate over time, ∫ e^(−ω_r t) 2^(−η PP(x_t)) dt, or per event. Default: time integral, with the axioms restated (roadmap stage 7).</li>
+<li><strong>Strategies.</strong> Behavioural strategies as primitive, pure ones as the deterministic case. To check: which responsibility measures change when outsiders may mix.</li>
+<li><strong>Robot state in the finite layer.</strong> Finite memory (a finite-state controller) or exact beliefs. Default: finite memory in the finite layer, beliefs in the measurable layer.</li>
+<li><strong>Ambiguity.</strong> Rectangular ambiguity, as a mover, first; trajectory-level ambiguity later.</li>
+<li><strong>Human models.</strong> One model, with π_h = σ_h(·, θ_h) as an optional axiom linking AG and EMPO.</li>
+<li><strong>Scalars.</strong> Generic ordered field in the core, ℝ for the metrics, ℚ with natural exponents for examples.</li>
+<li><strong>Code base.</strong> Depend on responsibility_theory with a shared pin, or port <code>GTree</code>; evaluate elazarg/GameTheory first.</li>
+<li><strong>Actor groups.</strong> Which information group members share: joint or product information maps.</li>
+<li><strong>Goal types.</strong> All goals as measurable sets of event histories, with reach sets, event-outcome sequences, prevention goals and undesired outcomes as named special cases.</li>
+<li><strong>Horizons.</strong> Event budgets or terminal hazards, which need only per-rate kernels, or fixed time horizons, which need the clock in the state and the law of τ. Default: event budgets and terminal hazards; a discretised clock only where a deadline matters.</li>
+<li><strong>Landing kernels.</strong> A factored constructor (world transition, emission, memory update) beside the general landing kernel, or the factored form only. Default: the constructor beside the general kernel.</li>
+<li><strong>PP for an aspiration-driven robot.</strong> Under the actual, aspiration-dependent robot policy, which needs new theory, or under a fixed reference robot policy, for which the guarantee of Dima et al.&nbsp;(2025) applies. Open.</li>
+</ol>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Alós-Ferrer, C. and Ritzberger, K. (2016) <em>The Theory of Extensive Form Games</em>. Berlin: Springer. <a href="https://doi.org/10.1007/978-3-662-49944-3" class="uri">https://doi.org/10.1007/978-3-662-49944-3</a></li>
+<li>Beckers, S. and Halpern, J.Y. (2019) ‘Abstracting causal models’, <em>Proceedings of the AAAI Conference on Artificial Intelligence</em>, 33(01), pp.&nbsp;2678–2685. <a href="https://doi.org/10.1609/aaai.v33i01.33012678" class="uri">https://doi.org/10.1609/aaai.v33i01.33012678</a></li>
+<li>Da Costa, L., Parr, T., Sajid, N., Veselic, S., Neacsu, V. and Friston, K. (2020) ‘Active inference on discrete state-spaces: a synthesis’, <em>Journal of Mathematical Psychology</em>, 99, 102447. <a href="https://doi.org/10.1016/j.jmp.2020.102447" class="uri">https://doi.org/10.1016/j.jmp.2020.102447</a></li>
+<li>Davis, M.H.A. (1984) ‘Piecewise-deterministic Markov processes: a general class of non-diffusion stochastic models’, <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, 46(3), pp.&nbsp;353–388. <a href="https://doi.org/10.1111/j.2517-6161.1984.tb01308.x" class="uri">https://doi.org/10.1111/j.2517-6161.1984.tb01308.x</a></li>
+<li>Degenne, R. (2025) ‘Markov kernels in Mathlib’s probability library’, arXiv:2510.04070. <a href="https://doi.org/10.48550/arXiv.2510.04070" class="uri">https://doi.org/10.48550/arXiv.2510.04070</a></li>
+<li>Degenne, R., Ledvinka, D., Marion, E. and Pfaffelhuber, P. (2025) ‘Formalization of Brownian motion in Lean’, arXiv:2511.20118. <a href="https://doi.org/10.48550/arXiv.2511.20118" class="uri">https://doi.org/10.48550/arXiv.2511.20118</a></li>
+<li>Dima, S., Fischer, S., Heitzig, J. and Oliver, J. (2025) ‘Non-maximizing policies that fulfill multi-criterion aspirations in expectation’, in Freeman, R. and Mattei, N. (eds) <em>Algorithmic Decision Theory. ADT 2024</em>. Lecture Notes in Computer Science, 15248. Cham: Springer. arXiv:2408.04385. <a href="https://doi.org/10.48550/arXiv.2408.04385" class="uri">https://doi.org/10.48550/arXiv.2408.04385</a></li>
+<li>elazarg (n.d.) <em>GameTheory: a formalization of finite game theory in Lean 4 / Mathlib</em> [software]. <a href="https://github.com/elazarg/GameTheory" class="uri">https://github.com/elazarg/GameTheory</a></li>
+<li>Friston, K., Da Costa, L., Hafner, D., Hesp, C. and Parr, T. (2021) ‘Sophisticated inference’, <em>Neural Computation</em>, 33(3), pp.&nbsp;713–763. <a href="https://doi.org/10.1162/neco_a_01351" class="uri">https://doi.org/10.1162/neco_a_01351</a></li>
+<li>Givan, R., Dean, T. and Greig, M. (2003) ‘Equivalence notions and model minimization in Markov decision processes’, <em>Artificial Intelligence</em>, 147(1–2), pp.&nbsp;163–223. <a href="https://doi.org/10.1016/S0004-3702(02)00376-4" class="uri">https://doi.org/10.1016/S0004-3702(02)00376-4</a></li>
+<li>Hadfield-Menell, D., Dragan, A., Abbeel, P. and Russell, S. (2016) ‘Cooperative inverse reinforcement learning’, <em>Advances in Neural Information Processing Systems 29</em>. arXiv:1606.03137. <a href="https://doi.org/10.48550/arXiv.1606.03137" class="uri">https://doi.org/10.48550/arXiv.1606.03137</a></li>
+<li>Hammond, L., Fox, J., Everitt, T., Carey, R., Abate, A. and Wooldridge, M. (2023) ‘Reasoning about causality in games’, <em>Artificial Intelligence</em>, 320, 103919. <a href="https://doi.org/10.1016/j.artint.2023.103919" class="uri">https://doi.org/10.1016/j.artint.2023.103919</a></li>
+<li>Harsanyi, J.C. (1967) ‘Games with incomplete information played by “Bayesian” players, I–III. Part I. The basic model’, <em>Management Science</em>, 14(3), pp.&nbsp;159–182. <a href="https://doi.org/10.1287/mnsc.14.3.159" class="uri">https://doi.org/10.1287/mnsc.14.3.159</a></li>
+<li>Heitzig, J. (2026) ‘Steerability of a robot fleet by one overseer: mirrored axioms and their relation to human power’, working note. <a href="https://mensch72.github.io/posts/2026-11-fleet-steerability/" class="uri">https://mensch72.github.io/posts/2026-11-fleet-steerability/</a></li>
+<li>Heitzig, J. (2026) ‘Would a robot that manages human power keep its promises? Dynamic consistency of the power-law policy of Heitzig and Potham (2026), on toy trees’, working note, 28 November. <a href="https://mensch72.github.io/posts/2026-11-empo-dynamic-consistency/" class="uri">https://mensch72.github.io/posts/2026-11-empo-dynamic-consistency/</a></li>
+<li>Heitzig, J. (in preparation) ‘Human power over trajectory goals in an event-driven continuous world, and its consistent coarse-graining’.</li>
+<li>Heitzig, J. (2026) <em>responsibility_theory</em> [Lean 4 library, private repository].</li>
+<li>Heitzig, J. and Hiller, S. (2020) ‘Degrees of individual and groupwise backward and forward responsibility in extensive-form games with ambiguity, and their application to social choice problems’, arXiv:2007.07352. <a href="https://doi.org/10.48550/arXiv.2007.07352" class="uri">https://doi.org/10.48550/arXiv.2007.07352</a></li>
+<li>Heitzig, J. and Potham, R. (2026) ‘A fair objective for human-empowerment-preserving AI: desiderata, design, and likely behavioral consequences’, arXiv:2608.08240. <a href="https://doi.org/10.48550/arXiv.2608.08240" class="uri">https://doi.org/10.48550/arXiv.2608.08240</a></li>
+<li>Iyengar, G.N. (2005) ‘Robust dynamic programming’, <em>Mathematics of Operations Research</em>, 30(2), pp.&nbsp;257–280. <a href="https://doi.org/10.1287/moor.1040.0129" class="uri">https://doi.org/10.1287/moor.1040.0129</a></li>
+<li>Kamada, Y. and Kandori, M. (2020) ‘Revision games’, <em>Econometrica</em>, 88(4), pp.&nbsp;1599–1630. <a href="https://doi.org/10.3982/ECTA15272" class="uri">https://doi.org/10.3982/ECTA15272</a></li>
+<li>Kovařík, V., Schmid, M., Burch, N., Bowling, M. and Lisý, V. (2022) ‘Rethinking formal models of partially observable multiagent decision making’, <em>Artificial Intelligence</em>. arXiv:1906.11110. <a href="https://doi.org/10.48550/arXiv.1906.11110" class="uri">https://doi.org/10.48550/arXiv.1906.11110</a></li>
+<li>Laidlaw, C., Bronstein, E., Guo, T., Feng, D., Berglund, L., Svegliato, J., Russell, S. and Dragan, A. (2025) ‘AssistanceZero: scalably solving assistance games’, <em>Proceedings of the 42nd International Conference on Machine Learning</em>, PMLR 267, pp.&nbsp;32278–32305. arXiv:2504.07091. <a href="https://doi.org/10.48550/arXiv.2504.07091" class="uri">https://doi.org/10.48550/arXiv.2504.07091</a></li>
+<li>Lippman, S.A. (1975) ‘Applying a new device in the optimization of exponential queuing systems’, <em>Operations Research</em>, 23(4), pp.&nbsp;687–710. <a href="https://doi.org/10.1287/opre.23.4.687" class="uri">https://doi.org/10.1287/opre.23.4.687</a></li>
+<li>Marion, E. (2025) ‘A formalization of the Ionescu-Tulcea theorem in Mathlib’, arXiv:2506.18616. <a href="https://doi.org/10.48550/arXiv.2506.18616" class="uri">https://doi.org/10.48550/arXiv.2506.18616</a></li>
+<li>Marthi, B., Russell, S. and Wolfe, J. (2007) ‘Angelic semantics for high-level actions’, <em>Proceedings of ICAPS 2007</em>. No DOI; technical report UCB/EECS-2007-89: <a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-89.html" class="uri">https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-89.html</a></li>
+<li>Mertens, J.-F. and Zamir, S. (1985) ‘Formulation of Bayesian analysis for games with incomplete information’, <em>International Journal of Game Theory</em>, 14(1), pp.&nbsp;1–29. <a href="https://doi.org/10.1007/BF01770224" class="uri">https://doi.org/10.1007/BF01770224</a></li>
+<li>Nayyar, A., Mahajan, A. and Teneketzis, D. (2013) ‘Decentralized stochastic control with partial history sharing: a common information approach’, <em>IEEE Transactions on Automatic Control</em>, 58(7), pp.&nbsp;1644–1658. <a href="https://doi.org/10.1109/TAC.2013.2239000" class="uri">https://doi.org/10.1109/TAC.2013.2239000</a></li>
+<li>Nilim, A. and El Ghaoui, L. (2005) ‘Robust control of Markov decision processes with uncertain transition matrices’, <em>Operations Research</em>, 53(5), pp.&nbsp;780–798. <a href="https://doi.org/10.1287/opre.1050.0216" class="uri">https://doi.org/10.1287/opre.1050.0216</a></li>
+<li>Piccione, M. and Rubinstein, A. (1997) ‘On the interpretation of decision problems with imperfect recall’, <em>Games and Economic Behavior</em>, 20(1), pp.&nbsp;3–24. <a href="https://doi.org/10.1006/game.1997.0536" class="uri">https://doi.org/10.1006/game.1997.0536</a></li>
+<li>Ross, S., Pineau, J., Chaib-draa, B. and Kreitmann, P. (2011) ‘A Bayesian approach for learning and planning in partially observable Markov decision processes’, <em>Journal of Machine Learning Research</em>, 12(48), pp.&nbsp;1729–1770. No DOI: <a href="https://jmlr.org/papers/v12/ross11a.html" class="uri">https://jmlr.org/papers/v12/ross11a.html</a></li>
+<li>Seidenfeld, T. and Wasserman, L. (1993) ‘Dilation for sets of probabilities’, <em>The Annals of Statistics</em>, 21(3), pp.&nbsp;1139–1154. <a href="https://doi.org/10.1214/aos/1176349254" class="uri">https://doi.org/10.1214/aos/1176349254</a></li>
+<li>Simon, L.K. and Stinchcombe, M.B. (1989) ‘Extensive form games in continuous time: pure strategies’, <em>Econometrica</em>, 57(5), pp.&nbsp;1171–1214. <a href="https://doi.org/10.2307/1913627" class="uri">https://doi.org/10.2307/1913627</a></li>
+<li>Waugh, K., Schnizlein, D., Bowling, M. and Szafron, D. (2009) ‘Abstraction pathologies in extensive games’, <em>Proceedings of the 8th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2009)</em>, pp.&nbsp;781–788. <a href="https://doi.org/10.1145/1558109.1558119" class="uri">https://doi.org/10.1145/1558109.1558119</a></li>
+<li>Zhang, S. (2026) ‘Towards formalizing reinforcement learning theory: a Robbins–Siegmund approach’, <em>Reinforcement Learning Journal</em>, 7. arXiv:2511.03618. <a href="https://doi.org/10.48550/arXiv.2511.03618" class="uri">https://doi.org/10.48550/arXiv.2511.03618</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/mensch72\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
