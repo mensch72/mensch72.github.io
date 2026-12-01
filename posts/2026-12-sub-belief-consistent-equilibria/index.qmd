@@ -1,0 +1,66 @@
+---
+title: "Canonical sub-belief-consistent equilibria"
+date: 2026-12-01
+status: "AI-assisted · draft · proofs not peer-reviewed; all examples and the experiment's predictions checked by script"
+categories: [game theory, ambiguity, equilibrium selection, lattices]
+---
+
+::: {.callout-warning appearance="simple"}
+## Status: AI-assisted draft
+
+The paper, its proofs and its code were produced by a language model (Claude) under my supervision.
+The examples, the random-game experiments and the predictions for the proposed experiment are checked by scripts, but the proofs have not been through peer review.
+I do not plan to submit it to a journal; it may go to a workshop.
+:::
+
+**Paper:** [PDF, 25 pages](sbce-paper.pdf) · **Appendix with all proofs:** [PDF, 31 pages](sbce-appendix.pdf) · **Code:** [code.zip](code.zip) (Python, needs NumPy and SciPy)
+
+## The problem
+
+Players who are averse to ambiguity do not hold a single belief about their opponents.
+They hold a *credal set*, a set of possible opponent strategy profiles, and evaluate a strategy by its worst case over that set.
+Lo (1996) defined equilibria for such players: every player's credal set contains only strategies that the opponents could rationally play given their own credal sets.
+Like Nash equilibria, these equilibria are many, and nothing singles out one of them.
+
+## The idea
+
+In an earlier preprint on set-valued forecasts (Heitzig, 2026) the same difficulty arises for oracles whose forecasts influence what they forecast.
+The fix there was to require consistency not only for the announced set but for all of its subsets.
+That turns a non-monotone condition into an isotone operator on a complete lattice, which has a least fixed point by the Knaster–Tarski theorem.
+
+Here the same device gives a canonical equilibrium.
+A profile of credal sets is *sub-belief-consistent* if each player's credal set equals the set of profiles that the others might play when each of them holds some sub-belief, i.e. some subset of their own credal set, possibly the empty one, and responds with a maximin strategy.
+The empty sub-belief means complete ignorance, so every player's maximin strategy is always included.
+In short, with $\mathrm{BR}_j(B)$ the maximin responses of player $j$ to the credal set $B$ and $\mathrm{BR}_j(\emptyset)$ the plain maximin strategies, the sets $C_j$ of strategies that player $j$ might play must satisfy
+$$
+C_j \;=\; \bigcup_{B\subseteq C_{-j}} \mathrm{BR}_j(B) \qquad\text{for all } j .
+$$
+The right-hand side grows with $C$, so there is a least solution $C^\bot$, the *canonical* equilibrium.
+It is computed by iteration from the maximin strategies, which reads like level-$k$ reasoning with cautious level-0 players.
+
+## Main results
+
+- **Existence and uniqueness.** Every finite game has a least sub-belief-consistent equilibrium. Agreement among players and independence of beliefs need not be assumed; they follow from the definition.
+- **Relation to Lo.** The canonical equilibrium is one of Lo's beliefs equilibria exactly when each player's set equals the maximin responses to the others' sets; it is then a strict one.
+- **Nash equilibria.** The canonical equilibrium can miss all Nash equilibria (a perturbed matching-pennies game). A convexified variant always contains one.
+- **Two players.** With convex credal sets, ambiguity aversion enters only through the maximin starting point; after that, players simply best-respond to single beliefs. A three-player example shows that this fails with more players.
+- **Finiteness.** The canonical equilibrium is finite in generic games in which one player has two pure strategies. Random $3\times3$ games suggest that it can be infinite in general (stated as a conjecture).
+- **Equilibrium selection.** In symmetric $2\times2$ coordination games with payoffs $a,b,c,d$ for $(A,A),(A,B),(B,A),(B,B)$, it selects $(A,A)$ exactly when $b>c$, i.e. when $A$ pays more if the players miscoordinate. Risk dominance compares deviation losses instead, so the two can disagree. For $a=2$, $b=1$, $c=0$, $d=10$ it selects $(A,A)$, although $(B,B)$ is both risk-dominant and payoff-dominant.
+- **Other decision rules.** The construction works for any response rule. With minimax regret instead of maximin, the starting point in $2\times2$ games coincides with Harsanyi and Selten's bicentric prior, and the canonical equilibrium selects the risk-dominant equilibrium. Hurwicz's criterion, smooth ambiguity, entropy-regularised maximin (giving logit quantal response) and coalitional, subgame-perfect and trembling-hand variants are discussed too.
+
+## Testing it
+
+The appendix proposes a laboratory experiment with three $2\times2$ games.
+They separate the prediction (each player's maximin response to the canonical set) from risk dominance, payoff dominance, level-$k$ reasoning, logit quantal response, mixed Nash equilibrium and simple "play it safe" rules.
+Credal sets are elicited as intervals through matching probabilities, since a single elicited probability would presuppose expected utility.
+The experimental literature suggests that most people are not strongly ambiguity-averse in games, so I would expect the concept to describe a minority of players.
+
+## Citation
+
+Heitzig, J. (2026) 'Canonical sub-belief-consistent equilibria'. Working note, AI-assisted draft. Available at: [https://mensch72.github.io/posts/2026-12-sub-belief-consistent-equilibria/](https://mensch72.github.io/posts/2026-12-sub-belief-consistent-equilibria/).
+
+## References
+
+- Harsanyi, J.C. and Selten, R. (1988) *A General Theory of Equilibrium Selection in Games*. Cambridge, MA: MIT Press. (No DOI.)
+- Heitzig, J. (2026) 'Unbiased canonical set-valued oracles via lattice theory'. Preprint. [doi:10.48550/arXiv.2606.26418](https://doi.org/10.48550/arXiv.2606.26418)
+- Lo, K.C. (1996) 'Equilibrium in beliefs under uncertainty', *Journal of Economic Theory*, 71(2), pp. 443–484. [doi:10.1006/jeth.1996.0129](https://doi.org/10.1006/jeth.1996.0129)
