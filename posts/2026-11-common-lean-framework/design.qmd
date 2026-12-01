@@ -2,6 +2,7 @@
 title: "A common Lean framework for EMPO, steerability, responsibility, assistance games and world-model updating"
 subtitle: "Design document: challenges, options, tentative recommendation"
 date: 2026-11-30
+date-modified: 2026-12-01
 status: "AI-assisted · draft · design proposal, nothing formalised yet; not checked by a human"
 categories: [AI safety, empowerment, formalisation, Lean, game theory]
 ---
@@ -24,12 +25,12 @@ In this public copy, references to unpublished work are shortened.
 - **Core.** Micro-steps on a state space X, each with exactly one mover (a human, a robot, chance or ambiguity). A pre-event kernel draws the holding time, the event type and the pre-event state; a landing kernel draws the next state. A waypoint flag marks which landings complete an event. Simultaneous moves become sequential sub-moves with hidden information inside one event.
 - **Views.** The extensive-form view is the unfolding; truncations map into the `GTree` of responsibility\_theory. The stochastic-game view is either the synchronous special case, which contains the ADT setting, or a macro model in which each actor commits to an option for a coarse step.
 - **Hierarchy.** Three reductions: eliminate events (time), aggregate cells (space), group actors. A coarse model is a semi-Markov game form plus metric-specific annotations: counts and weights for EMPO and steerability, brackets for responsibility, discounted accumulations for LP. Consistency means each metric commutes with each reduction, exactly or within a stated bracket.
-- **Finite time.** No model is cyclic or runs for infinite time: a rank that every micro-step lowers bounds the depth, so every metric is a backward induction. Truncated models attach continuation values to terminal states, which is the same operation as eliminating the future.
+- **Finite time.** No model is cyclic or runs for infinite time: a rank that every micro-step lowers bounds the depth, so every metric is a backward induction. Models end by a terminal hazard and are cut after finitely many events, with a geometric error bound. Truncated models attach continuation values to terminal states, which is the same operation as eliminating the future.
 - **Continuum optional.** Between events anything uncontrolled and Markov may happen: flows, diffusions, state-dependent event intensities. The finite layer stores one discounted pre-event kernel per discount rate; the measurable layer composes finitely many Mathlib kernels. The core needs no continuous-time process theory.
 - **Discounting.** Player-specific exponential discounting needs one discounted kernel per distinct rate, not the full timing law, because every metric in use is linear along paths. For EMPO this relies on ρ = 1.
 - **Epistemic states.** Human beliefs, memory and actual goals are components of x, and human behaviour depends on x only through information maps b\_h. The robot's memory or belief m\_r is also a component, updated by a Bayes or credal filter. The robot's uncertainty about the model enters only at the LP level and in the AG value, never inside human capabilities.
-- **Extensions.** Active inference and the aspiration-based policies of Dima et al. (2025) fit the core as it stands. They need three hooks: a factored landing kernel, subjective models inside mental states and set-valued annotations (see [Hooks for active inference and aspiration-based policies](#hooks-for-active-inference-and-aspiration-based-policies)).
-- **Open decisions** (section below): waypoint convention, continuous-time LP aggregation, horizon type, behavioural versus pure strategies for responsibility, the dependency on responsibility\_theory, and how PP is evaluated for an aspiration-driven robot.
+- **Extensions.** Active inference and the aspiration-based policies of Dima et al. (2025) fit the core as it stands. They need two hooks: subjective models inside mental states and set-valued annotations (see [Hooks for active inference and aspiration-based policies](#hooks-for-active-inference-and-aspiration-based-policies)).
+- **Decisions** (section below): all thirteen are decided.
 
 ## Where the strands stand
 
@@ -38,10 +39,10 @@ All strands are discrete in time and state today. EMPO, steerability and assista
 | Strand | Current formal setting | Core objects | What the framework must carry |
 | --- | --- | --- | --- |
 | EMPO ([Heitzig & Potham 2026](https://doi.org/10.48550/arXiv.2608.08240)) | Finite acyclic stochastic game form; simultaneous moves; goal-conditioned human policy π\_H(s, g); robot policy π\_r(s) | GAC → IP → PP → LP; power-law robot policy; LP used mainly as a constraint; ρ = 1 suggested by the dynamic-consistency note | Goals as state sets; discount inside GAC; LP's per-step time aggregation |
-| Trajectory-power note (in preparation) | Micro-model: measurable X, importance measure Ψ, events in continuous time, human acts only at events, information state b(x), aiming map σ, precision p₀ | Count kernel K with V = 1 + KV; unique weight (Ψ(A)/p₀)^(1−ζ); exact elimination (c, K̃); aggregation under unresolvability; flows and threshold events | Coarse models need c and K̃ beyond transition laws; goals are event-outcome sequences |
+| Trajectory-power note (in preparation) | Micro-model: measurable X, importance measure Ψ, events in continuous time, human acts only at events, information state b(x), goal-conditioned policies, precision p₀ | Count kernel K with V = 1 + KV; unique weight (Ψ(A)/p₀)^(1−ζ); exact elimination (c, K̃); aggregation under unresolvability; flows and threshold events | Coarse models need c and K̃ beyond transition laws; goals are event-outcome sequences |
 | Steerability ([working note](https://mensch72.github.io/posts/2026-11-fleet-steerability/)) | Finite stochastic game; overseer actions; fixed robot policies; prevention goals | Prevention capability q(s, a\_r); S\_r = −ζ′ log₂(1 + Σ\_c (q(c)^(−1/ζ′) − 1)); fleet aggregate F; trajectory recursion R\_e | Same linear-system structure as the counts; robot individuation as a modelling choice |
 | Responsibility ([Heitzig & Hiller 2020](https://doi.org/10.48550/arXiv.2007.07352); responsibility\_theory, a private Lean library) | Finite trees with decision, chance and ambiguity nodes; information sets as labels; pure strategy profiles; generic ordered field K | Backward and forward, individual and group degrees; resolutions of ambiguity; information models ownerInfo and groupRecall | Ordered moves, information sets, ambiguity, coalitions; finite only so far |
-| Assistance games ([Hadfield-Menell et al. 2016](https://doi.org/10.48550/arXiv.1606.03137); [Laidlaw et al. 2025](https://doi.org/10.48550/arXiv.2504.07091)) | Two-player game with a human reward parameter θ hidden from the robot; a POMDP for the robot once the human policy is fixed | Robot posterior over θ; human model π\_H(a \| s, θ) | θ inside the human's state; robot beliefs; hypothesis classes of world models |
+| Assistance games ([Hadfield-Menell et al. 2016](https://doi.org/10.48550/arXiv.1606.03137); [Laidlaw et al. 2025](https://doi.org/10.48550/arXiv.2504.07091)) | Two-player game with the human's utility function u\_h hidden from the robot; a POMDP for the robot once the human policy is fixed | Robot posterior over u\_h; human model π\_h(s, u\_h) | u\_h inside the human's state; robot beliefs; hypothesis classes of world models |
 | World-model updating (NAMDP, in preparation) | Nested ambiguous MDP with C(s, a) ∈ {prior(P), model(M′), final(P)} | Guarantee and ceiling brackets, monotone under refinement | Refinement as a map between models; brackets; consistency under updates |
 
 The trajectory-power note already contains the template for the whole framework: a continuous micro-model, exact reductions, and a list of what a coarse model must record.
@@ -57,7 +58,7 @@ R1–R5, R11 and R12 restate the request; R6–R10 follow from the existing stra
 5. **R5 AI epistemic states, conveniently.** The robot's information state is explicit, updated by a lawful filter, and available to human-side quantities, which depend on what the robot will do.
 6. **R6 No simultaneity at the bottom.** One mover per micro-step. Simultaneity arises only from hidden information or from coarse-graining.
 7. **R7 Ambiguity.** Non-probabilistic uncertainty is first-class: ambiguity nodes in responsibility, credal world models, NAMDP polytopes.
-8. **R8 Goals as properties of histories.** Reach goals and event-outcome sequences (EMPO), prevention goals (steerability), undesired outcomes (responsibility) and rewards (AG) are measurable sets or functions of event histories.
+8. **R8 Goals as properties of histories.** Reach goals and event-outcome sequences (EMPO), prevention goals (steerability), undesired outcomes (responsibility) and utility functions u\_h (AG) are measurable sets or functions of event histories.
 9. **R9 Non-maximising decision rules.** Robot policies may be prescribed functional forms, such as the power-law policy or constraints on LP and on aggregate steerability, not only optima.
 10. **R10 Lean discipline.** Generic scalars, mathematics separated from computation, encodings that do not leak into results (`LESSONS_LEAN.md`), and reuse of the existing `GTree` library.
 11. **R11 Finite time.** No cyclic or infinite-time models. Every model terminates, and truncated models attach continuation values to terminal states.
@@ -94,8 +95,8 @@ $$
 
 - Without the weight, splitting a target into n parts changes its contribution by a factor between n^(1−ζ) and n.
 - Coordinate densities are not invariant: a count of the form g\_Ψ g^ζ dy acquires a factor |J|^ζ under a change of coordinates. Counts must be measures relative to Ψ.
-- Ψ and p₀ are normative inputs, like ζ. They must be fixed independently of the system whose behaviour they constrain.
-- Goal types differ: reach sets (ADT), event-outcome sequences (note), prevention of robot action cells (steerability), undesired outcomes (responsibility), reward parameters (AG). All are measurable sets or functions of event histories, which should be the common type.
+- Ψ and p₀ are normative inputs, like ζ. They must be fixed independently of the system whose behaviour they constrain. Ψ measures a coarse goal's volume in micro-goal space; it is not a prior or a belief about anyone's actual goal.
+- Goal types differ: reach sets (ADT), event-outcome sequences (note), prevention of robot action cells (steerability), undesired outcomes (responsibility), utility functions u\_h (AG). All are measurable sets or functions of event histories, which should be the common type.
 
 ### C4 Hierarchy, and what "consistent" means
 
@@ -112,16 +113,16 @@ $$
 
 ### C5 Human epistemic states inside the state
 
-- Information maps b\_h : X → B\_h make human information a function of the state. Policies π\_h(· | b\_h(x)) and aiming maps σ\_h(· | b\_h(x), A) then depend on x only through b\_h.
-- Wrong beliefs break consistent aiming, and a coarse target can then overstate counts (note, remark on wrong beliefs).
+- Information maps b\_h : X → B\_h make human information a function of the state. The goal-conditioned policies of the paper, π\_h(s, g\_h), become π\_h(b\_h(x), g\_h) and so depend on x only through b\_h.
+- Wrong beliefs break consistent goal pursuit, and a coarse goal can then overstate counts (note, remark on wrong beliefs).
 - Forgetting gives imperfect recall: the same label can recur along one path ([Piccione & Rubinstein 1997](https://doi.org/10.1006/game.1997.0536)). Kuhn's equivalence of mixed and behavioural strategies can then fail, which matters for responsibility measures defined via pure strategies.
-- Two human models coexist. Actual behaviour π\_h serves predictions and AG and may depend on the actual goal θ\_h stored in the mental state. Goal-conditioned aiming σ\_h(·, g) for hypothetical goals serves EMPO. The link π\_h = σ\_h(·, θ\_h) is an optional axiom.
+- One human model, as in the paper: the goal-conditioned policy π\_h(s, g\_h), which assistance games extend to utility functions u\_h, a goal g\_h being the special case u\_h = U\_h(·, g\_h). EMPO evaluates π\_h at hypothetical goals; actual behaviour is π\_h at h's actual goal or utility function, a component of h's mental state, which assistance games infer from behaviour (decision 6).
 - Belief hierarchies are avoided by putting types into the state, which is Harsanyi's construction ([Harsanyi 1967](https://doi.org/10.1287/mnsc.14.3.159); universality: [Mertens & Zamir 1985](https://doi.org/10.1007/BF01770224)). The price is a large state space and a type space chosen by the modeller.
 
 ### C6 Robot epistemic states and world-model updating
 
 - Human capabilities depend on the robot's future behaviour, hence on its future information states. So the robot's memory m\_r must be part of the state on which capabilities are computed.
-- Belief spaces are continuous even for finite worlds. Finite computation needs finite memory (finite-state controllers, bounded histories) or exactly representable beliefs. When most observations are public, common-information formulations work with public beliefs instead (Nayyar et al. 2013).
+- Belief spaces are continuous even for finite worlds. Finite computation needs finite memory (finite-state controllers, bounded histories) or exactly representable beliefs; with finite depth and finitely many priors, the reachable exact beliefs are finitely many (decision 4). When most observations are public, common-information formulations work with public beliefs instead (Nayyar et al. 2013).
 - The robot is uncertain about the current micro-state and about the model itself (parameters ϑ, unresolved microstructure). The note places both kinds at the LP level ("quenched"), not inside V.
 - Three kinds of update: Bayesian updates over (ϑ, x) inside a fixed model, as in Bayes-adaptive POMDPs ([Ross et al. 2011](https://jmlr.org/papers/v12/ross11a.html)); credal updates, which can dilate ([Seidenfeld & Wasserman 1993](https://doi.org/10.1214/aos/1176349254)); and model revision, i.e. refining a coarse step or cell (NAMDP's prior → model) or adding variables and event types. Revision is where hierarchy consistency bites.
 - With the human policy fixed, an assistance game is a POMDP for the robot; Hadfield-Menell et al. (2016) also reduce computing optimal joint policies to a POMDP. Learning-theoretic guarantees need hypothesis classes of world models, i.e. a measurable family ϑ ↦ 𝔊\_ϑ.
@@ -129,7 +130,7 @@ $$
 ### C7 Ambiguity
 
 - Responsibility resolves ambiguity by scenarios, NAMDP by selections from polytopes, robust world models by credal sets.
-- Rectangular ambiguity, chosen per state and action, keeps Bellman-type recursions ([Iyengar 2005](https://doi.org/10.1287/moor.1040.0129); [Nilim & El Ghaoui 2005](https://doi.org/10.1287/opre.1050.0216)); trajectory-level ambiguity does not.
+- Rectangular ambiguity, chosen per state and action, keeps Bellman-type recursions ([Iyengar 2005](https://doi.org/10.1287/moor.1040.0129); [Nilim & El Ghaoui 2005](https://doi.org/10.1287/opre.1050.0216)); trajectory-level ambiguity does not, but it becomes rectangular in a modified model in which an initial ambiguity move chooses the parameter and stores it, hidden, in the state (decision 5).
 - Unresolved choices read angelically give ceilings, read demonically give guarantees ([Marthi et al. 2007](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-89.html)).
 
 ### C8 Lean and Mathlib
@@ -236,7 +237,7 @@ $$
 $$
 
 - N = H ∪ R ∪ {chance, amb}: humans, robots, chance and ambiguity.
-- X: micro-states on a measurable space. X contains clocks or ages where needed, flowing or diffusing variables Z, human mental states m\_h (beliefs, memory, actual goal θ\_h), robot memory m\_r, held controls, and static model parameters ϑ when the robot is uncertain about the model.
+- X: micro-states on a measurable space. X contains clocks or ages where needed, flowing or diffusing variables Z, human mental states m\_h (beliefs, memory, and optionally the actual goal g\_h(x) ∈ 𝒢\_h or, in assistance games, utility function u\_h(x)), robot memory m\_r, held controls, and static model parameters ϑ when the robot is uncertain about the model. Since 𝒢\_h is a type of labels fixed before X (decision 10), a goal component is not circular.
 - E: event types with owners o : E → N.
 - κ(x; dτ, de, dy): the pre-event kernel, i.e. the joint law of holding time, event type and pre-event state. Instances: hazard and threshold events along a deterministic flow (PDMPs); diffusions dZ = b(Z) dt + Σ(Z) dW with intensities λ\_e(Z) and forced events at exits from a domain D; Cox processes, in which an intensity is itself a component of Z.
 - A\_e(y): actions of o(e) at the pre-event state y; L\_e(y, a, dx′) is the landing kernel. Chance has a single action; the actions of amb are selections from a set. Nobody acts between events; controls chosen at an event and held until the next one are state components.
@@ -298,8 +299,8 @@ No model is cyclic or runs for infinite time. The rank r bounds the depth, so ev
 
 - Truncated models stop at terminal states that carry continuation values, one per metric and discount rate: continuation capabilities for GAC, continuation counts per human, continuation values of the LP sum and of AG rewards, and, for responsibility, a chance or ambiguity node over outcomes.
 - Truncation is elimination: the continuation values are the constant c̃ of the eliminated future (algebraic core below). A coarse continuation value is an annotation like any other and obeys the same exactness and bracket rules.
-- Three ways to cut: an event budget in the state, a terminal hazard (a termination event at some rate), or a fixed time horizon. The first two need only per-rate kernels; a fixed horizon needs the clock in the state.
-- For bounded metrics with continuation values in their range, cutting after n events changes the value by at most the range times the probability of more than n events before the model ends. With event rates at most Λ and horizon T, that is at most P(Poisson(ΛT) > n).
+- Models end by a terminal hazard (decision 11): a termination event at rate λ\_∂, which needs only per-rate kernels. A hazard bounds the number of events only in probability, so the rank comes from cutting after n events. A fixed time horizon, which needs the clock in the state, is used only where a deadline matters.
+- For bounded metrics with continuation values in their range, cutting after n events changes the value by at most the range times the probability of more than n events before the model ends. Under a terminal hazard λ\_∂, with event intensities at most Λ and no forced events, that probability is at most (Λ/(Λ + λ\_∂))^(n+1); with a time horizon T instead, it is at most P(Poisson(ΛT) > n).
 
 ### Design principles
 
@@ -333,23 +334,23 @@ Elimination is transitive, so local refinements leave the rest of a coarse model
 
 ## Hooks for active inference and aspiration-based policies
 
-Two further families of decision rules should fit later: active inference, and the aspiration-based policies of Dima et al. (2025). Both fit the core as it stands. Three hooks keep them cheap to add: a factored landing kernel (A), subjective models inside mental states (B) and set-valued annotations (C). None of them changes the core object.
+Two further families of decision rules should fit later: active inference, and the aspiration-based policies of Dima et al. (2025). Both fit the core as it stands. Two hooks keep them cheap to add: subjective models inside mental states (A) and set-valued annotations (B). Neither changes the core object.
 
 ### Active inference
 
 Versions with discrete decisions fit natively: expected free energy (EFE) over policies, and its recursive form, sophisticated inference (Da Costa et al. 2020; Friston et al. 2021).
 
-- **Role.** First as a human model. The aiming maps become σ\_h(a | b\_h(x), g) ∝ exp(−γ\_h G\_g(a | b\_h(x))), where a preference prior p̃\_g encodes the goal g and G\_g is computed in the human's subjective model. A robot version would be one more entry in `Rules`.
-- **Hook A: factored landing kernel.** L\_e(y, a, ·) is a world transition T\_e, followed by an emission Ω\_i(o | x′) for each agent i and a memory update m\_i′ = U\_i(m\_i, o). This is a constructor beside the general landing kernel, not a change to it. The ambiguity term of EFE needs Ω as an object, and so do the filter theorems.
-- **Hook B: subjective models inside mental states.** A mental state m\_i may hold a finite subjective model, itself a finite event game form, and its parameters, such as Dirichlet counts. Nesting depth is finite. Active-inference learning and world-model updating then use the same state component. Variational updates are allowed as U\_i, but the Bayes-specific theorems do not cover them.
+- **Role.** First as a human model. The goal-conditioned policy becomes π\_h(b\_h(x), g\_h)(a) ∝ exp(−β\_h G\_{g\_h}(a | b\_h(x))), where a preference prior p̃\_{g\_h} encodes the goal g\_h, G\_{g\_h} is computed in the human's subjective model, and β\_h is the paper's rationality parameter. A robot version would be one more entry in `Rules`.
+- **Observations.** Nothing extra is needed: what an agent has observed is part of the state (decision 12). The likelihood of an observation given the hidden state, which the ambiguity term of EFE needs, is a conditional law derived from the landing kernel; it is written Ω below.
+- **Hook A: subjective models inside mental states.** A mental state m\_i may hold a finite subjective model, itself a finite event game form, and its parameters, such as Dirichlet counts. Nesting depth is finite. Active-inference learning and world-model updating then use the same state component. Variational belief updates are allowed, but the Bayes-specific theorems do not cover them.
 
-**Computation.** Sophisticated inference evaluates EFE recursively on beliefs q, as a search over sequences of belief states rather than states (Friston et al. 2021):
+**Computation.** Sophisticated inference evaluates EFE recursively on beliefs q, with the agent's belief update U, as a search over sequences of belief states rather than states (Friston et al. 2021):
 
 $$
-G(a\mid q)=g(q,a)+\mathbb E_{o'}\,\mathbb E_{a'\sim\pi(\cdot\mid q')}\,G(a'\mid q'),\qquad q'=U(q,a,o'),\qquad g(q,a)=\mathrm{KL}\big[q(o'\mid a)\,\big\|\,\tilde p\,\big]+\mathbb E_{q(s'\mid a)}\,H\big[\Omega(\cdot\mid s')\big].
+G(a\mid q)=c(q,a)+\mathbb E_{o'}\,\mathbb E_{a'\sim\pi(\cdot\mid q')}\,G(a'\mid q'),\qquad q'=U(q,a,o'),\qquad c(q,a)=\mathrm{KL}\big[q(o'\mid a)\,\big\|\,\tilde p\,\big]+\mathbb E_{q(s'\mid a)}\,H\big[\Omega(\cdot\mid s')\big].
 $$
 
-With a finite horizon, only finitely many beliefs are reachable. For a fixed policy the recursion is V = c + K\_π V on the graph of reachable beliefs; with π ∝ exp(−γG) it is a backward induction, as for the power-law policy. Entropy and KL live in the ℝ layer; Mathlib provides `negMulLog` and `klDiv`.
+With a finite horizon, only finitely many beliefs are reachable. For a fixed policy the recursion is V = c + K\_π V on the graph of reachable beliefs; with π ∝ exp(−βG) it is a backward induction, as for the power-law policy. Entropy and KL live in the ℝ layer; Mathlib provides `negMulLog` and `klDiv`.
 
 Continuous-time active inference with continuous action conflicts with control only at events and would need sample-and-hold. Mixed generative models, which combine discrete and continuous parts (Da Costa et al. 2020), resemble the split into macro and micro levels here.
 
@@ -359,13 +360,13 @@ Dima et al. (2025) keep the vector of expected totals of d evaluation metrics in
 
 **Fits as is.** Vector metrics are V = c + KV with vector-valued c. The current aspiration E\_t is a component of m\_r. Aspiration propagation, with the paper's safety criteria, is an entry in `Rules`. Since the paper treats the aspiration set as an instruction to the agent, it can arrive through a human instruction event.
 
-**Hook C: set-valued annotations.** Feasibility sets solve a set-valued version of the linear core, with the policies of humans and chance folded into c and K at their events:
+**Hook B: set-valued annotations.** Feasibility sets solve a set-valued version of the linear core, with the policies of humans and chance folded into c and K at their events:
 
 $$
 \mathcal V(x)=\operatorname{conv}\bigcup_{a}\Big[c(x,a)+\sum_{x'}K(x,a,x')\,\mathcal V(x')\Big]\ \text{at robot events},\qquad \mathcal V(x)=c(x)+\sum_{x'}K(x,x')\,\mathcal V(x')\ \text{at human and chance events.}
 $$
 
-- Sums of sets are Minkowski sums. Truncated models carry continuation sets. Eliminating robot choice nodes gives conv ⋃\_σ (c̃\_σ + K̃\_σ 𝒱), with one Schur complement for each robot sub-policy σ on the eliminated states.
+- Sums of sets are Minkowski sums. Truncated models carry continuation sets. Eliminating robot choice nodes gives conv ⋃\_{π′} (c̃\_{π′} + K̃\_{π′} 𝒱), with one Schur complement for each robot sub-policy π′ on the eliminated states.
 - For d = 1 the sets are intervals \[V^(π\_min), V^(π\_max)\]. They have the same type as the guarantee and ceiling brackets of C4 and C7, which are taken over unresolved choices rather than over the robot's own.
 - Inner approximations, such as the paper's simplices, are guarantees, and outer approximations are ceilings. This is the angelic reading of Marthi et al. (2007) in expectation space.
 - By Carathéodory's theorem, d + 1 policy values suffice to span any feasible point. Mathlib states the theorem over any linearly ordered field, so this layer stays over the generic field.
@@ -381,11 +382,11 @@ $$
 G(\pi)=\sum_{\tau}\mathrm{KL}\big[\mathbb E_\pi f_\tau\,\big\|\,\tilde p\,\big]+\mathbb E_\pi\sum_{\tau}h(x_\tau).
 $$
 
-KL is convex in its first argument, so {G ≤ g} is a convex aspiration set in d = T|O| + 1 dimensions, where T is the number of steps and |O| the number of outcomes. Aspiration propagation then gives a satisficing active inference: whenever G ≤ g is feasible, it guarantees G ≤ g by mixing actions instead of moving towards the minimiser of G. The argument covers classical EFE only.
+KL is convex in its first argument, so {G ≤ G₀}, for any threshold G₀, is a convex aspiration set in d = T|O| + 1 dimensions, where T is the number of steps and |O| the number of outcomes. Aspiration propagation then gives a satisficing active inference: whenever G ≤ G₀ is feasible, it guarantees G ≤ G₀ by mixing actions instead of moving towards the minimiser of G. The argument covers classical EFE only.
 
 ### Cautions
 
-- **PP depends on the robot's own future actions** (principle 4). With an aspiration-driven robot, the per-step term 2^(−η PP(x\_u)) of LP then depends on m\_r and is nonlinear in the robot's mixing. Convexity of 𝒱 and the guarantee of Dima et al. (2025) are then no longer automatic. One clean option evaluates PP under a fixed reference robot policy, at the price of measuring power under that reference rather than under actual behaviour. With ρ = 1, the constraint LP ≥ ℓ is then the one-sided aspiration E Σ\_u γ\_r^(u−t) 2^(−η PP(x\_u)) ≤ 2^(−ℓ), and LP together with task metrics forms one aspiration in d dimensions (decision 13).
+- **PP depends on the robot's own future actions** (principle 4). With an aspiration-driven robot, the per-step term 2^(−η PP(x\_u)) of LP then depends on m\_r and is nonlinear in the robot's mixing. Convexity of 𝒱 and the guarantee of Dima et al. (2025) are then no longer automatic. Decision 13 evaluates PP under a robot policy model that is a function of the power metrics. If that model does not depend on the robot's aspiration, as for a passive or adversarial policy, the per-step term is a fixed function of the state, and with ρ = 1 the constraint LP ≥ ℓ is the one-sided aspiration E Σ\_u γ\_r^(u−t) 2^(−η PP(x\_u)) ≤ 2^(−ℓ), and LP together with task metrics forms one aspiration in d dimensions.
 - **Ambiguity moves.** The construction propagates expectations under one model, so a demonic, robust version is new theory.
 - **EFE as a robot rule.** At high precision it acts as an optimiser. Per step, G = −E ln p̃(o) − I(S; O), so it rewards the robot for information about hidden states, including those of humans. This is why the human model comes first.
 
@@ -398,7 +399,6 @@ Two semantic layers with agreement theorems: a finite, computable layer over a g
 | `Core.Linear` | systems V = c + KV over ordered semirings, solved by backward induction on a rank; elimination; lumping | Mathlib |
 | `Core.Sets` | set-valued annotations: convex sets of value vectors, the Minkowski recursion, set-valued elimination, inner and outer approximations | `Core.Linear`, Mathlib convexity |
 | `Core.Fin` | finite event game form: `Fintype` states, per-rate discounted pre-event and occupation kernels, rate-free landing kernels, information maps, waypoint flags, rank, continuation values | `Core.Linear` |
-| `Core.Factored` | factored landing kernels (world transition, emission, memory update) and the general landing kernels they define | `Core.Fin` |
 | `Core.Meas` | measurable event game form: pre-event kernels into ℝ≥0 × E × X, landing kernels, rank-bounded termination, path law by finite kernel composition | Mathlib probability |
 | `Core.Agree` | the finite layer as the discrete instance of the measurable one, via the transforms R^ω and O^ω | `Core.Fin`, `Core.Meas` |
 | `Instances` | flows with hazard and threshold events; later, diffusions with state-dependent intensities via Feynman–Kac | `Core.Meas`, stochastic-calculus packages |
@@ -406,7 +406,7 @@ Two semantic layers with agreement theorems: a finite, computable layer over a g
 | `Views.SG` | synchronous rounds; embedding of the ADT game form | `Core.Fin` |
 | `Views.Macro` | options; elimination; aggregation; actor groups; annotations; `Reduction` structures with proof obligations | `Core.Linear`, `Core.Fin` |
 | `Robot` | augmented state; Bayes filter via Mathlib's posterior kernels; credal and variational filters; model hypotheses ϑ | `Core.Meas`, `Core.Fin` |
-| `Subjective` | subjective models inside mental states; graphs of reachable beliefs; the EFE recursion | `Core.Factored`, `Robot` |
+| `Subjective` | subjective models inside mental states; graphs of reachable beliefs; the EFE recursion | `Core.Fin`, `Robot` |
 | `Metrics.*` | EMPO (ρ = 1), steerability, responsibility, AG, LP, EFE: definitions plus exactness or soundness per reduction | views |
 | `Rules` | power-law policy; constrained assistance-game policy; aspiration propagation (Dima et al. 2025); EFE softmax | `Metrics.*`, `Core.Sets` |
 | `Examples` | ADT examples; two-good economy on finite grids; Heitzig–Hiller figures | all |
@@ -447,19 +447,12 @@ structure Continuation {K Rate : Type*} (G : FinEventGame K Rate) (V : Type*) wh
   value : G.X → V
 ```
 
-Hooks A and C in the same style:
+Hook B in the same style:
 
 ```lean
--- Hook A (sketch, not compiled): a landing kernel that factors as world transition,
--- emission and memory update, shown for one event and one agent; `land` is defined from it.
-structure FactoredLanding (K W A Obs Mem : Type*) where
-  trans  : W → A → W → K      -- T_e(w, a; w′)
-  emit   : W → Obs → K        -- Ω(w′; o)
-  update : Mem → Obs → Mem    -- m′ = U(m, o)
-
--- Hook C: set-valued continuations reuse `Continuation G (Set (Fin d → K))`.
--- Sets under Minkowski sums do not form a module, so they get their own
--- backward operator instead of the one in Core.Linear.
+-- Hook B (sketch, not compiled): set-valued continuations reuse
+-- `Continuation G (Set (Fin d → K))`. Sets under Minkowski sums do not form a
+-- module, so they get their own backward operator instead of the one in Core.Linear.
 ```
 
 ## Theorem roadmap
@@ -483,7 +476,7 @@ Start with the algebraic core and the two embeddings: they serve every strand an
 4. **Measurable layer.**
    - Path law by finite kernel composition; rank-bounded termination.
    - Agreement of the finite layer with the discrete instance, via the per-rate transforms R^ω and O^ω.
-   - Flows and threshold events (the note's proposition on flows); truncation error bounds for event budgets, i.e. Poisson tails under bounded rates.
+   - Flows and threshold events (the note's proposition on flows); truncation error bounds for event cuts: geometric tails under a terminal hazard, Poisson tails under a time horizon.
 5. **Robot and updating.**
    - Markov property of the augmented state; the Bayes filter equals the posterior.
    - Assistance games as POMDPs for the robot, inside the framework.
@@ -495,28 +488,28 @@ Start with the algebraic core and the two embeddings: they serve every strand an
 7. **Continuous-time LP with ρ = 1.** Restate the time-aggregation axioms and derive the integral form.
 8. **Diffusion instances (later).** Pre-event kernels of diffusions with state-dependent intensities via Feynman–Kac, on top of stochastic-calculus packages.
 9. **Extensions (later).**
-   - Factored landing kernels are lawful landing kernels; the robot's Bayes filter uses the emission.
+   - Observation likelihoods as conditional laws derived from the landing kernel; the robot's Bayes filter conditions on the observed state components.
    - Feasibility sets: every policy value lies in 𝒱(x), and every point of 𝒱(x) is the value of some randomised, history-dependent policy; set-valued elimination.
    - Aspiration propagation keeps E\_t inside an inner approximation and fulfils the aspiration in expectation (Dima et al. 2025, restated over the generic field); soundness of macro aspirations under refinement.
    - Sophisticated EFE as a backward induction on the belief graph; convexity of classical EFE in expected totals.
 
-## Decisions needed
+## Decisions
 
-Thirteen choices change the core definitions. Each has a default, which the recommendation above assumes, except decision 13, which is open.
+Thirteen choices change the core definitions. All are decided.
 
-1. **Waypoints.** Events only, sub-moves never, and other agents' events count as waypoints for every human, as in the trajectory-power note. Default: yes.
-2. **LP in continuous time.** With ρ = 1, as the dynamic-consistency note suggests, LP is linear. Remaining choice: aggregate over time, ∫ e^(−ω\_r t) 2^(−η PP(x\_t)) dt, or per event. Default: time integral, with the axioms restated (roadmap stage 7).
-3. **Strategies.** Behavioural strategies as primitive, pure ones as the deterministic case. To check: which responsibility measures change when outsiders may mix.
-4. **Robot state in the finite layer.** Finite memory (a finite-state controller) or exact beliefs. Default: finite memory in the finite layer, beliefs in the measurable layer.
-5. **Ambiguity.** Rectangular ambiguity, as a mover, first; trajectory-level ambiguity later.
-6. **Human models.** One model, with π\_h = σ\_h(·, θ\_h) as an optional axiom linking AG and EMPO.
-7. **Scalars.** Generic ordered field in the core, ℝ for the metrics, ℚ with natural exponents for examples.
-8. **Code base.** Depend on responsibility\_theory with a shared pin, or port `GTree`; evaluate elazarg/GameTheory first.
-9. **Actor groups.** Which information group members share: joint or product information maps.
-10. **Goal types.** All goals as measurable sets of event histories, with reach sets, event-outcome sequences, prevention goals and undesired outcomes as named special cases.
-11. **Horizons.** Event budgets or terminal hazards, which need only per-rate kernels, or fixed time horizons, which need the clock in the state and the law of τ. Default: event budgets and terminal hazards; a discretised clock only where a deadline matters.
-12. **Landing kernels.** A factored constructor (world transition, emission, memory update) beside the general landing kernel, or the factored form only. Default: the constructor beside the general kernel.
-13. **PP for an aspiration-driven robot.** Under the actual, aspiration-dependent robot policy, which needs new theory, or under a fixed reference robot policy, for which the guarantee of Dima et al. (2025) applies. Open.
+1. **Waypoints.** Decided: events only, sub-moves never, and other agents' events count as waypoints for every human, as in the trajectory-power note.
+2. **LP in continuous time.** Decided: with ρ = 1, as the dynamic-consistency note suggests, LP is linear and aggregates over time, ∫ e^(−ω\_r t) 2^(−η PP(x\_t)) dt, with the axioms restated (roadmap stage 7).
+3. **Strategies.** Decided: behavioural strategies are primitive, pure ones the deterministic case. To check: which responsibility measures change when outsiders may mix.
+4. **Robot state in the finite layer.** Decided: exact beliefs. With finitely many events there are finitely many observation histories, so each prior yields finitely many exact beliefs; Bayes' rule needs only field operations, so they live over the generic field. The obstacle was a continuum of priors, not the beliefs. The finite layer therefore fixes a finite set of priors, chosen by an initial chance or ambiguity move, and represents the robot's memory by its history or by the finite set of reachable beliefs. What remains is cost, since the number of reachable beliefs can grow exponentially with depth; finite-state controllers stay as an approximation for large models. Under terminal hazards (decision 11), finitely many events come from the event cut.
+5. **Ambiguity.** Decided: rectangular ambiguity only. Trajectory-level ambiguity reduces to it: a set {P\_ϑ : ϑ ∈ Θ} of path laws becomes rectangular in a modified model in which an ambiguity move at the start chooses ϑ and stores it, hidden, in the state. For finite Θ (for metrics linear in the path law, the extreme points of a polytope suffice), metrics under given policies then cost |Θ| backward inductions and one minimum or maximum. What does not decompose is choosing a robust policy, a maximum over policies of a minimum over ϑ, because no agent can condition on the hidden ϑ; for general non-rectangular sets the robust problems are NP-hard (Wiesemann et al. 2013). Rules that choose robust policies, such as NAMDP planning, therefore use rectangular ambiguity directly.
+6. **Human models.** Decided: one model, as in the paper. The goal-conditioned policy π\_h(s, g\_h), here π\_h(b\_h(x), g\_h), is extended to utility functions u\_h for assistance games, a goal g\_h being the special case u\_h = U\_h(·, g\_h). Actual behaviour is π\_h at h's actual goal or utility function; there is no separate behaviour map. The actual goal g\_h(x) ∈ 𝒢\_h, or u\_h(x), is an optional component of h's mental state, and goal changes, such as persuasion, are part of the landing kernels. Models without it, such as the paper's, use the goal average E\_{g\_h} π\_h(b\_h(x), g\_h) instead. Who sees the component is set by the information maps: b\_h may read it, b\_{h′} and b\_r need not. EMPO needs no belief about h's actual goal: wherever it aggregates or averages over possible goals, in the sum over goals in IP and in the paper's averages E\_g, it uses the measure on goal space induced by Ψ (C3), which gives each goal its volume in micro-goal space and is uniform in the flat case. This measure is not a prior or a belief. Only in assistance games does the robot hold a belief about h's actual utility function u\_h, which it updates from behaviour.
+7. **Scalars.** Decided: generic ordered field in the core, ℝ for the metrics, ℚ with natural exponents for examples.
+8. **Code base.** Decided: build on elazarg/GameTheory wherever it fits, as an emerging standard, to stay compatible with other people's work; for responsibility, depend on responsibility\_theory with a shared pin or port `GTree`. Its discrete semantics uses Mathlib's `PMF`, with values in ℝ≥0∞, while the core is over a generic field (decision 7), so the views into its types are stated for real scalars.
+9. **Actor groups.** Decided: product information maps. Sharing information is an explicit action in the model, a message event that updates other members' memories, never an assumption.
+10. **Goal types.** Decided: the simplest consistent specification that covers what is used now. Human goals are finite waypoint sequences (trajectory goals), counted in the simplified form X\_h(s) = 1 + γ\_h Σ\_{s′} q\_h(s, s′ | π\_{−h}) X\_h(s′); prevention goals are the corresponding finite sequences of robot-action cells to be prevented, counted by the prevention recursion R\_e. Both are cylinder sets of event histories, so general measurable goals, such as reach sets, can be added later without changing these definitions. Undesired outcomes (responsibility) are not human goals; they stay sets of event histories. Assistance games use utility functions u\_h, of which goals are the special case U\_h(·, g\_h) (decision 6). Formally, goals are labels: 𝒢\_h is a type fixed before X, and a meaning map assigns each label its waypoint sequence or cylinder set; likewise for utility functions. A meaning may constrain any state component, including actual goals (decision 6), so goals about goals need nothing new. Special types can then be studied, e.g. goals g with g\_h(x) = g, or x ∈ g\_h(x), for all or some x ∈ g, where x ∈ g means that x is a waypoint or target state of g. Such properties are always well defined. Circularity can arise only once reach sets are added and a meaning reads other meanings, e.g. paths on which h′ gets what h′ wants. This needs a well-founded order on labels or a fixed point, which need not exist: no meaning fits the liar goal {x : x ∉ g\_h(x)} if some state has it as h's actual goal. Ψ (C3) must weigh such goals too.
+11. **Horizons.** Decided: terminal hazards. A termination event at rate λ\_∂ needs only per-rate kernels; for metrics that vanish at the end it acts as extra discounting. A hazard bounds the number of events only in probability, so the rank comes from cutting after n events. For bounded metrics the error is at most the range times q^(n+1), where q < 1 is the largest probability that another event comes before the end; q ≤ Λ/(Λ + λ\_∂) when event intensities are at most Λ and no events are forced. A discretised clock only where a deadline matters.
+12. **Landing kernels.** Decided: the general landing kernel only. What an agent has observed is part of the state, and its information map reads it; there are no separate observation likelihoods. Where a theorem needs one, such as the Bayes filter or the ambiguity term of active inference, it is a conditional law derived from the landing kernel.
+13. **PP for an aspiration-driven robot.** Decided: general. Power is evaluated under a robot policy model that is a function of the power metrics: the actual robot policy (power-law, aspiration-based, assistance-game or other) or a hypothetical one (passive, adversarial, or one that might turn evil). Since the model at a state may depend on the power metrics of later states, the same backward induction computes both. The guarantee of Dima et al. (2025) needs a model that does not depend on the robot's aspiration (see Cautions).
 
 ## References
 
@@ -554,4 +547,5 @@ Thirteen choices change the core definitions. Each has a default, which the reco
 - Seidenfeld, T. and Wasserman, L. (1993) 'Dilation for sets of probabilities', *The Annals of Statistics*, 21(3), pp. 1139–1154. <https://doi.org/10.1214/aos/1176349254>
 - Simon, L.K. and Stinchcombe, M.B. (1989) 'Extensive form games in continuous time: pure strategies', *Econometrica*, 57(5), pp. 1171–1214. <https://doi.org/10.2307/1913627>
 - Waugh, K., Schnizlein, D., Bowling, M. and Szafron, D. (2009) 'Abstraction pathologies in extensive games', *Proceedings of the 8th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2009)*, pp. 781–788. <https://doi.org/10.1145/1558109.1558119>
+- Wiesemann, W., Kuhn, D. and Rustem, B. (2013) 'Robust Markov decision processes', *Mathematics of Operations Research*, 38(1), pp. 153–183. <https://doi.org/10.1287/moor.1120.0566>
 - Zhang, S. (2026) 'Towards formalizing reinforcement learning theory: a Robbins–Siegmund approach', *Reinforcement Learning Journal*, 7. arXiv:2511.03618. <https://doi.org/10.48550/arXiv.2511.03618>
