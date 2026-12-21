@@ -9,11 +9,12 @@ categories: [AI safety, human power, power metrics, axiomatics, Lean]
 ## Status: AI-assisted work in progress
 
 This note was written by a language model (Claude) under my supervision, around a proposal that came out of the [lean_safe_agent_design](https://github.com/mensch72/lean_safe_agent_design) project.
-It proposes one concrete variant of the project's power metrics. It is not a decision: the project keeps all candidate variants side by side and proves or disproves claims about each.
+That project develops metrics of human power axiomatically: it states desirable properties (axioms), and proves or disproves which candidate formulas satisfy them, keeping all candidates side by side.
+This note proposes one concrete candidate, the one the results so far favour. It is not a final choice.
 Every ingredient carries a tag: **[Lean]** proved in Lean, **[paper]** proved on paper and checked independently or by computation, **[prop]** proposed, not derived.
 :::
 
-**Source:** [the working note in LaTeX](power-variant.tex) · **Code and proofs:** [github.com/mensch72/lean_safe_agent_design](https://github.com/mensch72/lean_safe_agent_design)
+**LaTeX version:** [power-variant.tex](power-variant.tex) · **Code and proofs:** [github.com/mensch72/lean_safe_agent_design](https://github.com/mensch72/lean_safe_agent_design)
 
 ## What this is about
 
@@ -40,6 +41,12 @@ It has a hierarchy of models: a coarse model of the big picture, finer models of
 Even the coarsest model ends somewhere: it covers only a limited stretch of time or of possibilities.
 The proposal says the power metric should be a function of this whole *hierarchy of models*, not of any single model in it.
 
+Why a hierarchy at all? The robot's picture of the world is not fixed.
+It updates its models at every observation, and as it does so it adds levels of detail where they are needed and drops them where they are not, trading accuracy against the cost of computation.
+A hierarchy of models is the natural format for this: a fine model can be attached to, or removed from, one stretch of a coarser one without touching the rest.
+How the hierarchy is updated is not described here; that will be the subject of a separate, later note.
+Here the hierarchy at one moment is taken as given, and the question is how to measure power on it.
+
 ## The setting
 
 - **Models.** Each model is a game in continuous time: in a state $x$, the players (human players and the robot) act, and a *move* $m$ takes the world to a new state $x'$ after a random duration $D_m$.
@@ -47,7 +54,7 @@ The proposal says the power metric should be a function of this whole *hierarchy
   The root $M_0$ is the coarsest model.
   Every other model $M_i$ has a *parent* $M_{p(i)}$, one level coarser, and describes one stretch of it in more detail; several children may describe different stretches of the same parent, and a child may have children of its own.
   A model $M_i$ ends at *exits* $e$; an *exit law* $\varepsilon_i(\cdot\mid e)$ says in which state of its parent the world then is, and an *entry law* says where in $M_i$ one starts when the parent enters the stretch.
-  The root has no parent: it is itself *truncated*, with terminal states beyond which nothing is modelled (the edge data below).
+  The root has no parent: it is itself *truncated*, with terminal states beyond which nothing is modelled (see "What happens at the edge of a model" below).
 - **Weights.** A human *player* $h$ of a model may stand for more than one human, for example "the other passengers" or "the residents of district 3".
   Its weight $\omega_h>0$ is the number of humans it represents; every single human has the same weight, 1.
   Each model has its own weights: states $x$ have weights $\Psi(x)>0$, and human $h$'s actions $a$ have weights $\Psi_h(a)>0$; "not acting" has weight 1.
@@ -87,14 +94,14 @@ The metric is then simply the single-model metric of the next section, applied t
   Without a hand-over, $R=1$ and $y=(a,x')$ as before.
 - **The edge.** Situations whose root state is terminal are the terminal states of $M^*$; only they need data from outside the hierarchy.
 
-Why the hand-over outcome is part of the waypoint: then each part of a waypoint has capability proportional to its volume, so the hand-over neither creates nor destroys power (the equality case of the inequality in the section on the coarse count below).
+Why the hand-over outcome is part of the waypoint: then each part of a waypoint has capability proportional to its volume, so the hand-over neither creates nor destroys power (this is the case of equality in the inequality of the section "The coarse count is a lower bound" below).
 If instead the outcome were not observed, a goal's capability would be a mixture $\sum_{s'}R\,c_{s'}$, and since $(\sum_{s'} R\,c_{s'})^\zeta\le\sum_{s'} R\,c_{s'}^\zeta$, the linear formulas below would overcount.
 
-**Variant (S), the splice of the source note [prop].**
+**Variant (C): coarse values for absent players [prop].**
 The same compound model, except for the players who do not appear in the finest model: for such a player $h$, from the nearest model $M_k$ on the chain in which $h$ appears, $I_h(s)$ is $h$'s coarse value at that model's current state $x_k$, evaluated by $M_k$'s own moves.
-For players who appear in the finest model, both readings coincide.
-For the others they coincide when, for that player, the fine stretch is consistent with its parent and capabilities in it are proportional to volumes (the case of (H1) below); under consistency alone, the compound reading is at least as large **[a sketch: from the inequality below]**.
-The compound reading is one model and needs no special rule; variant (S) avoids crediting a player with fine detail in a stretch where they play no part.
+For players who appear in the finest model, the compound model and variant (C) coincide.
+For the others they coincide when, for that player, the fine stretch is consistent with its parent and capabilities in it are proportional to volumes (the situation of axiom (H1) below); if the stretch is merely consistent with its parent, the compound model gives at least as much **[a sketch, from the inequality below; not yet proved]**.
+The compound model is one model and needs no special rule; variant (C) avoids crediting a player with fine detail in a stretch where they play no part.
 
 ## The metric
 
@@ -202,7 +209,7 @@ Hand-overs take no time, so they add no powerlessness.
 
 ### The robot's rule
 
-The robot does not optimise (a standing decision of the project).
+The robot does not optimise (a design principle here: an optimising robot tends to pursue extreme strategies, and errors in its models get amplified).
 In the simplest variant, based on power alone, it picks action $a$ with probability
 $$
 \pi_r(a\mid x)\;\propto\;2^{\beta_r Q_r(x,a)},\qquad
@@ -284,7 +291,7 @@ If nature's split follows a Dirichlet law with parameter $\alpha$ (smaller $\alp
 $$
 C(\zeta,\alpha)=\frac{\Gamma(\alpha+\zeta)}{\alpha^{\zeta}\,\Gamma(\alpha)}\;\ge 1
 $$
-**[limit from the earlier draft; checked numerically for $\zeta=2,\alpha=1$ and $\zeta=2.5,\alpha=\tfrac12$]**.
+**[by hand, from the moments of the Beta law; checked numerically for $\zeta=2,\alpha=1$ and $\zeta=2.5,\alpha=\tfrac12$]**.
 For $\alpha\to\infty$ (perfectly even splits) $C\to1$, the lower bound above; for $\alpha=1$, $C=\Gamma(\zeta+1)$, which is 2 for $\zeta=2$.
 Since $C$ does not depend on the waypoint, (GR) does not change the form of the metric at all: it is the same count with the yardstick $p_0\,C(\zeta,\alpha)^{1/(\zeta-1)}$ in place of $p_0$ **[by hand]**.
 So (GR) ties the yardstick, until now a free choice, to an assumption about how uneven the world is below the model's resolution.
@@ -309,7 +316,7 @@ Comparing values from different hierarchies, say before and after the robot refi
 ## Why these choices
 
 1. **Capability is a discounted probability.**
-   The project's axioms for level C give capability as $f(C)=\mathbb{E}\,a^{\tau-t}$ with $f$ still free **[Lean, on the discrete-round domain]**.
+   Natural axioms on how a capability should behave (for example, that it only depends on the chance of reaching the goal and on when) imply that capability is measured, up to an increasing rescaling $f$, as $f(C)=\mathbb{E}\,a^{\tau-t}$ with $0<a<1$ and $\tau$ the time the goal is reached **[Lean, for models that proceed in discrete rounds]**.
    Further axioms on scaling of failure, timing of risk and consistent delay select $f=\mathrm{id}$ **[paper]**.
    Discounting by $e^{-\omega D}$ per move makes the factor independent of how a stretch of time is cut into moves.
 2. **The power $C^\zeta$ with $\zeta>1$.**
@@ -319,22 +326,22 @@ Comparing values from different hierarchies, say before and after the robot refi
 3. **Volumes with the exponent $1-\zeta$.**
    Then splitting a goal into parts with capabilities proportional to their volumes changes nothing **[paper, checked by computation]**.
 4. **Itineraries factorise.**
-   With one target at a time, the sum over all itineraries equals the linear count $V_h$, computable by one linear solve per human and splicable across models **[paper; the two-level count checked on 120 random pairs in exact arithmetic]**.
+   With one target at a time, the sum over all itineraries equals the linear count $V_h$, computable by one linear solve per human and composable across the models of a hierarchy **[paper; checked for two-level hierarchies on 120 random examples in exact arithmetic]**.
 5. **Action weights as waypoint weights [prop].**
    Splitting an action into indistinguishable copies should leave power unchanged, the same invariance as for states.
 6. **Player weights in $P$ [prop for the weights].**
-   The unweighted form satisfies the project's corrected composition axioms **[Lean, trial]**.
+   The unweighted form satisfies corrected versions of the axioms of Heitzig and Potham (2026) on adding a separate, unchanging group of humans **[Lean, in the experimental part of the library]**.
    A player that stands for $k$ humans is read as replication: it counts as $k$ players with the same power.
 7. **$\rho=1$.**
    $\rho$ is a parameter of the long-term level that sets aversion to uncertainty across possible plays.
    Only for $\rho\in\{0,1\}$ is the metric's own value at a cut a sufficient edge datum **[paper: theorem and smallest counterexample]**.
    So $\rho=1$ is what lets the metric work on a hierarchy.
    The cost: aversion to uncertainty *across* plays is given up at level L; aversion to low power *within* a play remains through $\eta$ and $\xi$.
-8. **The form of level T with $\eta>0$** is selected by one of the original paper's axioms **[paper]**.
+8. **The form of level T with $\eta>0$** is selected by one of the axioms of Heitzig and Potham (2026), which asks that appending a final moment in which everyone's power is arbitrarily high changes the power of a play by only a bounded amount, so that one very good moment cannot make up for a long stretch of low power **[paper]**.
 9. **An integral over time, not a sum over ticks.**
    A sum over ticks of length $\Delta$ with weight $\Delta$ tends to the integral; with weight 1 it differs by $\frac1\eta\log_2\Delta$ **[paper]**.
    Only the integral gives the same $L$ in a parent and a child model of the same stretch.
-10. **A soft rule**, since no robot in the project optimises.
+10. **A soft rule**, since the robots considered here never optimise.
 
 ## Free parameters and open points
 
@@ -343,14 +350,18 @@ Comparing values from different hierarchies, say before and after the robot refi
 
 Open:
 
-- The state and action weights, and the replication reading of player weights, are not derived from axioms yet.
+- The state and action weights, and the reading of a player's weight as replication, are not derived from axioms yet.
 - Who is counted when people are born or die.
 - The order of aggregation: here humans are aggregated at each moment and then over time; orders that first aggregate each life are not yet examined.
-- Level C on the continuous-time domains: one first reading made the axioms jointly unsatisfiable **[Lean]**; with the end-of-event reading they are satisfiable **[Lean]**, but the restated claims are still open.
+- Level C in continuous time: reading "the next state" as the state right after the next instant made the level-C axioms contradict each other **[Lean]**; reading it as the state at the end of the current event makes them consistent **[Lean]**, but the theorems restated for this reading are still open.
 - Which estimate to use for the edge data at the top of the hierarchy, and what an axiom on them should say.
 - The bound $q\le\Psi/p_0$ (no goal contributes more than its volume) can fail on coarse models.
 - Hand-overs between models that overlap only in part.
 - For (GR): which prior on nature's splits, steering within a cell, refinement in time.
 - Players represented at several levels (a coarse player "the residents" and fine players for some of them): how their weights are split when matching by label.
-- Variant (S) against the compound reading: which to prefer, and a proof of the comparison sketched above.
+- The compound model against variant (C): which to prefer, and a proof of the comparison sketched above.
 - For the hierarchy metric: its formal definition in Lean, the axioms (H1) to (H4), hierarchies that grow over time, and whether the conditions of the inequality hold for a robot's actual models.
+
+## References
+
+- Heitzig, J. and Potham, R. (2026) 'A fair objective for human-empowerment-preserving AI: desiderata, design, and likely behavioral consequences', arXiv:2608.08240. <https://doi.org/10.48550/arXiv.2608.08240>
