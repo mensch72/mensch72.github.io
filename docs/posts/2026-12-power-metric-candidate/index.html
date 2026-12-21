@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-21">
+
+<title>A candidate power metric for a hierarchy of models – Jobst Heitzig · working notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-98bc5e15ca00986a511e66da801f1277.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Jobst Heitzig · working notes</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Items</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-this-is-about" id="toc-what-this-is-about" class="nav-link active" data-scroll-target="#what-this-is-about">What this is about</a></li>
+  <li><a href="#the-setting" id="toc-the-setting" class="nav-link" data-scroll-target="#the-setting">The setting</a></li>
+  <li><a href="#the-metric" id="toc-the-metric" class="nav-link" data-scroll-target="#the-metric">The metric</a>
+  <ul class="collapse">
+  <li><a href="#goals" id="toc-goals" class="nav-link" data-scroll-target="#goals">Goals</a></li>
+  <li><a href="#level-c-how-reliably-one-goal-can-be-reached" id="toc-level-c-how-reliably-one-goal-can-be-reached" class="nav-link" data-scroll-target="#level-c-how-reliably-one-goal-can-be-reached">Level C: how reliably one goal can be reached</a></li>
+  <li><a href="#level-i-individual-power-as-a-count-of-goals" id="toc-level-i-individual-power-as-a-count-of-goals" class="nav-link" data-scroll-target="#level-i-individual-power-as-a-count-of-goals">Level I: individual power as a count of goals</a></li>
+  <li><a href="#level-p-aggregate-power-of-all-humans" id="toc-level-p-aggregate-power-of-all-humans" class="nav-link" data-scroll-target="#level-p-aggregate-power-of-all-humans">Level P: aggregate power of all humans</a></li>
+  <li><a href="#levels-t-and-l-power-over-time" id="toc-levels-t-and-l-power-over-time" class="nav-link" data-scroll-target="#levels-t-and-l-power-over-time">Levels T and L: power over time</a></li>
+  <li><a href="#the-robots-rule" id="toc-the-robots-rule" class="nav-link" data-scroll-target="#the-robots-rule">The robot’s rule</a></li>
+  </ul></li>
+  <li><a href="#what-happens-at-the-edge-of-a-model" id="toc-what-happens-at-the-edge-of-a-model" class="nav-link" data-scroll-target="#what-happens-at-the-edge-of-a-model">What happens at the edge of a model</a></li>
+  <li><a href="#why-the-metric-must-see-the-whole-hierarchy" id="toc-why-the-metric-must-see-the-whole-hierarchy" class="nav-link" data-scroll-target="#why-the-metric-must-see-the-whole-hierarchy">Why the metric must see the whole hierarchy</a>
+  <ul class="collapse">
+  <li><a href="#different-models-count-different-goals" id="toc-different-models-count-different-goals" class="nav-link" data-scroll-target="#different-models-count-different-goals">Different models count different goals</a></li>
+  <li><a href="#the-coarse-count-is-a-lower-bound-not-an-approximation" id="toc-the-coarse-count-is-a-lower-bound-not-an-approximation" class="nav-link" data-scroll-target="#the-coarse-count-is-a-lower-bound-not-an-approximation">The coarse count is a lower bound, not an approximation</a></li>
+  <li><a href="#generic-refinement-making-the-coarse-count-an-honest-estimate" id="toc-generic-refinement-making-the-coarse-count-an-honest-estimate" class="nav-link" data-scroll-target="#generic-refinement-making-the-coarse-count-an-honest-estimate">Generic refinement: making the coarse count an honest estimate</a></li>
+  <li><a href="#one-metric-for-the-whole-hierarchy" id="toc-one-metric-for-the-whole-hierarchy" class="nav-link" data-scroll-target="#one-metric-for-the-whole-hierarchy">One metric for the whole hierarchy</a></li>
+  </ul></li>
+  <li><a href="#why-these-choices" id="toc-why-these-choices" class="nav-link" data-scroll-target="#why-these-choices">Why these choices</a></li>
+  <li><a href="#free-parameters-and-open-points" id="toc-free-parameters-and-open-points" class="nav-link" data-scroll-target="#free-parameters-and-open-points">Free parameters and open points</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">A candidate power metric for a hierarchy of models</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">AI safety</div>
+    <div class="quarto-category">human power</div>
+    <div class="quarto-category">power metrics</div>
+    <div class="quarto-category">axiomatics</div>
+    <div class="quarto-category">Lean</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 21, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Status: AI-assisted work in progress
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This note was written by a language model (Claude) under my supervision, around a proposal that came out of the <a href="https://github.com/mensch72/lean_safe_agent_design">lean_safe_agent_design</a> project. It proposes one concrete variant of the project’s power metrics. It is not a decision: the project keeps all candidate variants side by side and proves or disproves claims about each. Every ingredient carries a tag: <strong>[Lean]</strong> proved in Lean, <strong>[paper]</strong> proved on paper and checked independently or by computation, <strong>[prop]</strong> proposed, not derived.</p>
+</div>
+</div>
+<p><strong>Source:</strong> <a href="power-variant.tex">the working note in LaTeX</a> · <strong>Code and proofs:</strong> <a href="https://github.com/mensch72/lean_safe_agent_design">github.com/mensch72/lean_safe_agent_design</a></p>
+<section id="what-this-is-about" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-is-about">What this is about</h2>
+<p>The project designs AI agents (here called <em>the robot</em>) that do not maximise a goal of their own. Instead they softly try to keep humans <em>powerful</em>, meaning able to reach many different goals reliably, now and in the future. To do that, the robot needs a number that says how much power the humans have in a situation. This note proposes one concrete way of computing that number.</p>
+<p>The number is built in four layers, each resting on the one before:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Question it answers</th>
+<th>Symbol</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C</td>
+<td>How reliably can human <span class="math inline">\(h\)</span> reach one particular goal?</td>
+<td><span class="math inline">\(C^g_h\)</span></td>
+</tr>
+<tr class="even">
+<td>I</td>
+<td>How much power does human <span class="math inline">\(h\)</span> have overall?</td>
+<td><span class="math inline">\(I_h\)</span></td>
+</tr>
+<tr class="odd">
+<td>P</td>
+<td>How much power do all humans have together right now?</td>
+<td><span class="math inline">\(P\)</span></td>
+</tr>
+<tr class="even">
+<td>L</td>
+<td>How much power will they have over time?</td>
+<td><span class="math inline">\(L\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The robot then prefers actions that are expected to keep <span class="math inline">\(L\)</span> high. It never maximises: it picks actions at random, with more probability on the better ones.</p>
+<p>What is new in this proposal is the last part of the title. A real robot never has one exact model of the world. It has a coarse model of the big picture and finer models of the parts that currently matter, for example a model of the whole building and a detailed model of the room it is in. The proposal says the power metric should be a function of this whole <em>hierarchy of models</em>, not of any single model in it.</p>
+</section>
+<section id="the-setting" class="level2">
+<h2 class="anchored" data-anchor-id="the-setting">The setting</h2>
+<ul>
+<li><strong>Models.</strong> There is a coarse model <span class="math inline">\(M_0\)</span> and finer models <span class="math inline">\(M_1, M_2, \dots\)</span>, each of which describes one stretch of the coarse model in more detail. Each model is a game in continuous time: in a state <span class="math inline">\(x\)</span>, the players (humans and robot) act, and a <em>move</em> <span class="math inline">\(m\)</span> takes the world to a new state <span class="math inline">\(x'\)</span> after a random duration <span class="math inline">\(D_m\)</span>. A fine model ends at <em>exits</em> <span class="math inline">\(e\)</span>; an <em>exit law</em> <span class="math inline">\(\varepsilon(\cdot\mid e)\)</span> says in which state of the coarse model the world then is.</li>
+<li><strong>Weights.</strong> Humans <span class="math inline">\(h\)</span> have weights <span class="math inline">\(\omega_h&gt;0\)</span> (normally all 1). States <span class="math inline">\(x\)</span> have weights <span class="math inline">\(\Psi(x)&gt;0\)</span>, and human <span class="math inline">\(h\)</span>’s actions <span class="math inline">\(a\)</span> have weights <span class="math inline">\(\Psi_h(a)&gt;0\)</span>; “not acting” has weight 1. These weights say how much “room” a state or action takes up, so that splitting a state into two indistinguishable copies does not double anybody’s power. A single yardstick <span class="math inline">\(p_0&gt;0\)</span> converts weights into numbers of goals.</li>
+<li><strong>Waypoints.</strong> Every move ends at a <em>waypoint</em> of <span class="math inline">\(h\)</span>: the pair <span class="math inline">\(y=(a,x')\)</span> of what <span class="math inline">\(h\)</span> did in the move and where the world landed. Its weight is <span class="math inline">\(\Psi_h(y)=\Psi_h(a)\,\Psi(x')\)</span>.</li>
+<li><strong>Believed behaviour.</strong> The robot believes that when <span class="math inline">\(h\)</span> aims at waypoint <span class="math inline">\(y\)</span>, the humans behave according to <span class="math inline">\(\pi_H(y)\)</span>, and when no one aims at anything in particular, according to <span class="math inline">\(\pi^0_H\)</span>. The robot’s own policy is <span class="math inline">\(\pi_r\)</span>.</li>
+</ul>
+</section>
+<section id="the-metric" class="level2">
+<h2 class="anchored" data-anchor-id="the-metric">The metric</h2>
+<section id="goals" class="level3">
+<h3 class="anchored" data-anchor-id="goals">Goals</h3>
+<p>A <em>goal</em> of human <span class="math inline">\(h\)</span> is a short itinerary: a finite list <span class="math inline">\(g=(y_1,\dots,y_n)\)</span> of waypoints, reached if the next <span class="math inline">\(n\)</span> waypoints are exactly these, in this order. Each goal has a <em>volume</em>, the number of goals it is worth: <span class="math display">\[
+\mu(g)=\prod_{k=1}^{n}\frac{\Psi_h(y_k)}{p_0},\qquad \mu(())=1 .
+\]</span> A waypoint of weight <span class="math inline">\(2p_0\)</span> counts like two goals, one of weight <span class="math inline">\(p_0/2\)</span> like half a goal.</p>
+</section>
+<section id="level-c-how-reliably-one-goal-can-be-reached" class="level3">
+<h3 class="anchored" data-anchor-id="level-c-how-reliably-one-goal-can-be-reached">Level C: how reliably one goal can be reached</h3>
+<p>With the humans’ discount rate <span class="math inline">\(\omega_H\)</span>, a move of duration <span class="math inline">\(D_m\)</span> gets the factor <span class="math inline">\(w(m)=e^{-\omega_H D_m}\)</span>: reaching a waypoint later counts for less. The <em>discounted probability</em> that <span class="math inline">\(h\)</span>’s next waypoint is <span class="math inline">\(y\)</span>, if <span class="math inline">\(h\)</span> aims at it, is <span class="math display">\[
+q_h(y\mid x)=\mathbb{E}_{\pi_H(y),\,\pi_r}\bigl[\,w(m)\,\mathbf 1\{(a_h(m),x')=y\}\bigr].
+\]</span> The capability <span class="math inline">\(C^g_h(x)\)</span> of a goal is the product of these factors along the list: <span class="math inline">\(h\)</span> aims at one waypoint at a time.</p>
+</section>
+<section id="level-i-individual-power-as-a-count-of-goals" class="level3">
+<h3 class="anchored" data-anchor-id="level-i-individual-power-as-a-count-of-goals">Level I: individual power as a count of goals</h3>
+<p>Human <span class="math inline">\(h\)</span>’s power counts goals, weighting each by how reliably it can be reached. Goal <span class="math inline">\(g\)</span> contributes <span class="math inline">\(\mu(g)^{1-\zeta}\,C^g_h(x)^{\zeta}\)</span> with a parameter <span class="math inline">\(\zeta&gt;1\)</span>. For a goal of volume 1, this is <span class="math inline">\(C^\zeta\)</span>: a goal reached for sure counts fully, a goal reached with probability <span class="math inline">\(\tfrac12\)</span> counts much less than half when <span class="math inline">\(\zeta\)</span> is large. This is what makes reliable control worth more than mere luck.</p>
+<p>Summing over <em>all</em> itineraries looks hopeless, since there are infinitely many. But the sum factorises waypoint by waypoint, so it is the solution <span class="math inline">\(V_h\)</span> of a linear system of equations, one equation per state: <span class="math display">\[
+V_h(x)=1+\sum_{y=(a,x')}\Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)^{\zeta}\;V_h(x')
+\quad (x \text{ not terminal}),
+\qquad V_h(x)=\bar V_h(x)\quad (x \text{ terminal}).
+\]</span> The “1” counts the empty goal, “just stay as you are”. Each other term says: go to waypoint <span class="math inline">\(y\)</span> first, then pursue any goal from there on. Individual power is the logarithm, measured in bits: <span class="math display">\[
+I_h(x)=\log_2 V_h(x).
+\]</span> <span class="math inline">\(\bar V_h(x)\ge 1\)</span> is the <em>continuation count</em> at a terminal state of the model, an input discussed below.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A toy example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A human stands in a hall with two doors <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>, each of weight <span class="math inline">\(p_0\)</span> (volume 1), and the model ends behind them (<span class="math inline">\(\bar V_h=1\)</span>). Take <span class="math inline">\(\zeta=2\)</span>. If either door is reached with discounted probability <span class="math inline">\(0.9\)</span> when aimed at, then <span class="math inline">\(V_h=1+0.9^2+0.9^2=2.62\)</span>, so <span class="math inline">\(I_h=\log_2 2.62\approx1.39\)</span> bits. If door <span class="math inline">\(B\)</span> is locked and the human only reaches it by a fluke (<span class="math inline">\(q=0.1\)</span>), then <span class="math inline">\(V_h=1+0.81+0.01=1.82\)</span> and <span class="math inline">\(I_h\approx0.86\)</span> bits. The locked door costs about half a bit, not nothing: a goal one cannot reliably reach hardly counts.</p>
+</div>
+</div>
+</section>
+<section id="level-p-aggregate-power-of-all-humans" class="level3">
+<h3 class="anchored" data-anchor-id="level-p-aggregate-power-of-all-humans">Level P: aggregate power of all humans</h3>
+<p><span class="math display">\[
+P(x)=-\log_2\sum_{h}\omega_h\,2^{-\xi I_h(x)},\qquad \xi&gt;0 .
+\]</span> This aggregation is <em>inequality-averse</em>: the humans with little power dominate the sum, so raising the power of the weakest helps most. The larger <span class="math inline">\(\xi\)</span>, the more the metric cares about the weakest. Up to the factor <span class="math inline">\(\xi\)</span> and an additive constant, this is a well-known equally-distributed-equivalent from welfare economics (Kolm–Pollak’s, for the <span class="math inline">\(I_h\)</span>, or equivalently Atkinson’s, with inequality aversion <span class="math inline">\(1+\xi\)</span>, for <span class="math inline">\(2^{I_h}\)</span>). A human of weight 2 counts as two identical humans.</p>
+</section>
+<section id="levels-t-and-l-power-over-time" class="level3">
+<h3 class="anchored" data-anchor-id="levels-t-and-l-power-over-time">Levels T and L: power over time</h3>
+<p>Along the play <span class="math inline">\((X_t)_{t\ge0}\)</span> that the robot expects, with humans following <span class="math inline">\(\pi^0_H\)</span>, the metric adds up <em>powerlessness</em> <span class="math inline">\(2^{-\eta P(X_t)}\)</span> over time, discounted at the robot’s rate <span class="math inline">\(\omega_r\)</span>: <span class="math display">\[
+V_L(x)=\mathbb{E}_{\pi^0_H,\,\pi_r}\Bigl[\int_0^{\tau}e^{-\omega_r t}\,2^{-\eta P(X_t)}\,dt
+\;+\;e^{-\omega_r\tau}\,\bar V_L(X_\tau)\Bigr],
+\qquad L(x)=-\log_2 V_L(x),\qquad \eta&gt;0 .
+\]</span> Here <span class="math inline">\(\tau\)</span> is the time at which the play reaches the end of the model, and <span class="math inline">\(\bar V_L\ge0\)</span> is the powerlessness expected beyond that end, again an input. Again, a low-power moment weighs much more than a high-power moment, more so for larger <span class="math inline">\(\eta\)</span>. If the world stays in state <span class="math inline">\(x\)</span> for time <span class="math inline">\(D\)</span>, that stretch contributes <span class="math inline">\(2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r\)</span>, so <span class="math inline">\(V_L\)</span> also solves a linear system.</p>
+</section>
+<section id="the-robots-rule" class="level3">
+<h3 class="anchored" data-anchor-id="the-robots-rule">The robot’s rule</h3>
+<p>The robot does not optimise (a standing decision of the project). It picks action <span class="math inline">\(a\)</span> with probability <span class="math display">\[
+\pi_r(a\mid x)\;\propto\;\Bigl(\mathbb{E}_{\pi^0_H}\bigl[V_L(x')\mid a\bigr]\Bigr)^{-\beta_r},
+\]</span> so actions that are expected to leave the humans less powerless are more likely. <span class="math inline">\(\beta_r&lt;\infty\)</span> sets how decided it is; only in the limit <span class="math inline">\(\beta_r\to\infty\)</span> would it optimise. An aspiration-based rule that reads <span class="math inline">\(L\)</span> among other metrics is an alternative.</p>
+</section>
+</section>
+<section id="what-happens-at-the-edge-of-a-model" class="level2">
+<h2 class="anchored" data-anchor-id="what-happens-at-the-edge-of-a-model">What happens at the edge of a model</h2>
+<p>Every model ends somewhere, and what the metric assumes beyond that edge matters a lot. The proposal fixes three points.</p>
+<ol type="1">
+<li><strong>Only the metric’s own quantities may be handed over.</strong> At an edge state, the data are the continuation count <span class="math inline">\(\bar V_h\)</span> of every human and the continuation powerlessness <span class="math inline">\(\bar V_L\)</span>, nothing else. If any number were allowed, it could encode the whole rest of the world, and statements about cutting models would become empty.</li>
+<li><strong>Cutting a model is then exact.</strong> Cut a model at states from which play never comes back, make them edge states, and hand them the full model’s own values. Then every value before the cut is unchanged. This holds because both systems of equations are linear and read only the next states. For <span class="math inline">\(L\)</span> it needs the choice <span class="math inline">\(\rho=1\)</span> (explained below); for other choices the value at the cut is not enough <strong>[paper: theorem and smallest counterexample]</strong>. A cut in the middle of an event, before a move has ended, needs one more number.</li>
+<li><strong>The default “nothing beyond” is not neutral.</strong> Setting <span class="math inline">\(\bar V_h=1\)</span> and <span class="math inline">\(\bar V_L=0\)</span> says that the world ends at the model’s horizon: no goals beyond, no powerlessness beyond. Then a play that ends early looks harmless or even good for <span class="math inline">\(L\)</span>, because no powerlessness accrues after the end. A robot using such a model would be drawn to letting things end, which is exactly the end-of-horizon behaviour safe design must avoid. So the edge data should normally be a positive estimate, or a bracket of a guaranteed value and a ceiling where nothing better is known.</li>
+</ol>
+<p>The edge data come from the next coarser model (the exit law carries its values), at the top of the hierarchy from an estimate (for example a long-run solution of the same equations on a coarse model), or as a bracket.</p>
+</section>
+<section id="why-the-metric-must-see-the-whole-hierarchy" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-metric-must-see-the-whole-hierarchy">Why the metric must see the whole hierarchy</h2>
+<section id="different-models-count-different-goals" class="level3">
+<h3 class="anchored" data-anchor-id="different-models-count-different-goals">Different models count different goals</h3>
+<p>Take a coarse model <span class="math inline">\(M_0\)</span> and a fine model <span class="math inline">\(M_1\)</span> of one stretch of it.</p>
+<ul>
+<li>The count on <span class="math inline">\(M_0\)</span> alone counts itineraries of <em>coarse</em> waypoints. It cannot name a goal like “be at the door end of the hall after half a minute”, which lies between two coarse events.</li>
+<li>The count on <span class="math inline">\(M_1\)</span> alone counts itineraries that end inside the stretch. It knows nothing after the exits.</li>
+<li>The <em>spliced</em> count counts itineraries of fine waypoints up to an exit, followed by coarse waypoints from there on: <span class="math display">\[
+V_h(y)=1+\sum_{y'}K^{(1)}_h(y,y')\,V_h(y')\ \text{ inside } M_1,
+\qquad
+V_h(e)=\sum_x\varepsilon_1(x\mid e)\,V^{(0)}_h(x)\ \text{ at exits},
+\]</span> with <span class="math inline">\(K^{(1)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}\,q^{(1)}_h(y'\mid y)^\zeta\)</span>. Its set of goals is larger than either model’s.</li>
+</ul>
+</section>
+<section id="the-coarse-count-is-a-lower-bound-not-an-approximation" class="level3">
+<h3 class="anchored" data-anchor-id="the-coarse-count-is-a-lower-bound-not-an-approximation">The coarse count is a lower bound, not an approximation</h3>
+<p>A coarse waypoint lumps several fine ones together. Suppose the volumes add up, <span class="math inline">\(\mu(g)=\sum_i\mu(g_i)\)</span>, and the coarse capability is the sum of the fine ones, <span class="math inline">\(C^g=\sum_i C^{g_i}\)</span> (the two models are <em>consistent</em>). Then <span class="math display">\[
+\mu(g)^{1-\zeta}\Bigl(\sum_i C^{g_i}\Bigr)^{\zeta}\ \le\ \sum_i\mu(g_i)^{1-\zeta}\bigl(C^{g_i}\bigr)^{\zeta},
+\]</span> with equality exactly when the capabilities are proportional to the volumes. The reason: <span class="math inline">\((C,\mu)\mapsto \mu\,(C/\mu)^{\zeta}\)</span> is convex and scales linearly, and such functions are subadditive <strong>[by hand]</strong>.</p>
+<p>In words: the coarse model misses the power of choosing <em>which</em> part of a coarse cell one reaches. It is exact only when the human cannot steer within the cell beyond chance. Goals that lie between coarse events are missing from the coarse count altogether. And if the two models are not consistent, there is no ordering at all.</p>
+</section>
+<section id="generic-refinement-making-the-coarse-count-an-honest-estimate" class="level3">
+<h3 class="anchored" data-anchor-id="generic-refinement-making-the-coarse-count-an-honest-estimate">Generic refinement: making the coarse count an honest estimate</h3>
+<p>Every model is a coarsening of reality, so even a single model’s count should stand for what a finer one <em>would</em> show. The proposal adds a candidate axiom:</p>
+<p><strong>(GR) Generic refinement consistency [prop].</strong> Split every waypoint of volume <span class="math inline">\(w\)</span> into many micro-waypoints between which the human cannot steer. Nature divides the waypoint’s probability among them at random, by a symmetric law that is the same everywhere. The metric’s value should equal the <em>expected</em> count on the refined model, in the limit of many micro-waypoints.</p>
+<p>If nature’s split follows a Dirichlet law with parameter <span class="math inline">\(\alpha\)</span> (smaller <span class="math inline">\(\alpha\)</span> means more uneven splits), each waypoint’s term is multiplied by <span class="math display">\[
+C(\zeta,\alpha)=\frac{\Gamma(\alpha+\zeta)}{\alpha^{\zeta}\,\Gamma(\alpha)}\;\ge 1
+\]</span> <strong>[limit from the earlier draft; checked numerically for <span class="math inline">\(\zeta=2,\alpha=1\)</span> and <span class="math inline">\(\zeta=2.5,\alpha=\tfrac12\)</span>]</strong>. For <span class="math inline">\(\alpha\to\infty\)</span> (perfectly even splits) <span class="math inline">\(C\to1\)</span>, the lower bound above; for <span class="math inline">\(\alpha=1\)</span>, <span class="math inline">\(C=\Gamma(\zeta+1)\)</span>, which is 2 for <span class="math inline">\(\zeta=2\)</span>. Since <span class="math inline">\(C\)</span> does not depend on the waypoint, (GR) does not change the form of the metric at all: it is the same count with the yardstick <span class="math inline">\(p_0\,C(\zeta,\alpha)^{1/(\zeta-1)}\)</span> in place of <span class="math inline">\(p_0\)</span> <strong>[by hand]</strong>. So (GR) ties the yardstick, until now a free choice, to an assumption about how uneven the world is below the model’s resolution. Two limits remain: if the human <em>can</em> steer within a cell, the fine count can exceed the estimate; and splitting a step in <em>time</em> needs its own consistency condition.</p>
+</section>
+<section id="one-metric-for-the-whole-hierarchy" class="level3">
+<h3 class="anchored" data-anchor-id="one-metric-for-the-whole-hierarchy">One metric for the whole hierarchy</h3>
+<p>The robot evaluates a situation on the finest model that describes the present, and passes values up the tree of models at the exits. <span class="math inline">\(P\)</span> combines the humans of the finest model with the coarse values of the others. Because <span class="math inline">\(\rho=1\)</span>, <span class="math inline">\(V_L\)</span> is linear and splices exactly as <span class="math inline">\(V_h\)</span> does. The robot compares all its actions by this one spliced value. Proposed axioms for such a hierarchy metric <strong>[prop]</strong>:</p>
+<ul>
+<li><strong>(H1) No gain from consistent detail.</strong> If <span class="math inline">\(M_1\)</span> refines a stretch of <span class="math inline">\(M_0\)</span> consistently and capabilities are proportional to volumes, adding <span class="math inline">\(M_1\)</span> leaves the value unchanged.</li>
+<li><strong>(H2) Locality.</strong> The value depends on a fine model only through the stretch it describes and its exit values.</li>
+<li><strong>(H3) Monotone refinement.</strong> Under consistency, adding a fine model never lowers the count (the inequality above gives this).</li>
+<li><strong>(H4) Same hierarchy for all actions.</strong> At one decision, every action is evaluated on the same hierarchy.</li>
+</ul>
+<p>(H4) matters because of (H3): more detail raises the count even when nothing in the world changes. Comparing values from different hierarchies, say before and after the robot refined its model, compares resolutions, not power.</p>
+</section>
+</section>
+<section id="why-these-choices" class="level2">
+<h2 class="anchored" data-anchor-id="why-these-choices">Why these choices</h2>
+<ol type="1">
+<li><strong>Capability is a discounted probability.</strong> The project’s axioms for level C give capability as <span class="math inline">\(f(C)=\mathbb{E}\,a^{\tau-t}\)</span> with <span class="math inline">\(f\)</span> still free <strong>[Lean, on the discrete-round domain]</strong>. Further axioms on scaling of failure, timing of risk and consistent delay select <span class="math inline">\(f=\mathrm{id}\)</span> <strong>[paper]</strong>. Discounting by <span class="math inline">\(e^{-\omega D}\)</span> per move makes the factor independent of how a stretch of time is cut into moves.</li>
+<li><strong>The power <span class="math inline">\(C^\zeta\)</span> with <span class="math inline">\(\zeta&gt;1\)</span>.</strong> Invariance under a common risk fixes the power form <strong>[paper]</strong>, and so, in continuous time, does combining with an independent parallel process <strong>[paper]</strong>. A strict preference for reliable over unreliable attainment gives <span class="math inline">\(\zeta&gt;1\)</span>. On a discrete-round model these representation theorems fail, because capabilities there skip a gap of values <strong>[Lean: counterexample]</strong>; this is one reason to work in continuous time.</li>
+<li><strong>Volumes with the exponent <span class="math inline">\(1-\zeta\)</span>.</strong> Then splitting a goal into parts with capabilities proportional to their volumes changes nothing <strong>[paper, checked by computation]</strong>.</li>
+<li><strong>Itineraries factorise.</strong> With one target at a time, the sum over all itineraries equals the linear count <span class="math inline">\(V_h\)</span>, computable by one linear solve per human and splicable across models <strong>[paper; the two-level count checked on 120 random pairs in exact arithmetic]</strong>.</li>
+<li><strong>Action weights as waypoint weights [prop].</strong> Splitting an action into indistinguishable copies should leave power unchanged, the same invariance as for states.</li>
+<li><strong>Human weights in <span class="math inline">\(P\)</span> [prop for the weights].</strong> The unweighted form satisfies the project’s corrected composition axioms <strong>[Lean, trial]</strong>; weights are read as replication.</li>
+<li><strong><span class="math inline">\(\rho=1\)</span>.</strong> <span class="math inline">\(\rho\)</span> is a parameter of the long-term level that sets aversion to uncertainty across possible plays. Only for <span class="math inline">\(\rho\in\{0,1\}\)</span> is the metric’s own value at a cut a sufficient edge datum <strong>[paper: theorem and smallest counterexample]</strong>. So <span class="math inline">\(\rho=1\)</span> is what lets the metric work on a hierarchy. The cost: aversion to uncertainty <em>across</em> plays is given up at level L; aversion to low power <em>within</em> a play remains through <span class="math inline">\(\eta\)</span> and <span class="math inline">\(\xi\)</span>.</li>
+<li><strong>The form of level T with <span class="math inline">\(\eta&gt;0\)</span></strong> is selected by one of the original paper’s axioms <strong>[paper]</strong>.</li>
+<li><strong>An integral over time, not a sum over ticks.</strong> A sum over ticks of length <span class="math inline">\(\Delta\)</span> with weight <span class="math inline">\(\Delta\)</span> tends to the integral; with weight 1 it differs by <span class="math inline">\(\log_2\Delta\)</span> <strong>[paper]</strong>. Only the integral gives the same <span class="math inline">\(L\)</span> in a coarse and a fine model of the same stretch.</li>
+<li><strong>A soft rule</strong>, since no robot in the project optimises.</li>
+</ol>
+</section>
+<section id="free-parameters-and-open-points" class="level2">
+<h2 class="anchored" data-anchor-id="free-parameters-and-open-points">Free parameters and open points</h2>
+<p><em>Normative parameters</em> (choices about values, not facts): <span class="math inline">\(\zeta&gt;1\)</span>, <span class="math inline">\(\xi&gt;0\)</span>, <span class="math inline">\(\eta&gt;0\)</span>, the discount rates <span class="math inline">\(\omega_H\)</span> and <span class="math inline">\(\omega_r\)</span>, the robot’s decidedness <span class="math inline">\(\beta_r\)</span>, the yardstick <span class="math inline">\(p_0\)</span>, the weights <span class="math inline">\(\omega_h\)</span>, <span class="math inline">\(\Psi\)</span>, <span class="math inline">\(\Psi_h\)</span>, and who counts as a human. <em>Descriptive inputs</em> (beliefs about facts): the models and their links, and the humans’ behaviour <span class="math inline">\(\pi_H\)</span>, <span class="math inline">\(\pi^0_H\)</span>.</p>
+<p>Open:</p>
+<ul>
+<li>The human and action weights are not derived from axioms yet.</li>
+<li>Who is counted when people are born or die.</li>
+<li>The order of aggregation: here humans are aggregated at each moment and then over time; orders that first aggregate each life are not yet examined.</li>
+<li>Level C on the continuous-time domains: one first reading made the axioms jointly unsatisfiable <strong>[Lean]</strong>; with the end-of-event reading they are satisfiable <strong>[Lean]</strong>, but the restated claims are still open.</li>
+<li>Which estimate to use for the edge data at the top of the hierarchy, and what an axiom on them should say.</li>
+<li>The bound <span class="math inline">\(q\le\Psi/p_0\)</span> (no goal contributes more than its volume) can fail on coarse models.</li>
+<li>Hand-overs between models that overlap only in part.</li>
+<li>For (GR): which prior on nature’s splits, steering within a cell, refinement in time.</li>
+<li>For the hierarchy metric: its formal definition, the axioms (H1) to (H4), hierarchies that grow over time, and whether the conditions of the inequality hold for a robot’s actual models.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/mensch72\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

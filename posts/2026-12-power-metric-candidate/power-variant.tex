@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[british]{babel}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ld}{\log_2}
+\newcommand{\st}[1]{\textsf{[#1]}}
+
+\title{A candidate power metric for a model hierarchy\\with weighted humans, states and actions,\\on trajectory goals}
+\author{Working note, 21 December 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Purpose.} This note proposes one concrete variant of the power metrics, built
+from the current results of the safe-agents project (repository \texttt{lean\_safe\_agent\_design},
+notes \texttt{power-axiomatics}, \texttt{phase-a-*}, \texttt{normative-parameters},
+\texttt{model-families}, \texttt{goals}, \texttt{model-revision}). It is a proposal, not a decision:
+no axiom is required (ruling 46), and the variant only collects the choices that the results so
+far favour. Status tags: \st{Lean} proved in Lean; \st{paper} proved on paper and checked
+independently or by computation; \st{prop} proposed here or in the notes, not derived.
+
+\section{Setting}
+
+\begin{itemize}
+\item \emph{Hierarchy.} Models $M_0$ (wide, coarse) and $M_1,\dots$ (narrow, fine) of one modeller,
+  with links: exit maps $\varphi_i$ and exit laws $\varepsilon_i(\cdot\mid e)$ from the exits $e$
+  of $M_i$ to states of the coarser model, and entry laws. Models are event game forms in
+  continuous time: a move $m$ from $x$ to $x'$ has a random duration $D_m$.
+\item \emph{Humans} $h\in\mathcal H$ with weights $\omega_h>0$; \emph{states} with the world
+  model's weight $\Psi(x)>0$; \emph{actions} of $h$ with weights $\Psi_h(a)>0$, and
+  $\Psi_h(\varnothing)=1$ for a move in which $h$ does not act. One yardstick $p_0>0$ for all
+  models of the hierarchy.
+\item \emph{Waypoints.} Every move ends at a waypoint of $h$, the pair $y=(a_h(m),x')$ of $h$'s
+  action in the move and the landing state, with weight
+  $\Psi_h(y)=\Psi_h(a)\,\Psi(x')$.
+\item \emph{Believed behaviour.} $\pi_H(y)$, the humans' joint behaviour while $h$ aims at $y$;
+  $\pi^0_H$, their behaviour without a singled-out goal; the robot's policy $\pi_r$.
+\end{itemize}
+
+\section{The metric}
+
+\paragraph{Goals.} A trajectory goal of $h$ is a finite list $g=(y_1,\dots,y_n)$ of waypoints,
+reached if the next $n$ waypoints are $y_1,\dots,y_n$ in this order, with volume
+\[
+  \mu(g)=\prod_{k=1}^{n}\frac{\Psi_h(y_k)}{p_0},\qquad \mu(())=1 .
+\]
+Coarser cells are unions of waypoints with the summed weight; with singleton cells the metric
+below is exact.
+
+\paragraph{Level C (one aim).} With the humans' discount rate $\omega_H$ and the move factor
+$w(m)=e^{-\omega_H D_m}$, the discounted probability that the next waypoint is $y$ when $h$ aims at
+it is
+\[
+  q_h(y\mid x)=\E_{\pi_H(y),\,\pi_r}\bigl[\,w(m)\,\mathbf 1\{(a_h(m),x')=y\}\bigr].
+\]
+The capability of $g$ is the product of these factors along $g$ (one target at a time).
+
+\paragraph{Level I (individual power, the count).} Each goal contributes
+$\mu(g)^{1-\zeta}C_h^g(x)^{\zeta}$, $\zeta>1$. Summed over all trajectory goals this is the
+solution of a linear recursion, the \emph{count} $V_h$:
+\[
+  V_h(x)=1+\sum_{y=(a,x')}
+     \Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)^{\zeta}\;V_h(x')
+  \quad (x\notin X^\top),
+  \qquad V_h(x)=\bar V_h(x)\quad (x\in X^\top),
+  \qquad I_h(x)=\ld V_h(x),
+\]
+where $\bar V_h(x)\ge1$ is the \emph{continuation count} at the terminal state $x$, an input of
+the evaluation (see ``Continuation values'' below). $\bar V_h=1$ means that nothing beyond the
+model is counted.
+
+\paragraph{Level P (aggregate power).}
+\[
+  P(x)=-\ld\sum_{h\in\mathcal H}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
+\]
+
+\paragraph{Levels T and L (long-term power), with $\rho=1$.} Along the play $(X_t)_{t\ge0}$ in
+continuous time under $\pi^0_H$ and $\pi_r$, with the robot's rate $\omega_r$,
+\[
+  V_L(x)=\E_{\pi^0_H,\,\pi_r}\Bigl[\int_0^{\tau}e^{-\omega_r t}\,2^{-\eta P(X_t)}\,dt
+      \;+\;e^{-\omega_r\tau}\,\bar V_L(X_\tau)\Bigr],
+  \qquad L(x)=-\ld V_L(x),\qquad \eta>0 ,
+\]
+where $\tau$ is the time at which the play reaches a terminal state, and $\bar V_L\ge0$ is the
+\emph{continuation powerlessness} there, the discounted integral of $2^{-\eta P}$ beyond the
+model, again an input. On a semi-Markov model a state $x$ held for the duration $D$ contributes
+$2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so $V_L$ solves a linear recursion with
+$V_L=\bar V_L$ at the terminal states. At a terminal state, $P$ itself is computed from
+$I_h=\ld\bar V_h$.
+
+\paragraph{Continuation values and truncation.} The data at a terminal state are the metric's
+own quantities there, $(\bar V_h)_h$ and $\bar V_L$, and nothing else. Otherwise any number could
+encode the rest of the world, and truncation would hold trivially.
+\begin{itemize}
+\item \emph{Truncation is exact.} Cut a model at a set of states from which play does not come
+  back, make them terminal, and give them the full model's own values as data. Then every value
+  before the cut is unchanged. This holds because both recursions are linear and read only the
+  next states. For the count, it is the statement that each list of waypoints splits uniquely at
+  the cut, and volumes and capabilities factorise there, under one target at a time. For $L$ it
+  holds exactly because $\rho=1$; for $\rho\notin\{0,1\}$ the own value at the cut is not a
+  sufficient datum \st{paper: theorem and smallest counter-model}.
+\item \emph{Cuts inside an event.} If a cut falls at a state reached by a sub-move, which ends no
+  event, the datum is the count \emph{as if arriving there did not count}, the analogue of the
+  value below the target $B$ of the level C. The count alone is then not sufficient. Cuts at the
+  ends of events need only $\bar V_h$.
+\item \emph{Where the data come from.}
+  \begin{enumerate}
+  \item From the next coarser model of the hierarchy (Section 3): the exit law carries its values.
+  \item At the top of the hierarchy, from an estimate: for example the stationary solution of the
+    same recursions on a coarse recurrent model, or the values of a reference situation.
+  \item As a bracket, a guaranteed value and a ceiling, where nothing better is known (the
+    brackets of model revision). The robot's rule states how it reads the bracket.
+  \end{enumerate}
+\item \emph{The default $\bar V_h=1$, $\bar V_L=0$ is not neutral.} It says the world ends at the
+  model's horizon: no goals beyond, no powerlessness beyond. This makes plays that end early look
+  powerless in $I_h$ but harmless, even good, in $L$, since no powerlessness accrues after the end. Such a model favours letting play end, and so invites
+  exactly the end-of-horizon behaviour that safe design should avoid. A positive estimate of both
+  data, or a bracket, should therefore be the rule, not the exception.
+\end{itemize}
+
+\paragraph{The robot's rule (soft, ruling 88).} For $\beta_r<\infty$,
+\[
+  \pi_r(a\mid x)\;\propto\;\Bigl(\E_{\pi^0_H}\bigl[V_L(x')\mid a\bigr]\Bigr)^{-\beta_r},
+\]
+or an aspiration-based rule that reads $L$ among other metrics; the argmax is only a limit.
+
+\section{The metric is a function of the hierarchy, not of one model}
+
+\subsection{What each level counts}
+
+Fix a coarse model $M_0$ and a fine model $M_1$ that describes one stretch of $M_0$ in more detail
+and ends at exits $e$, handed back to $M_0$ by the exit law $\varepsilon_1(\cdot\mid e)$.
+\begin{itemize}
+\item $V^{(0)}_h$, the count on $M_0$ alone, counts lists of \emph{coarse} waypoints. It cannot
+  name a goal that distinguishes situations $M_0$ lumps together, or that fixes a waypoint
+  between two coarse events, such as ``be at the door end of the hall after half a minute''.
+\item $V^{(1)}_h$, the count on $M_1$ alone, counts lists of fine waypoints that end inside the
+  stretch. It knows nothing after the exits.
+\item The \emph{spliced} count counts lists of fine waypoints up to an exit, followed by coarse
+  waypoints from there on, each list once:
+  \[
+    V_h(y)=1+\sum_{y'}K^{(1)}_h(y,y')\,V_h(y')\ \ \text{at interior states of }M_1,
+    \qquad
+    V_h(e)=\sum_x\varepsilon_1(x\mid e)\,V^{(0)}_h(x)\ \ \text{at exits,}
+  \]
+  with $K^{(1)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}q^{(1)}_h(y'\mid y)^\zeta$. Its goal set is
+  larger than either level's. It is not the coarse count corrected; it counts other goals.
+\end{itemize}
+
+\subsection{In what sense the coarse count approximates the fine one}
+
+A coarse goal is a \emph{merge} of fine goals: the coarse cell is the union of the fine
+waypoint sequences that lead into it over the coarse step. Two named properties relate the
+levels: the volumes add up over the merge, $\mu(g)=\sum_i\mu(g_i)$ (with one $p_0$), and the
+coarse capability is the summary of the fine ones, $C^g=\sum_i C^{g_i}$ (the models are
+consistent). Under these properties, the merged goal's contribution is at most the sum of its
+parts' contributions:
+\[
+  \mu(g)^{1-\zeta}\Bigl(\sum_i C^{g_i}\Bigr)^{\zeta}\ \le\ \sum_i\mu(g_i)^{1-\zeta}\bigl(C^{g_i}\bigr)^{\zeta},
+\]
+with equality if and only if the capabilities are proportional to the volumes. This holds
+because $(C,\mu)\mapsto C^{\zeta}\mu^{1-\zeta}$ is the perspective of $C^{\zeta}$: for
+$\zeta\ge1$ it is jointly convex and positively homogeneous of degree one, hence subadditive
+\st{by hand, here}. So:
+\begin{enumerate}
+\item On the goals the coarse model can name, the coarse count is a \emph{lower bound} on the
+  fine count of their refinements. It is exact only when the human cannot steer within the
+  coarse cell beyond chance, that is, when the capabilities are proportional to the volumes.
+  The difference is real power: being able to choose \emph{which} part of a coarse cell one
+  reaches.
+\item Fine goals that are no part of any coarse goal, for example lists that end between two
+  coarse events, are missing from the coarse count altogether, and no inequality accounts for
+  them.
+\item Without consistency (the coarse model's step is not the summary of the fine one), there is
+  no ordering. If the coarse step is \emph{contained}, a set of possibilities that includes the
+  summary, its worst and best cases bracket the fine value.
+\end{enumerate}
+In short, the coarse count is not an approximation of the fine count. It is an exact count of
+a coarser goal set, and under consistency a lower bound on what the finer goal set would show.
+
+\subsection{Generic refinement: a coarse count that estimates the fine one}
+
+The lower bound above is a property of a particular reading: it compares the coarse count with
+one fine model whose split of each coarse cell is the uniform one (proportional capabilities) or
+better. A metric meant to stand for what a finer model \emph{would} show needs an axiom that
+compares it with a \emph{generic} refinement instead. This applies even to metrics evaluated on a
+single model, since every model is a coarsening of reality.
+
+\smallskip\noindent\textbf{(GR) Generic refinement consistency} \st{prop}. Split every waypoint
+$y$ of weight $w=\Psi_h(y)/p_0$ into micro-waypoints that the human cannot steer between. Nature
+divides the probability of $y$ among them by a random law drawn from a symmetric prior, the same
+for every waypoint. The metric's value equals the \emph{expected} value of the count on the refined
+model, in the limit of many micro-waypoints.
+
+\smallskip\noindent\emph{The Dirichlet case} (the user's draft on weighted metrics, variant D-dir).
+Split $y$ into $n=w$ micro-waypoints, with nature's shares $p\sim\mathrm{Dirichlet}(\alpha,\dots,\alpha)$.
+Each share has the law $\mathrm{Beta}(\alpha,(n-1)\alpha)$, so for $n\to\infty$
+\[
+  \E\sum_{i=1}^{n}1^{1-\zeta}\bigl(q\,p_i\bigr)^{\zeta}
+  \;\longrightarrow\; C(\zeta,\alpha)\,w^{1-\zeta}q^{\zeta},
+  \qquad
+  C(\zeta,\alpha)=\frac{\Gamma(\alpha+\zeta)}{\alpha^{\zeta}\,\Gamma(\alpha)} ,
+\]
+where each micro-waypoint has volume 1, so that the coarse volume $w$ is their number
+\st{the draft; the limit checked numerically
+here, $\zeta=2,\alpha=1$ and $\zeta=2.5,\alpha=\tfrac12$}. Facts about it:
+\begin{itemize}
+\item $C(\zeta,\alpha)\ge1$ (Jensen), $C\to1$ as $\alpha\to\infty$ (the uniform split, the lower
+  bound of the previous subsection), and $C(\zeta,1)=\Gamma(\zeta+1)$, which is $2$ for $\zeta=2$.
+  Smaller $\alpha$ means more uneven splits by nature, hence more to gain from the detail.
+\item $C$ does not depend on $w$, so merging two waypoints still adds their contributions (the
+  draft's merge test passes).
+\item $C$ multiplies every kernel entry, so the count of a list of $n$ waypoints gains $C^{n}$.
+  Equivalently, (GR) with a Dirichlet prior is the plain count with the yardstick
+  $p_0\,C(\zeta,\alpha)^{1/(\zeta-1)}$ in place of $p_0$, since
+  $C\,(\Psi/p_0)^{1-\zeta}=(\Psi/(p_0C^{1/(\zeta-1)}))^{1-\zeta}$ \st{by hand, here}. So the axiom
+  does not change the form of the metric. It ties the yardstick to the prior on nature's
+  splits, which until now was a free choice.
+\end{itemize}
+Under (GR), the coarse count is an estimate of the fine count in expectation over refinements,
+not a lower bound. Two limits remain:
+\begin{enumerate}
+\item The prior covers splits by \emph{nature}. If the human can steer within a coarse cell, the
+  fine count can exceed the estimate. One reading takes a smaller $\alpha$ for cells where steering
+  is plausible; another keeps the gap as a known bias.
+\item Refinement in \emph{time}, splitting a step into $k$ shorter ones, needs its own consistency.
+  The draft's time-weighted immediate term $\delta t\,(r-1)/\ln r$ (variant D-t) passes the test of
+  merging two steps of equal ratio. It is not yet part of the variant here.
+\end{enumerate}
+In the hierarchy, (GR) replaces (H1) below by its expected form: adding a fine model that is a
+generic refinement of a coarse stretch leaves the value unchanged in expectation.
+
+\subsection{Decisions use one metric of the whole hierarchy}
+
+The proposal is \emph{not} to decide on one level. A power metric should take as input a model
+hierarchy $\mathfrak H=(M_0,M_1,\dots;\text{links})$ and a situation, meaning the present state
+of every model that describes it. At a situation it evaluates on the finest model that describes
+the present, and passes up the tree of models at the exits. For a deeper hierarchy, each level's
+exits take their values from the level above, recursively. $P$ combines the humans of the finest
+model with the coarse values of the others, matched by label. Since $\rho=1$, $V_L=2^{-L}$ is
+linear and splices exactly as $V_h$ does. The robot compares its actions by this one spliced
+value. Where no model describes what follows, the boundary value is a bracket, a guaranteed
+value and a ceiling; the decision rule states how it reads it.
+
+The framework already has the pieces. A metric's evaluation takes numbers at blind spots as an
+argument (\texttt{Trial/Models/Inputs.lean}). The two-level count is checked
+(\texttt{model-families}, Section 3.3). Model revision at one blind spot gives the brackets
+(\texttt{Trial/Levels/Revision.lean}). What is missing is the definition of a candidate metric
+whose argument is the hierarchy itself, with axioms of its own. Proposed axioms \st{prop}:
+\begin{itemize}
+\item[(H1)] \emph{No gain from consistent detail.} If $M_1$ refines a stretch of $M_0$
+  consistently and the capabilities are proportional to the volumes, adding $M_1$ leaves the
+  value unchanged.
+\item[(H2)] \emph{Locality.} The value depends on a fine model only through the stretch it
+  describes and its exit values.
+\item[(H3)] \emph{Monotone refinement.} Under consistency, adding a fine model never lowers the
+  count. The inequality above gives this.
+\item[(H4)] \emph{Same hierarchy for all actions.} At one decision, every action is evaluated on
+  the same hierarchy.
+\end{itemize}
+(H4) matters because (H3) means that more detail raises the count, even when nothing in the
+world changes. Comparing values computed on different hierarchies, such as before and after the
+robot refines its model, compares resolutions, not power. If the hierarchy grows over time,
+long-term power along a play needs either one fixed hierarchy per evaluation, or values
+normalised by the coarse count of the same goals. Which of the two to use is open.
+
+\section{Why these choices}
+
+\begin{enumerate}
+\item \emph{Capability $=$ discounted probability ($f=\mathrm{id}$).} The level-C axioms give
+  $f(C)=\E\,a^{\tau-t}$ with $f$ free \st{Lean: \texttt{firstTheoremGAC}; timed domains stated}.
+  Failure scaling (CF), timing of risk (CR) and consistent delay (CD) select $f=\mathrm{id}$, a
+  constant factor per step \st{paper}. In time, (CF-t) gives $f=\mathrm{id}$ on both timed
+  domains \st{paper}. Discounting by $e^{-\omega D}$ per move makes the factor independent of
+  how a stretch of time is cut into moves.
+\item \emph{$\varphi(C)=C^\zeta$ with $\zeta>1$.} Invariance under a common risk fixes the power
+  form on all capabilities \st{paper}. So does, in continuous time, composition with an
+  independent parallel component decided at once \st{paper}. Strict preference for reliable
+  over unreliable attainment gives $\zeta>1$. On the Round domain the representation theorems
+  fail, because the capabilities there have a gap $(\gamma,1)$ \st{Lean:
+  \texttt{FindingIPLexCounter}}. This is one reason to state the metric in continuous time,
+  where the values fill $[0,1]$.
+\item \emph{Volumes with exponent $1-\zeta$.} A goal merged from parts contributes what the parts
+  contribute together when their capabilities are proportional to their volumes, so splitting a
+  goal changes nothing it should not \st{paper, checked by computation}. With the landing bound
+  $q\le\Psi/p_0$, every goal contributes at most its volume.
+\item \emph{Trajectory goals factorise.} With singleton cells and one target at a time, the sum
+  over all lists equals the linear count $V_h$ (the trajectory-power note's kernel form). This
+  makes the metric computable by one linear solve per human, and splicable across models
+  \st{paper; two-level count checked on 120 random pairs, exact arithmetic}.
+\item \emph{Action weights as waypoint weights} \st{prop}. Splitting an action into copies that
+  no one can tell apart, with its weight split, should leave power unchanged. Treating the
+  action as part of the waypoint makes this the same invariance as for states, so the exponent
+  $1-\zeta$ carries over. The project's step G6 (weights on humans and actions) is not yet done.
+\item \emph{$P$ with human weights} \st{prop for the weights}. The unweighted form is exactly a
+  Kolm--Pollak equivalent of the $I_h$, equivalently Atkinson's equivalent of $2^{I_h}$ with
+  inequality aversion $1+\xi$ (exact identity). It satisfies the corrected composition axioms
+  with a static component \st{Lean, trial: \texttt{PaperPCorrected}}. Weights $\omega_h$ are
+  read as replication: a human of weight 2 counts as two identical humans. This replaces
+  anonymity (P1).
+\item \emph{$\rho=1$.} Only for $\rho\in\{0,1\}$ (or $\gamma_r=0$) is the metric's own value at a
+  cut a sufficient boundary value \st{paper: smallest counter-model and theorem}. In the paper's
+  ranges, truncation holds exactly at $\rho=1$ \st{paper}. So $\rho=1$ is what makes the metric
+  work on a hierarchy. Cost: aversion to uncertainty across plays is given up at the level L
+  (it remains through $\eta$ and $\xi$ within a play).
+\item \emph{The third form of $T$, $\eta>0$.} The paper's (T4) selects it; the weaker forms of
+  (T7) and (T8) for several humans leave $\eta$ free within its sign \st{paper}.
+\item \emph{The time integral.} A sum over ticks with weight $\Delta$ tends to the integral as
+  $\Delta\to0$. With weight 1 it differs by $\ld\Delta$ \st{paper}. So only the integral gives
+  the same $L$ in a coarse and a fine model of the same stretch.
+\item \emph{Soft rule.} No robot optimises (ruling 88); $\beta_r$ sets how decidedly.
+\end{enumerate}
+
+\section{Free parameters and open points}
+
+\noindent\emph{Normative parameters:} $\zeta>1$, $\xi>0$, $\eta>0$, $\omega_H$, $\omega_r$,
+$\beta_r$, $p_0$, the weights $\omega_h$, $\Psi$, $\Psi_h$, and who counts.
+\emph{Descriptive:} the models, links, $\pi_H$, $\pi^0_H$.
+
+\smallskip\noindent\emph{Open:}
+\begin{itemize}
+\item Human and action weights: G6 is not derived.
+\item Who is counted when people are born or die, rules (A) to (C).
+\item The order of aggregation: the paper's order is ex post and compares simultaneous
+  segments. The orders that aggregate each life first are typed but not examined.
+\item Level C on the timed domains: the first reading of the next start state makes the axioms
+  unsatisfiable together \st{Lean}. They are satisfiable with the end-of-event reading
+  \st{Lean}, but the restated claims are still open.
+\item The continuation data at the top of the hierarchy: which estimate, and what an
+  axiom on them should say.
+\item The landing bound fails on coarse models. Then the hierarchy needs a fine model, or the
+  bound becomes a hypothesis on the coarse one.
+\item Spread hand-overs between models that overlap only in part, beyond the linear splice above.
+\item (GR): which prior on nature's splits; steering within a cell; refinement in time.
+\item Hierarchy-level candidates: their definition and the axioms (H1) to (H4); a growing
+  hierarchy; and whether the conditions of the inequality hold for the robot's actual models.
+\end{itemize}
+
+\end{document}
