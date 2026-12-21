@@ -36,20 +36,28 @@ It never maximises: it picks actions at random, with more probability on the bet
 
 What is new in this proposal is the last part of the title.
 A real robot never has one exact model of the world.
-It has a coarse model of the big picture and finer models of the parts that currently matter, for example a model of the whole building and a detailed model of the room it is in.
+It has a hierarchy of models: a coarse model of the big picture, finer models of the parts that currently matter, still finer ones inside those, and so on, for example a model of the city, of the building, of the room and of the table in front of it.
+Even the coarsest model ends somewhere: it covers only a limited stretch of time or of possibilities.
 The proposal says the power metric should be a function of this whole *hierarchy of models*, not of any single model in it.
 
 ## The setting
 
-- **Models.** There is a coarse model $M_0$ and finer models $M_1, M_2, \dots$, each of which describes one stretch of the coarse model in more detail.
-  Each model is a game in continuous time: in a state $x$, the players (humans and robot) act, and a *move* $m$ takes the world to a new state $x'$ after a random duration $D_m$.
-  A fine model ends at *exits* $e$; an *exit law* $\varepsilon(\cdot\mid e)$ says in which state of the coarse model the world then is.
-- **Weights.** Humans $h$ have weights $\omega_h>0$ (normally all 1).
+- **Models.** Each model is a game in continuous time: in a state $x$, the players (human players and the robot) act, and a *move* $m$ takes the world to a new state $x'$ after a random duration $D_m$.
+- **The hierarchy.** The models form a tree $\mathfrak H$ with any number of levels.
+  The root $M_0$ is the coarsest model.
+  Every other model $M_i$ has a *parent* $M_{p(i)}$, one level coarser, and describes one stretch of it in more detail; several children may describe different stretches of the same parent, and a child may have children of its own.
+  A model $M_i$ ends at *exits* $e$; an *exit law* $\varepsilon_i(\cdot\mid e)$ says in which state of its parent the world then is, and an *entry law* says where in $M_i$ one starts when the parent enters the stretch.
+  The root has no parent: it is itself *truncated*, with terminal states beyond which nothing is modelled (the edge data below).
+- **Weights.** A human *player* $h$ of a model may stand for more than one human, for example "the other passengers" or "the residents of district 3".
+  Its weight $\omega_h>0$ is the number of humans it represents; every single human has the same weight, 1.
   States $x$ have weights $\Psi(x)>0$, and human $h$'s actions $a$ have weights $\Psi_h(a)>0$; "not acting" has weight 1.
   These weights say how much "room" a state or action takes up, so that splitting a state into two indistinguishable copies does not double anybody's power.
   A single yardstick $p_0>0$ converts weights into numbers of goals.
 - **Waypoints.** Every move ends at a *waypoint* of $h$: the pair $y=(a,x')$ of what $h$ did in the move and where the world landed.
   Its weight is $\Psi_h(y)=\Psi_h(a)\,\Psi(x')$.
+  A waypoint is just a *state* in the usual sense, of a slightly enlarged model: one whose states also record $h$'s last action, $X_h^+=(A_h\cup\{\varnothing\})\times X$.
+  If $h$'s actions do not matter for $h$'s goals (all action weights 1 and only the landing counts), waypoints are simply the states $x'$ the world passes through.
+  The usual notion of a goal as a set of states is the case of a list of length one with a coarse cell (below).
 - **Believed behaviour.** The robot believes that when $h$ aims at waypoint $y$, the humans behave according to $\pi_H(y)$, and when no one aims at anything in particular, according to $\pi^0_H$.
   The robot's own policy is $\pi_r$.
 
@@ -71,7 +79,13 @@ The *discounted probability* that $h$'s next waypoint is $y$, if $h$ aims at it,
 $$
 q_h(y\mid x)=\mathbb{E}_{\pi_H(y),\,\pi_r}\bigl[\,w(m)\,\mathbf 1\{(a_h(m),x')=y\}\bigr].
 $$
-The capability $C^g_h(x)$ of a goal is the product of these factors along the list: $h$ aims at one waypoint at a time.
+The *capability* of a goal $g=(y_1,\dots,y_n)$, $y_k=(a_k,x_k)$, is the discounted probability of passing through its waypoints in order, when $h$ aims at one waypoint at a time (at $y_1$ until it is reached, then at $y_2$, and so on):
+$$
+C^g_h(x)=\mathbb{E}\Bigl[\prod_{k=1}^{n} w(m_k)\,\mathbf 1\{(a_h(m_k),x'_k)=y_k\}\Bigr]
+=\prod_{k=1}^{n} q_h(y_k\mid x_{k-1}),\qquad x_0=x,\qquad C^{()}_h(x)=1,
+$$
+where $m_k$ is the $k$-th move, played under $\pi_H(y_k)$ and $\pi_r$.
+The product form holds because each waypoint fixes the state $x_k$ from which the next one is aimed at.
 
 ### Level I: individual power as a count of goals
 
@@ -81,7 +95,7 @@ For a goal of volume 1, this is $C^\zeta$: a goal reached for sure counts fully,
 This is what makes reliable control worth more than mere luck.
 
 Summing over *all* itineraries looks hopeless, since there are infinitely many.
-But the sum factorises waypoint by waypoint, so it is the solution $V_h$ of a linear system of equations, one equation per state:
+But by the product form of $C^g_h$, the term of a list factorises waypoint by waypoint, $\mu(g)^{1-\zeta}(C^g_h)^\zeta=\prod_k(\Psi_h(y_k)/p_0)^{1-\zeta}q_h(y_k\mid x_{k-1})^\zeta$, so the sum is the solution $V_h$ of a linear system of equations, one equation per state:
 $$
 V_h(x)=1+\sum_{y=(a,x')}\Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)^{\zeta}\;V_h(x')
 \quad (x \text{ not terminal}),
@@ -89,10 +103,13 @@ V_h(x)=1+\sum_{y=(a,x')}\Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)
 $$
 The "1" counts the empty goal, "just stay as you are".
 Each other term says: go to waypoint $y$ first, then pursue any goal from there on.
-Individual power is the logarithm, measured in bits:
+Individual power is the logarithm, scaled by $1/\zeta$:
 $$
-I_h(x)=\log_2 V_h(x).
+I_h(x)=\frac1\zeta\log_2 V_h(x).
 $$
+The factor $1/\zeta$ puts $I_h$ on the scale of capabilities rather than of $C^\zeta$: halving the capabilities of all non-empty goals multiplies their terms by $2^{-\zeta}$, which the factor turns back into (roughly, because of the empty goal) one bit.
+With it, $k$ goals of volume 1 reachable for sure give $I_h=\frac1\zeta\log_2(1+k)$, counting the empty goal.
+The scale factors here and below ($1/\zeta$, $1/\xi$, $1/(\eta\rho)$) are a proposed convention: they change units, not the ordering of situations at any one level, but they matter where levels are combined, as in the robot's rule.
 $\bar V_h(x)\ge 1$ is the *continuation count* at a terminal state of the model, an input discussed below.
 
 ::: {.callout-note appearance="simple"}
@@ -101,21 +118,23 @@ $\bar V_h(x)\ge 1$ is the *continuation count* at a terminal state of the model,
 A human stands in a hall with two doors $A$ and $B$, each of weight $p_0$ (volume 1), and the model ends behind them ($\bar V_h=1$).
 Take $\zeta=2$.
 If either door is reached with discounted probability $0.9$ when aimed at, then
-$V_h=1+0.9^2+0.9^2=2.62$, so $I_h=\log_2 2.62\approx1.39$ bits.
+$V_h=1+0.9^2+0.9^2=2.62$, so $I_h=\tfrac12\log_2 2.62\approx0.69$ bits.
 If door $B$ is locked and the human only reaches it by a fluke ($q=0.1$), then
-$V_h=1+0.81+0.01=1.82$ and $I_h\approx0.86$ bits.
-The locked door costs about half a bit, not nothing: a goal one cannot reliably reach hardly counts.
+$V_h=1+0.81+0.01=1.82$ and $I_h\approx0.43$ bits.
+The locked door costs about a quarter of a bit, more than a third of the human's power: a goal one cannot reliably reach hardly counts.
 :::
 
 ### Level P: aggregate power of all humans
 
 $$
-P(x)=-\log_2\sum_{h}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
+P(x)=-\frac1\xi\log_2\sum_{h}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 ,
 $$
+where the sum runs over the human players and $\omega_h$ is the number of humans that player $h$ stands for.
 This aggregation is *inequality-averse*: the humans with little power dominate the sum, so raising the power of the weakest helps most.
 The larger $\xi$, the more the metric cares about the weakest.
-Up to the factor $\xi$ and an additive constant, this is a well-known equally-distributed-equivalent from welfare economics (Kolm–Pollak's, for the $I_h$, or equivalently Atkinson's, with inequality aversion $1+\xi$, for $2^{I_h}$).
-A human of weight 2 counts as two identical humans.
+With $n$ humans of equal power $I$, $P=I-\frac1\xi\log_2 n$; in general $\min_h I_h-\frac1\xi\log_2 n\le P\le\min_h I_h$ for $n$ humans in total.
+Up to the additive constant $\frac1\xi\log_2 n$, this is a well-known equally-distributed-equivalent from welfare economics (Kolm–Pollak's, for the $I_h$, or equivalently Atkinson's, with inequality aversion $1+\xi$, for $2^{I_h}$).
+A player of weight 2 counts exactly as two players of weight 1 with the same power.
 
 ### Levels T and L: power over time
 
@@ -123,8 +142,10 @@ Along the play $(X_t)_{t\ge0}$ that the robot expects, with humans following $\p
 $$
 V_L(x)=\mathbb{E}_{\pi^0_H,\,\pi_r}\Bigl[\int_0^{\tau}e^{-\omega_r t}\,2^{-\eta P(X_t)}\,dt
 \;+\;e^{-\omega_r\tau}\,\bar V_L(X_\tau)\Bigr],
-\qquad L(x)=-\log_2 V_L(x),\qquad \eta>0 .
+\qquad L(x)=-\frac1\eta\log_2 V_L(x),\qquad \eta>0 .
 $$
+This is the case $\rho=1$ of the general form $L=-\frac{1}{\eta\rho}\log_2\mathbb{E}\bigl[(\int\dots)^{\rho}\bigr]$, where $\rho$ sets aversion to uncertainty across possible plays; why $\rho=1$ is chosen is explained below.
+The factor $1/\eta$ keeps $L$ on the scale of $P$: if $P$ is constant along the play and nothing comes after the model, $L=P-\frac1\eta\log_2\frac{1}{\omega_r}$, the power minus a constant set by the time horizon.
 Here $\tau$ is the time at which the play reaches the end of the model, and $\bar V_L\ge0$ is the powerlessness expected beyond that end, again an input.
 Again, a low-power moment weighs much more than a high-power moment, more so for larger $\eta$.
 If the world stays in state $x$ for time $D$, that stretch contributes $2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so $V_L$ also solves a linear system.
@@ -132,13 +153,18 @@ If the world stays in state $x$ for time $D$, that stretch contributes $2^{-\eta
 ### The robot's rule
 
 The robot does not optimise (a standing decision of the project).
-It picks action $a$ with probability
+In the simplest variant, based on power alone, it picks action $a$ with probability
 $$
-\pi_r(a\mid x)\;\propto\;\Bigl(\mathbb{E}_{\pi^0_H}\bigl[V_L(x')\mid a\bigr]\Bigr)^{-\beta_r},
+\pi_r(a\mid x)\;\propto\;2^{\beta_r Q_r(x,a)},\qquad
+Q_r(x,a)=-\frac1\eta\log_2\mathbb{E}_{\pi^0_H}\bigl[V_L(x')\mid a\bigr],
 $$
 so actions that are expected to leave the humans less powerless are more likely.
 $\beta_r<\infty$ sets how decided it is; only in the limit $\beta_r\to\infty$ would it optimise.
-An aspiration-based rule that reads $L$ among other metrics is an alternative.
+
+This rule only serves to show how the metric enters a decision.
+The robot we actually intend to propose will look different: it will *softly assist some principal*, as in assistance games, softly maximising what it currently believes is the principal's long-term utility function, and helping the principal achieve their current aspirations by a suitable form of satisficing.
+All of this is *constrained*: it must not reduce long-term human power ($L$), nor the robot's own steerability, and the robot must not become responsible for certain specific harmful outcomes.
+In that design, $L$ is a constraint, not the objective.
 
 ## What happens at the edge of a model
 
@@ -160,30 +186,33 @@ The proposal fixes three points.
    A robot using such a model would be drawn to letting things end, which is exactly the end-of-horizon behaviour safe design must avoid.
    So the edge data should normally be a positive estimate, or a bracket of a guaranteed value and a ceiling where nothing better is known.
 
-The edge data come from the next coarser model (the exit law carries its values), at the top of the hierarchy from an estimate (for example a long-run solution of the same equations on a coarse model), or as a bracket.
+The edge data of a model's exits come from its parent (the exit law carries the parent's values), recursively up the tree.
+Only the root's terminal states need data from outside the hierarchy: an estimate (for example a long-run solution of the same equations on a coarse recurrent model, or the values of a reference situation), or a bracket.
 
 ## Why the metric must see the whole hierarchy
 
 ### Different models count different goals
 
-Take a coarse model $M_0$ and a fine model $M_1$ of one stretch of it.
+Take any model $M_i$ of the hierarchy and its parent $M_{p(i)}$, of which $M_i$ describes one stretch.
+(For the root's children the parent is $M_0$; deeper down, the parent is itself a refinement.)
 
-- The count on $M_0$ alone counts itineraries of *coarse* waypoints.
+- The count on $M_{p(i)}$ alone counts itineraries of *coarse* waypoints.
   It cannot name a goal like "be at the door end of the hall after half a minute", which lies between two coarse events.
-- The count on $M_1$ alone counts itineraries that end inside the stretch. It knows nothing after the exits.
-- The *spliced* count counts itineraries of fine waypoints up to an exit, followed by coarse waypoints from there on:
+- The count on $M_i$ alone counts itineraries that end inside the stretch. It knows nothing after the exits.
+- The *spliced* count counts itineraries of fine waypoints up to an exit, followed by coarser waypoints from there on:
   $$
-  V_h(y)=1+\sum_{y'}K^{(1)}_h(y,y')\,V_h(y')\ \text{ inside } M_1,
+  V^{(i)}_h(y)=1+\sum_{y'}K^{(i)}_h(y,y')\,V^{(i)}_h(y')\ \text{ inside } M_i,
   \qquad
-  V_h(e)=\sum_x\varepsilon_1(x\mid e)\,V^{(0)}_h(x)\ \text{ at exits},
+  V^{(i)}_h(e)=\sum_x\varepsilon_i(x\mid e)\,V^{(p(i))}_h(x)\ \text{ at exits},
   $$
-  with $K^{(1)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}\,q^{(1)}_h(y'\mid y)^\zeta$.
-  Its set of goals is larger than either model's.
+  with $K^{(i)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}\,q^{(i)}_h(y'\mid y)^\zeta$.
+  Here $V^{(p(i))}_h$ is itself the parent's spliced count, which takes its own exit values from its parent, and so on up to the root, whose terminal states carry the outside edge data.
+  Its set of goals is larger than that of any single model.
 
 ### The coarse count is a lower bound, not an approximation
 
 A coarse waypoint lumps several fine ones together.
-Suppose the volumes add up, $\mu(g)=\sum_i\mu(g_i)$, and the coarse capability is the sum of the fine ones, $C^g=\sum_i C^{g_i}$ (the two models are *consistent*).
+Suppose the volumes add up, $\mu(g)=\sum_i\mu(g_i)$, and the coarse capability is the sum of the fine ones, $C^g=\sum_i C^{g_i}$ (the child and its parent are *consistent*).
 Then
 $$
 \mu(g)^{1-\zeta}\Bigl(\sum_i C^{g_i}\Bigr)^{\zeta}\ \le\ \sum_i\mu(g_i)^{1-\zeta}\bigl(C^{g_i}\bigr)^{\zeta},
@@ -194,7 +223,8 @@ The reason: $(C,\mu)\mapsto \mu\,(C/\mu)^{\zeta}$ is convex and scales linearly,
 In words: the coarse model misses the power of choosing *which* part of a coarse cell one reaches.
 It is exact only when the human cannot steer within the cell beyond chance.
 Goals that lie between coarse events are missing from the coarse count altogether.
-And if the two models are not consistent, there is no ordering at all.
+And if child and parent are not consistent, there is no ordering at all.
+The same holds at every level of the tree, so along a chain of refinements the counts increase level by level, under consistency.
 
 ### Generic refinement: making the coarse count an honest estimate
 
@@ -218,15 +248,16 @@ Two limits remain: if the human *can* steer within a cell, the fine count can ex
 
 ### One metric for the whole hierarchy
 
-The robot evaluates a situation on the finest model that describes the present, and passes values up the tree of models at the exits.
-$P$ combines the humans of the finest model with the coarse values of the others.
+A *situation* is the present state of every model of the hierarchy that describes it, from the root down to the finest.
+The robot evaluates it on the finest of these, takes the values at its exits from the parent, the parent's from the grandparent, and so on up to the root.
+$P$ combines the human players of the finest model with the coarser values of the others, matched by label.
 Because $\rho=1$, $V_L$ is linear and splices exactly as $V_h$ does.
 The robot compares all its actions by this one spliced value.
 Proposed axioms for such a hierarchy metric **[prop]**:
 
-- **(H1) No gain from consistent detail.** If $M_1$ refines a stretch of $M_0$ consistently and capabilities are proportional to volumes, adding $M_1$ leaves the value unchanged.
-- **(H2) Locality.** The value depends on a fine model only through the stretch it describes and its exit values.
-- **(H3) Monotone refinement.** Under consistency, adding a fine model never lowers the count (the inequality above gives this).
+- **(H1) No gain from consistent detail.** If a new model refines a stretch of a model of the hierarchy consistently and capabilities are proportional to volumes, adding it to the tree leaves the value unchanged.
+- **(H2) Locality.** The value depends on a model of the tree only through the stretch it describes and its exit values.
+- **(H3) Monotone refinement.** Under consistency, adding a finer model anywhere in the tree never lowers the count (the inequality above gives this).
 - **(H4) Same hierarchy for all actions.** At one decision, every action is evaluated on the same hierarchy.
 
 (H4) matters because of (H3): more detail raises the count even when nothing in the world changes.
@@ -248,8 +279,9 @@ Comparing values from different hierarchies, say before and after the robot refi
    With one target at a time, the sum over all itineraries equals the linear count $V_h$, computable by one linear solve per human and splicable across models **[paper; the two-level count checked on 120 random pairs in exact arithmetic]**.
 5. **Action weights as waypoint weights [prop].**
    Splitting an action into indistinguishable copies should leave power unchanged, the same invariance as for states.
-6. **Human weights in $P$ [prop for the weights].**
-   The unweighted form satisfies the project's corrected composition axioms **[Lean, trial]**; weights are read as replication.
+6. **Player weights in $P$ [prop for the weights].**
+   The unweighted form satisfies the project's corrected composition axioms **[Lean, trial]**.
+   A player that stands for $k$ humans is read as replication: it counts as $k$ players with the same power.
 7. **$\rho=1$.**
    $\rho$ is a parameter of the long-term level that sets aversion to uncertainty across possible plays.
    Only for $\rho\in\{0,1\}$ is the metric's own value at a cut a sufficient edge datum **[paper: theorem and smallest counterexample]**.
@@ -257,18 +289,18 @@ Comparing values from different hierarchies, say before and after the robot refi
    The cost: aversion to uncertainty *across* plays is given up at level L; aversion to low power *within* a play remains through $\eta$ and $\xi$.
 8. **The form of level T with $\eta>0$** is selected by one of the original paper's axioms **[paper]**.
 9. **An integral over time, not a sum over ticks.**
-   A sum over ticks of length $\Delta$ with weight $\Delta$ tends to the integral; with weight 1 it differs by $\log_2\Delta$ **[paper]**.
-   Only the integral gives the same $L$ in a coarse and a fine model of the same stretch.
+   A sum over ticks of length $\Delta$ with weight $\Delta$ tends to the integral; with weight 1 it differs by $\frac1\eta\log_2\Delta$ **[paper]**.
+   Only the integral gives the same $L$ in a parent and a child model of the same stretch.
 10. **A soft rule**, since no robot in the project optimises.
 
 ## Free parameters and open points
 
-*Normative parameters* (choices about values, not facts): $\zeta>1$, $\xi>0$, $\eta>0$, the discount rates $\omega_H$ and $\omega_r$, the robot's decidedness $\beta_r$, the yardstick $p_0$, the weights $\omega_h$, $\Psi$, $\Psi_h$, and who counts as a human.
-*Descriptive inputs* (beliefs about facts): the models and their links, and the humans' behaviour $\pi_H$, $\pi^0_H$.
+*Normative parameters* (choices about values, not facts): $\zeta>1$, $\xi>0$, $\eta>0$, the discount rates $\omega_H$ and $\omega_r$, the robot's decidedness $\beta_r$, the yardstick $p_0$, the state and action weights $\Psi$, $\Psi_h$, the scale convention ($1/\zeta$, $1/\xi$, $1/(\eta\rho)$), and who counts as a human.
+*Descriptive inputs* (beliefs about facts): the hierarchy of models and their links, how many humans each player stands for ($\omega_h$), and the humans' behaviour $\pi_H$, $\pi^0_H$.
 
 Open:
 
-- The human and action weights are not derived from axioms yet.
+- The state and action weights, and the replication reading of player weights, are not derived from axioms yet.
 - Who is counted when people are born or die.
 - The order of aggregation: here humans are aggregated at each moment and then over time; orders that first aggregate each life are not yet examined.
 - Level C on the continuous-time domains: one first reading made the axioms jointly unsatisfiable **[Lean]**; with the end-of-event reading they are satisfiable **[Lean]**, but the restated claims are still open.

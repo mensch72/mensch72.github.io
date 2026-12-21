@@ -26,17 +26,25 @@ independently or by computation; \st{prop} proposed here or in the notes, not de
 \section{Setting}
 
 \begin{itemize}
-\item \emph{Hierarchy.} Models $M_0$ (wide, coarse) and $M_1,\dots$ (narrow, fine) of one modeller,
-  with links: exit maps $\varphi_i$ and exit laws $\varepsilon_i(\cdot\mid e)$ from the exits $e$
-  of $M_i$ to states of the coarser model, and entry laws. Models are event game forms in
-  continuous time: a move $m$ from $x$ to $x'$ has a random duration $D_m$.
-\item \emph{Humans} $h\in\mathcal H$ with weights $\omega_h>0$; \emph{states} with the world
+\item \emph{Hierarchy.} A tree $\mathfrak H$ of models of one modeller, with any number of
+  levels. The root $M_0$ is the coarsest model; every other model $M_i$ has a parent
+  $M_{p(i)}$, one level coarser, and describes one stretch of it in more detail; several children
+  may describe different stretches of one parent, and children may have children. Links: exit
+  maps $\varphi_i$ and exit laws $\varepsilon_i(\cdot\mid e)$ from the exits $e$ of $M_i$ to
+  states of $M_{p(i)}$, and entry laws. The root is itself truncated: its terminal states carry
+  the outside data below. Models are event game forms in continuous time: a move $m$ from $x$ to
+  $x'$ has a random duration $D_m$.
+\item \emph{Human players} $h\in\mathcal H$; a player may stand for several humans, and its
+  weight $\omega_h>0$ is the number of humans it represents (every single human has weight 1);
+  \emph{states} with the world
   model's weight $\Psi(x)>0$; \emph{actions} of $h$ with weights $\Psi_h(a)>0$, and
   $\Psi_h(\varnothing)=1$ for a move in which $h$ does not act. One yardstick $p_0>0$ for all
   models of the hierarchy.
 \item \emph{Waypoints.} Every move ends at a waypoint of $h$, the pair $y=(a_h(m),x')$ of $h$'s
   action in the move and the landing state, with weight
-  $\Psi_h(y)=\Psi_h(a)\,\Psi(x')$.
+  $\Psi_h(y)=\Psi_h(a)\,\Psi(x')$. A waypoint is a state of the enlarged model whose states
+  record $h$'s last action, $X_h^+=(A_h\cup\{\varnothing\})\times X$; with all action weights 1
+  and goals on landings only, waypoints are the states the play passes through.
 \item \emph{Believed behaviour.} $\pi_H(y)$, the humans' joint behaviour while $h$ aims at $y$;
   $\pi^0_H$, their behaviour without a singled-out goal; the robot's policy $\pi_r$.
 \end{itemize}
@@ -57,7 +65,13 @@ it is
 \[
   q_h(y\mid x)=\E_{\pi_H(y),\,\pi_r}\bigl[\,w(m)\,\mathbf 1\{(a_h(m),x')=y\}\bigr].
 \]
-The capability of $g$ is the product of these factors along $g$ (one target at a time).
+With $y_k=(a_k,x_k)$ and $h$ aiming at one target at a time, the capability of $g$ is
+\[
+  C^g_h(x)=\E\Bigl[\prod_{k=1}^{n}w(m_k)\,\mathbf 1\{(a_h(m_k),x'_k)=y_k\}\Bigr]
+  =\prod_{k=1}^{n}q_h(y_k\mid x_{k-1}),\qquad x_0=x,\qquad C^{()}_h=1,
+\]
+where the $k$-th move $m_k$ is played under $\pi_H(y_k)$ and $\pi_r$; the product form holds
+because $y_k$ fixes the state $x_k$ from which $y_{k+1}$ is aimed at.
 
 \paragraph{Level I (individual power, the count).} Each goal contributes
 $\mu(g)^{1-\zeta}C_h^g(x)^{\zeta}$, $\zeta>1$. Summed over all trajectory goals this is the
@@ -67,30 +81,37 @@ solution of a linear recursion, the \emph{count} $V_h$:
      \Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)^{\zeta}\;V_h(x')
   \quad (x\notin X^\top),
   \qquad V_h(x)=\bar V_h(x)\quad (x\in X^\top),
-  \qquad I_h(x)=\ld V_h(x),
+  \qquad I_h(x)=\tfrac1\zeta\ld V_h(x),
 \]
 where $\bar V_h(x)\ge1$ is the \emph{continuation count} at the terminal state $x$, an input of
 the evaluation (see ``Continuation values'' below). $\bar V_h=1$ means that nothing beyond the
-model is counted.
+model is counted. The scale factors $1/\zeta$ here, $1/\xi$ in $P$ and $1/(\eta\rho)$ in $L$
+are the proposed convention (K3, question B1): they change units, not the ordering at one level,
+but matter where levels are combined, as in the robot's rule. With them, $k$ goals of volume 1
+reached for sure give $I_h=\frac1\zeta\ld(1+k)$, and halving all capabilities of non-empty goals
+lowers $I_h$ by about one bit.
 
 \paragraph{Level P (aggregate power).}
 \[
-  P(x)=-\ld\sum_{h\in\mathcal H}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
+  P(x)=-\tfrac1\xi\ld\sum_{h\in\mathcal H}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
 \]
+With $n=\sum_h\omega_h$ humans: $\min_h I_h-\frac1\xi\ld n\le P\le\min_h I_h$.
 
 \paragraph{Levels T and L (long-term power), with $\rho=1$.} Along the play $(X_t)_{t\ge0}$ in
 continuous time under $\pi^0_H$ and $\pi_r$, with the robot's rate $\omega_r$,
 \[
   V_L(x)=\E_{\pi^0_H,\,\pi_r}\Bigl[\int_0^{\tau}e^{-\omega_r t}\,2^{-\eta P(X_t)}\,dt
       \;+\;e^{-\omega_r\tau}\,\bar V_L(X_\tau)\Bigr],
-  \qquad L(x)=-\ld V_L(x),\qquad \eta>0 ,
+  \qquad L(x)=-\tfrac1\eta\ld V_L(x),\qquad \eta>0 ,
 \]
+the case $\rho=1$ of $L=-\frac1{\eta\rho}\ld\E[(\int\cdots)^\rho]$. If $P$ is constant and
+$\bar V_L=0$ with $\tau=\infty$, then $L=P-\frac1\eta\ld(1/\omega_r)$.
 where $\tau$ is the time at which the play reaches a terminal state, and $\bar V_L\ge0$ is the
 \emph{continuation powerlessness} there, the discounted integral of $2^{-\eta P}$ beyond the
 model, again an input. On a semi-Markov model a state $x$ held for the duration $D$ contributes
 $2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so $V_L$ solves a linear recursion with
 $V_L=\bar V_L$ at the terminal states. At a terminal state, $P$ itself is computed from
-$I_h=\ld\bar V_h$.
+$I_h=\frac1\zeta\ld\bar V_h$.
 
 \paragraph{Continuation values and truncation.} The data at a terminal state are the metric's
 own quantities there, $(\bar V_h)_h$ and $\bar V_L$, and nothing else. Otherwise any number could
@@ -109,8 +130,9 @@ encode the rest of the world, and truncation would hold trivially.
   ends of events need only $\bar V_h$.
 \item \emph{Where the data come from.}
   \begin{enumerate}
-  \item From the next coarser model of the hierarchy (Section 3): the exit law carries its values.
-  \item At the top of the hierarchy, from an estimate: for example the stationary solution of the
+  \item At the exits of a model, from its parent (Section 3): the exit law carries the parent's
+    values, recursively up the tree.
+  \item At the terminal states of the root, from an estimate: for example the stationary solution of the
     same recursions on a coarse recurrent model, or the values of a reference situation.
   \item As a bracket, a guaranteed value and a ceiling, where nothing better is known (the
     brackets of model revision). The robot's rule states how it reads the bracket.
@@ -122,18 +144,27 @@ encode the rest of the world, and truncation would hold trivially.
   data, or a bracket, should therefore be the rule, not the exception.
 \end{itemize}
 
-\paragraph{The robot's rule (soft, ruling 88).} For $\beta_r<\infty$,
+\paragraph{The robot's rule (soft, ruling 88).} The simplest variant, based on power alone: for
+$\beta_r<\infty$,
 \[
-  \pi_r(a\mid x)\;\propto\;\Bigl(\E_{\pi^0_H}\bigl[V_L(x')\mid a\bigr]\Bigr)^{-\beta_r},
+  \pi_r(a\mid x)\;\propto\;2^{\beta_r Q_r(x,a)},\qquad
+  Q_r(x,a)=-\tfrac1\eta\ld\E_{\pi^0_H}\bigl[V_L(x')\mid a\bigr];
 \]
-or an aspiration-based rule that reads $L$ among other metrics; the argmax is only a limit.
+the argmax is only a limit. This variant only shows how the metric enters a decision. The rule
+to be proposed later is different: softly assist some principal as in assistance games, softly
+maximising what the robot currently believes is the principal's long-term utility function, and
+help the principal achieve their current aspirations by a suitable form of satisficing, all
+constrained by the requirements not to reduce long-term human power ($L$) or the robot's own
+steerability, and not to become responsible for certain specific harmful outcomes. There $L$ is
+a constraint, not the objective.
 
 \section{The metric is a function of the hierarchy, not of one model}
 
 \subsection{What each level counts}
 
-Fix a coarse model $M_0$ and a fine model $M_1$ that describes one stretch of $M_0$ in more detail
-and ends at exits $e$, handed back to $M_0$ by the exit law $\varepsilon_1(\cdot\mid e)$.
+Fix a model $M_i$ of the tree and its parent $M_{p(i)}$; $M_i$ describes one stretch of the
+parent in more detail and ends at exits $e$, handed back by the exit law $\varepsilon_i(\cdot\mid e)$.
+Write $M_0$ for the parent and $M_1$ for the child below; the same holds at every level.
 \begin{itemize}
 \item $V^{(0)}_h$, the count on $M_0$ alone, counts lists of \emph{coarse} waypoints. It cannot
   name a goal that distinguishes situations $M_0$ lumps together, or that fixes a waypoint
@@ -149,6 +180,8 @@ and ends at exits $e$, handed back to $M_0$ by the exit law $\varepsilon_1(\cdot
   \]
   with $K^{(1)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}q^{(1)}_h(y'\mid y)^\zeta$. Its goal set is
   larger than either level's. It is not the coarse count corrected; it counts other goals.
+  Here $V^{(0)}_h$ is itself the parent's spliced count, which takes its exit values from its
+  own parent, up to the root, whose terminal states carry the outside data.
 \end{itemize}
 
 \subsection{In what sense the coarse count approximates the fine one}
@@ -239,8 +272,8 @@ generic refinement of a coarse stretch leaves the value unchanged in expectation
 The proposal is \emph{not} to decide on one level. A power metric should take as input a model
 hierarchy $\mathfrak H=(M_0,M_1,\dots;\text{links})$ and a situation, meaning the present state
 of every model that describes it. At a situation it evaluates on the finest model that describes
-the present, and passes up the tree of models at the exits. For a deeper hierarchy, each level's
-exits take their values from the level above, recursively. $P$ combines the humans of the finest
+the present, and passes up the tree of models at the exits: each model's exits take their values
+from its parent, recursively up to the root. $P$ combines the human players of the finest
 model with the coarse values of the others, matched by label. Since $\rho=1$, $V_L=2^{-L}$ is
 linear and splices exactly as $V_h$ does. The robot compares its actions by this one spliced
 value. Where no model describes what follows, the boundary value is a bracket, a guaranteed
@@ -252,13 +285,13 @@ argument (\texttt{Trial/Models/Inputs.lean}). The two-level count is checked
 (\texttt{Trial/Levels/Revision.lean}). What is missing is the definition of a candidate metric
 whose argument is the hierarchy itself, with axioms of its own. Proposed axioms \st{prop}:
 \begin{itemize}
-\item[(H1)] \emph{No gain from consistent detail.} If $M_1$ refines a stretch of $M_0$
-  consistently and the capabilities are proportional to the volumes, adding $M_1$ leaves the
-  value unchanged.
+\item[(H1)] \emph{No gain from consistent detail.} If a new model refines a stretch of a model of
+  the tree consistently and the capabilities are proportional to the volumes, adding it leaves
+  the value unchanged.
 \item[(H2)] \emph{Locality.} The value depends on a fine model only through the stretch it
   describes and its exit values.
-\item[(H3)] \emph{Monotone refinement.} Under consistency, adding a fine model never lowers the
-  count. The inequality above gives this.
+\item[(H3)] \emph{Monotone refinement.} Under consistency, adding a finer model anywhere in the
+  tree never lowers the count. The inequality above gives this.
 \item[(H4)] \emph{Same hierarchy for all actions.} At one decision, every action is evaluated on
   the same hierarchy.
 \end{itemize}
@@ -295,12 +328,12 @@ normalised by the coarse count of the same goals. Which of the two to use is ope
 \item \emph{Action weights as waypoint weights} \st{prop}. Splitting an action into copies that
   no one can tell apart, with its weight split, should leave power unchanged. Treating the
   action as part of the waypoint makes this the same invariance as for states, so the exponent
-  $1-\zeta$ carries over. The project's step G6 (weights on humans and actions) is not yet done.
-\item \emph{$P$ with human weights} \st{prop for the weights}. The unweighted form is exactly a
+  $1-\zeta$ carries over. The project's step G6 (weights on players and actions) is not yet done.
+\item \emph{$P$ with player weights} \st{prop for the weights}. Up to the constant $\frac1\xi\ld n$, the unweighted form is a
   Kolm--Pollak equivalent of the $I_h$, equivalently Atkinson's equivalent of $2^{I_h}$ with
   inequality aversion $1+\xi$ (exact identity). It satisfies the corrected composition axioms
   with a static component \st{Lean, trial: \texttt{PaperPCorrected}}. Weights $\omega_h$ are
-  read as replication: a human of weight 2 counts as two identical humans. This replaces
+  read as replication: a player standing for 2 humans counts as two identical players. This replaces
   anonymity (P1).
 \item \emph{$\rho=1$.} Only for $\rho\in\{0,1\}$ (or $\gamma_r=0$) is the metric's own value at a
   cut a sufficient boundary value \st{paper: smallest counter-model and theorem}. In the paper's
@@ -310,7 +343,7 @@ normalised by the coarse count of the same goals. Which of the two to use is ope
 \item \emph{The third form of $T$, $\eta>0$.} The paper's (T4) selects it; the weaker forms of
   (T7) and (T8) for several humans leave $\eta$ free within its sign \st{paper}.
 \item \emph{The time integral.} A sum over ticks with weight $\Delta$ tends to the integral as
-  $\Delta\to0$. With weight 1 it differs by $\ld\Delta$ \st{paper}. So only the integral gives
+  $\Delta\to0$. With weight 1 it differs by $\frac1\eta\ld\Delta$ \st{paper}. So only the integral gives
   the same $L$ in a coarse and a fine model of the same stretch.
 \item \emph{Soft rule.} No robot optimises (ruling 88); $\beta_r$ sets how decidedly.
 \end{enumerate}
@@ -318,8 +351,9 @@ normalised by the coarse count of the same goals. Which of the two to use is ope
 \section{Free parameters and open points}
 
 \noindent\emph{Normative parameters:} $\zeta>1$, $\xi>0$, $\eta>0$, $\omega_H$, $\omega_r$,
-$\beta_r$, $p_0$, the weights $\omega_h$, $\Psi$, $\Psi_h$, and who counts.
-\emph{Descriptive:} the models, links, $\pi_H$, $\pi^0_H$.
+$\beta_r$, $p_0$, the weights $\Psi$, $\Psi_h$, the scale convention, and who counts.
+\emph{Descriptive:} the hierarchy of models and its links, the number $\omega_h$ of humans each
+player stands for, $\pi_H$, $\pi^0_H$.
 
 \smallskip\noindent\emph{Open:}
 \begin{itemize}
