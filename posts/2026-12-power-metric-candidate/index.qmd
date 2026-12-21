@@ -1,0 +1,279 @@
+---
+title: "A candidate power metric for a hierarchy of models"
+date: 2026-12-21
+status: "AI-assisted · work in progress · a proposal; some ingredients proved in Lean, some on paper, some only proposed (tagged below)"
+categories: [AI safety, human power, power metrics, axiomatics, Lean]
+---
+
+::: {.callout-warning appearance="simple"}
+## Status: AI-assisted work in progress
+
+This note was written by a language model (Claude) under my supervision, around a proposal that came out of the [lean_safe_agent_design](https://github.com/mensch72/lean_safe_agent_design) project.
+It proposes one concrete variant of the project's power metrics. It is not a decision: the project keeps all candidate variants side by side and proves or disproves claims about each.
+Every ingredient carries a tag: **[Lean]** proved in Lean, **[paper]** proved on paper and checked independently or by computation, **[prop]** proposed, not derived.
+:::
+
+**Source:** [the working note in LaTeX](power-variant.tex) · **Code and proofs:** [github.com/mensch72/lean_safe_agent_design](https://github.com/mensch72/lean_safe_agent_design)
+
+## What this is about
+
+The project designs AI agents (here called *the robot*) that do not maximise a goal of their own.
+Instead they softly try to keep humans *powerful*, meaning able to reach many different goals reliably, now and in the future.
+To do that, the robot needs a number that says how much power the humans have in a situation.
+This note proposes one concrete way of computing that number.
+
+The number is built in four layers, each resting on the one before:
+
+| Level | Question it answers | Symbol |
+|---|---|---|
+| C | How reliably can human $h$ reach one particular goal? | $C^g_h$ |
+| I | How much power does human $h$ have overall? | $I_h$ |
+| P | How much power do all humans have together right now? | $P$ |
+| L | How much power will they have over time? | $L$ |
+
+The robot then prefers actions that are expected to keep $L$ high.
+It never maximises: it picks actions at random, with more probability on the better ones.
+
+What is new in this proposal is the last part of the title.
+A real robot never has one exact model of the world.
+It has a coarse model of the big picture and finer models of the parts that currently matter, for example a model of the whole building and a detailed model of the room it is in.
+The proposal says the power metric should be a function of this whole *hierarchy of models*, not of any single model in it.
+
+## The setting
+
+- **Models.** There is a coarse model $M_0$ and finer models $M_1, M_2, \dots$, each of which describes one stretch of the coarse model in more detail.
+  Each model is a game in continuous time: in a state $x$, the players (humans and robot) act, and a *move* $m$ takes the world to a new state $x'$ after a random duration $D_m$.
+  A fine model ends at *exits* $e$; an *exit law* $\varepsilon(\cdot\mid e)$ says in which state of the coarse model the world then is.
+- **Weights.** Humans $h$ have weights $\omega_h>0$ (normally all 1).
+  States $x$ have weights $\Psi(x)>0$, and human $h$'s actions $a$ have weights $\Psi_h(a)>0$; "not acting" has weight 1.
+  These weights say how much "room" a state or action takes up, so that splitting a state into two indistinguishable copies does not double anybody's power.
+  A single yardstick $p_0>0$ converts weights into numbers of goals.
+- **Waypoints.** Every move ends at a *waypoint* of $h$: the pair $y=(a,x')$ of what $h$ did in the move and where the world landed.
+  Its weight is $\Psi_h(y)=\Psi_h(a)\,\Psi(x')$.
+- **Believed behaviour.** The robot believes that when $h$ aims at waypoint $y$, the humans behave according to $\pi_H(y)$, and when no one aims at anything in particular, according to $\pi^0_H$.
+  The robot's own policy is $\pi_r$.
+
+## The metric
+
+### Goals
+
+A *goal* of human $h$ is a short itinerary: a finite list $g=(y_1,\dots,y_n)$ of waypoints, reached if the next $n$ waypoints are exactly these, in this order.
+Each goal has a *volume*, the number of goals it is worth:
+$$
+\mu(g)=\prod_{k=1}^{n}\frac{\Psi_h(y_k)}{p_0},\qquad \mu(())=1 .
+$$
+A waypoint of weight $2p_0$ counts like two goals, one of weight $p_0/2$ like half a goal.
+
+### Level C: how reliably one goal can be reached
+
+With the humans' discount rate $\omega_H$, a move of duration $D_m$ gets the factor $w(m)=e^{-\omega_H D_m}$: reaching a waypoint later counts for less.
+The *discounted probability* that $h$'s next waypoint is $y$, if $h$ aims at it, is
+$$
+q_h(y\mid x)=\mathbb{E}_{\pi_H(y),\,\pi_r}\bigl[\,w(m)\,\mathbf 1\{(a_h(m),x')=y\}\bigr].
+$$
+The capability $C^g_h(x)$ of a goal is the product of these factors along the list: $h$ aims at one waypoint at a time.
+
+### Level I: individual power as a count of goals
+
+Human $h$'s power counts goals, weighting each by how reliably it can be reached.
+Goal $g$ contributes $\mu(g)^{1-\zeta}\,C^g_h(x)^{\zeta}$ with a parameter $\zeta>1$.
+For a goal of volume 1, this is $C^\zeta$: a goal reached for sure counts fully, a goal reached with probability $\tfrac12$ counts much less than half when $\zeta$ is large.
+This is what makes reliable control worth more than mere luck.
+
+Summing over *all* itineraries looks hopeless, since there are infinitely many.
+But the sum factorises waypoint by waypoint, so it is the solution $V_h$ of a linear system of equations, one equation per state:
+$$
+V_h(x)=1+\sum_{y=(a,x')}\Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)^{\zeta}\;V_h(x')
+\quad (x \text{ not terminal}),
+\qquad V_h(x)=\bar V_h(x)\quad (x \text{ terminal}).
+$$
+The "1" counts the empty goal, "just stay as you are".
+Each other term says: go to waypoint $y$ first, then pursue any goal from there on.
+Individual power is the logarithm, measured in bits:
+$$
+I_h(x)=\log_2 V_h(x).
+$$
+$\bar V_h(x)\ge 1$ is the *continuation count* at a terminal state of the model, an input discussed below.
+
+::: {.callout-note appearance="simple"}
+## A toy example
+
+A human stands in a hall with two doors $A$ and $B$, each of weight $p_0$ (volume 1), and the model ends behind them ($\bar V_h=1$).
+Take $\zeta=2$.
+If either door is reached with discounted probability $0.9$ when aimed at, then
+$V_h=1+0.9^2+0.9^2=2.62$, so $I_h=\log_2 2.62\approx1.39$ bits.
+If door $B$ is locked and the human only reaches it by a fluke ($q=0.1$), then
+$V_h=1+0.81+0.01=1.82$ and $I_h\approx0.86$ bits.
+The locked door costs about half a bit, not nothing: a goal one cannot reliably reach hardly counts.
+:::
+
+### Level P: aggregate power of all humans
+
+$$
+P(x)=-\log_2\sum_{h}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
+$$
+This aggregation is *inequality-averse*: the humans with little power dominate the sum, so raising the power of the weakest helps most.
+The larger $\xi$, the more the metric cares about the weakest.
+Up to the factor $\xi$ and an additive constant, this is a well-known equally-distributed-equivalent from welfare economics (Kolm–Pollak's, for the $I_h$, or equivalently Atkinson's, with inequality aversion $1+\xi$, for $2^{I_h}$).
+A human of weight 2 counts as two identical humans.
+
+### Levels T and L: power over time
+
+Along the play $(X_t)_{t\ge0}$ that the robot expects, with humans following $\pi^0_H$, the metric adds up *powerlessness* $2^{-\eta P(X_t)}$ over time, discounted at the robot's rate $\omega_r$:
+$$
+V_L(x)=\mathbb{E}_{\pi^0_H,\,\pi_r}\Bigl[\int_0^{\tau}e^{-\omega_r t}\,2^{-\eta P(X_t)}\,dt
+\;+\;e^{-\omega_r\tau}\,\bar V_L(X_\tau)\Bigr],
+\qquad L(x)=-\log_2 V_L(x),\qquad \eta>0 .
+$$
+Here $\tau$ is the time at which the play reaches the end of the model, and $\bar V_L\ge0$ is the powerlessness expected beyond that end, again an input.
+Again, a low-power moment weighs much more than a high-power moment, more so for larger $\eta$.
+If the world stays in state $x$ for time $D$, that stretch contributes $2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so $V_L$ also solves a linear system.
+
+### The robot's rule
+
+The robot does not optimise (a standing decision of the project).
+It picks action $a$ with probability
+$$
+\pi_r(a\mid x)\;\propto\;\Bigl(\mathbb{E}_{\pi^0_H}\bigl[V_L(x')\mid a\bigr]\Bigr)^{-\beta_r},
+$$
+so actions that are expected to leave the humans less powerless are more likely.
+$\beta_r<\infty$ sets how decided it is; only in the limit $\beta_r\to\infty$ would it optimise.
+An aspiration-based rule that reads $L$ among other metrics is an alternative.
+
+## What happens at the edge of a model
+
+Every model ends somewhere, and what the metric assumes beyond that edge matters a lot.
+The proposal fixes three points.
+
+1. **Only the metric's own quantities may be handed over.**
+   At an edge state, the data are the continuation count $\bar V_h$ of every human and the continuation powerlessness $\bar V_L$, nothing else.
+   If any number were allowed, it could encode the whole rest of the world, and statements about cutting models would become empty.
+2. **Cutting a model is then exact.**
+   Cut a model at states from which play never comes back, make them edge states, and hand them the full model's own values.
+   Then every value before the cut is unchanged.
+   This holds because both systems of equations are linear and read only the next states.
+   For $L$ it needs the choice $\rho=1$ (explained below); for other choices the value at the cut is not enough **[paper: theorem and smallest counterexample]**.
+   A cut in the middle of an event, before a move has ended, needs one more number.
+3. **The default "nothing beyond" is not neutral.**
+   Setting $\bar V_h=1$ and $\bar V_L=0$ says that the world ends at the model's horizon: no goals beyond, no powerlessness beyond.
+   Then a play that ends early looks harmless or even good for $L$, because no powerlessness accrues after the end.
+   A robot using such a model would be drawn to letting things end, which is exactly the end-of-horizon behaviour safe design must avoid.
+   So the edge data should normally be a positive estimate, or a bracket of a guaranteed value and a ceiling where nothing better is known.
+
+The edge data come from the next coarser model (the exit law carries its values), at the top of the hierarchy from an estimate (for example a long-run solution of the same equations on a coarse model), or as a bracket.
+
+## Why the metric must see the whole hierarchy
+
+### Different models count different goals
+
+Take a coarse model $M_0$ and a fine model $M_1$ of one stretch of it.
+
+- The count on $M_0$ alone counts itineraries of *coarse* waypoints.
+  It cannot name a goal like "be at the door end of the hall after half a minute", which lies between two coarse events.
+- The count on $M_1$ alone counts itineraries that end inside the stretch. It knows nothing after the exits.
+- The *spliced* count counts itineraries of fine waypoints up to an exit, followed by coarse waypoints from there on:
+  $$
+  V_h(y)=1+\sum_{y'}K^{(1)}_h(y,y')\,V_h(y')\ \text{ inside } M_1,
+  \qquad
+  V_h(e)=\sum_x\varepsilon_1(x\mid e)\,V^{(0)}_h(x)\ \text{ at exits},
+  $$
+  with $K^{(1)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}\,q^{(1)}_h(y'\mid y)^\zeta$.
+  Its set of goals is larger than either model's.
+
+### The coarse count is a lower bound, not an approximation
+
+A coarse waypoint lumps several fine ones together.
+Suppose the volumes add up, $\mu(g)=\sum_i\mu(g_i)$, and the coarse capability is the sum of the fine ones, $C^g=\sum_i C^{g_i}$ (the two models are *consistent*).
+Then
+$$
+\mu(g)^{1-\zeta}\Bigl(\sum_i C^{g_i}\Bigr)^{\zeta}\ \le\ \sum_i\mu(g_i)^{1-\zeta}\bigl(C^{g_i}\bigr)^{\zeta},
+$$
+with equality exactly when the capabilities are proportional to the volumes.
+The reason: $(C,\mu)\mapsto \mu\,(C/\mu)^{\zeta}$ is convex and scales linearly, and such functions are subadditive **[by hand]**.
+
+In words: the coarse model misses the power of choosing *which* part of a coarse cell one reaches.
+It is exact only when the human cannot steer within the cell beyond chance.
+Goals that lie between coarse events are missing from the coarse count altogether.
+And if the two models are not consistent, there is no ordering at all.
+
+### Generic refinement: making the coarse count an honest estimate
+
+Every model is a coarsening of reality, so even a single model's count should stand for what a finer one *would* show.
+The proposal adds a candidate axiom:
+
+**(GR) Generic refinement consistency [prop].**
+Split every waypoint of volume $w$ into many micro-waypoints between which the human cannot steer.
+Nature divides the waypoint's probability among them at random, by a symmetric law that is the same everywhere.
+The metric's value should equal the *expected* count on the refined model, in the limit of many micro-waypoints.
+
+If nature's split follows a Dirichlet law with parameter $\alpha$ (smaller $\alpha$ means more uneven splits), each waypoint's term is multiplied by
+$$
+C(\zeta,\alpha)=\frac{\Gamma(\alpha+\zeta)}{\alpha^{\zeta}\,\Gamma(\alpha)}\;\ge 1
+$$
+**[limit from the earlier draft; checked numerically for $\zeta=2,\alpha=1$ and $\zeta=2.5,\alpha=\tfrac12$]**.
+For $\alpha\to\infty$ (perfectly even splits) $C\to1$, the lower bound above; for $\alpha=1$, $C=\Gamma(\zeta+1)$, which is 2 for $\zeta=2$.
+Since $C$ does not depend on the waypoint, (GR) does not change the form of the metric at all: it is the same count with the yardstick $p_0\,C(\zeta,\alpha)^{1/(\zeta-1)}$ in place of $p_0$ **[by hand]**.
+So (GR) ties the yardstick, until now a free choice, to an assumption about how uneven the world is below the model's resolution.
+Two limits remain: if the human *can* steer within a cell, the fine count can exceed the estimate; and splitting a step in *time* needs its own consistency condition.
+
+### One metric for the whole hierarchy
+
+The robot evaluates a situation on the finest model that describes the present, and passes values up the tree of models at the exits.
+$P$ combines the humans of the finest model with the coarse values of the others.
+Because $\rho=1$, $V_L$ is linear and splices exactly as $V_h$ does.
+The robot compares all its actions by this one spliced value.
+Proposed axioms for such a hierarchy metric **[prop]**:
+
+- **(H1) No gain from consistent detail.** If $M_1$ refines a stretch of $M_0$ consistently and capabilities are proportional to volumes, adding $M_1$ leaves the value unchanged.
+- **(H2) Locality.** The value depends on a fine model only through the stretch it describes and its exit values.
+- **(H3) Monotone refinement.** Under consistency, adding a fine model never lowers the count (the inequality above gives this).
+- **(H4) Same hierarchy for all actions.** At one decision, every action is evaluated on the same hierarchy.
+
+(H4) matters because of (H3): more detail raises the count even when nothing in the world changes.
+Comparing values from different hierarchies, say before and after the robot refined its model, compares resolutions, not power.
+
+## Why these choices
+
+1. **Capability is a discounted probability.**
+   The project's axioms for level C give capability as $f(C)=\mathbb{E}\,a^{\tau-t}$ with $f$ still free **[Lean, on the discrete-round domain]**.
+   Further axioms on scaling of failure, timing of risk and consistent delay select $f=\mathrm{id}$ **[paper]**.
+   Discounting by $e^{-\omega D}$ per move makes the factor independent of how a stretch of time is cut into moves.
+2. **The power $C^\zeta$ with $\zeta>1$.**
+   Invariance under a common risk fixes the power form **[paper]**, and so, in continuous time, does combining with an independent parallel process **[paper]**.
+   A strict preference for reliable over unreliable attainment gives $\zeta>1$.
+   On a discrete-round model these representation theorems fail, because capabilities there skip a gap of values **[Lean: counterexample]**; this is one reason to work in continuous time.
+3. **Volumes with the exponent $1-\zeta$.**
+   Then splitting a goal into parts with capabilities proportional to their volumes changes nothing **[paper, checked by computation]**.
+4. **Itineraries factorise.**
+   With one target at a time, the sum over all itineraries equals the linear count $V_h$, computable by one linear solve per human and splicable across models **[paper; the two-level count checked on 120 random pairs in exact arithmetic]**.
+5. **Action weights as waypoint weights [prop].**
+   Splitting an action into indistinguishable copies should leave power unchanged, the same invariance as for states.
+6. **Human weights in $P$ [prop for the weights].**
+   The unweighted form satisfies the project's corrected composition axioms **[Lean, trial]**; weights are read as replication.
+7. **$\rho=1$.**
+   $\rho$ is a parameter of the long-term level that sets aversion to uncertainty across possible plays.
+   Only for $\rho\in\{0,1\}$ is the metric's own value at a cut a sufficient edge datum **[paper: theorem and smallest counterexample]**.
+   So $\rho=1$ is what lets the metric work on a hierarchy.
+   The cost: aversion to uncertainty *across* plays is given up at level L; aversion to low power *within* a play remains through $\eta$ and $\xi$.
+8. **The form of level T with $\eta>0$** is selected by one of the original paper's axioms **[paper]**.
+9. **An integral over time, not a sum over ticks.**
+   A sum over ticks of length $\Delta$ with weight $\Delta$ tends to the integral; with weight 1 it differs by $\log_2\Delta$ **[paper]**.
+   Only the integral gives the same $L$ in a coarse and a fine model of the same stretch.
+10. **A soft rule**, since no robot in the project optimises.
+
+## Free parameters and open points
+
+*Normative parameters* (choices about values, not facts): $\zeta>1$, $\xi>0$, $\eta>0$, the discount rates $\omega_H$ and $\omega_r$, the robot's decidedness $\beta_r$, the yardstick $p_0$, the weights $\omega_h$, $\Psi$, $\Psi_h$, and who counts as a human.
+*Descriptive inputs* (beliefs about facts): the models and their links, and the humans' behaviour $\pi_H$, $\pi^0_H$.
+
+Open:
+
+- The human and action weights are not derived from axioms yet.
+- Who is counted when people are born or die.
+- The order of aggregation: here humans are aggregated at each moment and then over time; orders that first aggregate each life are not yet examined.
+- Level C on the continuous-time domains: one first reading made the axioms jointly unsatisfiable **[Lean]**; with the end-of-event reading they are satisfiable **[Lean]**, but the restated claims are still open.
+- Which estimate to use for the edge data at the top of the hierarchy, and what an axiom on them should say.
+- The bound $q\le\Psi/p_0$ (no goal contributes more than its volume) can fail on coarse models.
+- Hand-overs between models that overlap only in part.
+- For (GR): which prior on nature's splits, steering within a cell, refinement in time.
+- For the hierarchy metric: its formal definition, the axioms (H1) to (H4), hierarchies that grow over time, and whether the conditions of the inequality hold for a robot's actual models.
