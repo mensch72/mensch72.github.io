@@ -49,7 +49,38 @@ independently or by computation; \st{prop} proposed here or in the notes, not de
   $\pi^0_H$, their behaviour without a singled-out goal; the robot's policy $\pi_r$.
 \end{itemize}
 
+\paragraph{The compound model $M^*$.} All levels are used at once by gluing them into one model
+that describes every part of the state space, the players and time by the finest model
+available there; the metric of Section 2 is then the single-model metric applied to $M^*$.
+\begin{itemize}
+\item \emph{Situations.} A state of $M^*$ is a chain $s=(x_{k_0},\dots,x_{k_d})$ of current states
+  from the root $M_{k_0}=M_0$ down to some $M_{k_d}$, each $x_{k_j}$ in the stretch that
+  $M_{k_{j+1}}$ refines; $i(s)=k_d$, $x(s)=x_{k_d}$. It is \emph{settled} if $x(s)$ is neither an
+  exit of $M_{i(s)}$ nor the start of a refined stretch.
+\item \emph{Moves} at a settled $s$ are those of $M_{i(s)}$ at $x(s)$, with that model's durations,
+  actions, behaviours and weights.
+\item \emph{Hand-overs.} At an exit the chain is shortened by the exit law, at the start of a
+  refined stretch extended by the entry law, until settled; $R(s'\mid s,x')$ is the law of the
+  settled $s'$ when a move from $s$ lands at $x'$. Hand-overs take no time.
+\item \emph{Players} $\mathcal H^*$ are those of all models, matched by label; a player absent from $M_{i(s)}$
+  does not act there ($a=\varnothing$).
+\item \emph{Waypoints} are $y=(a,s')$ with $\Psi_h(y)=\Psi^{(i)}_h(a)\,\Psi^{(i)}(x')\,R(s'\mid
+  s,x')$: the hand-over outcome is part of the waypoint, its volume split in proportion to $R$, so
+  that its parts have capabilities proportional to volumes and the hand-over is neutral (equality
+  case of Section 3.2). If it were not observed, $(\sum R c)^\zeta\le\sum R c^\zeta$ and the
+  linear formulas would overcount.
+\item \emph{Terminal states} of $M^*$ are the situations with a terminal root state.
+\end{itemize}
+\emph{Variant (S), the splice} \st{prop}: as $M^*$, but a player absent from $M_{i(s)}$ gets the
+coarse value $I_h$ at the current state of the nearest model on the chain in which it appears,
+evaluated by that model's moves. The two agree for players present in the finest model, and for
+the others when the stretch is consistent and, for them, capabilities in it are proportional to
+volumes; under consistency alone $M^*$ gives at least as much \st{a sketch, from Section 3.2}.
+
 \section{The metric}
+
+From here on states, moves and waypoints are those of $M^*$, and every quantity is that of the
+finest model at the current situation.
 
 \paragraph{Goals.} A trajectory goal of $h$ is a finite list $g=(y_1,\dots,y_n)$ of waypoints,
 reached if the next $n$ waypoints are $y_1,\dots,y_n$ in this order, with volume
@@ -81,9 +112,15 @@ solution of a linear recursion, the \emph{count} $V_h$:
      \Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)^{\zeta}\;V_h(x')
   \quad (x\notin X^\top),
   \qquad V_h(x)=\bar V_h(x)\quad (x\in X^\top),
-  \qquad I_h(x)=\tfrac1\zeta\ld V_h(x),
+  \qquad I_h(x)=\tfrac1\zeta\ld V_h(x).
 \]
-where $\bar V_h(x)\ge1$ is the \emph{continuation count} at the terminal state $x$, an input of
+Written out on $M^*$, with $i=i(s)$:
+\[
+  V_h(s)=1+\sum_{(a,x')}\Bigl(\frac{\Psi^{(i)}_h(a)\Psi^{(i)}(x')}{p_0}\Bigr)^{1-\zeta}
+  q^{(i)}_h\bigl((a,x')\mid x(s)\bigr)^{\zeta}\sum_{s'}R(s'\mid s,x')\,V_h(s'),
+\]
+one linear system on all situations, each equation using the finest model there,
+since $(\Psi R/p_0)^{1-\zeta}(qR)^\zeta=(\Psi/p_0)^{1-\zeta}q^\zeta R$; here $\bar V_h(x)\ge1$ is the \emph{continuation count} at the terminal state $x$, an input of
 the evaluation (see ``Continuation values'' below). $\bar V_h=1$ means that nothing beyond the
 model is counted. The scale factors $1/\zeta$ here, $1/\xi$ in $P$ and $1/(\eta\rho)$ in $L$
 are the proposed convention (K3, question B1): they change units, not the ordering at one level,
@@ -93,7 +130,7 @@ lowers $I_h$ by about one bit.
 
 \paragraph{Level P (aggregate power).}
 \[
-  P(x)=-\tfrac1\xi\ld\sum_{h\in\mathcal H}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
+  P(x)=-\tfrac1\xi\ld\sum_{h\in\mathcal H^*}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
 \]
 With $n=\sum_h\omega_h$ humans: $\min_h I_h-\frac1\xi\ld n\le P\le\min_h I_h$.
 
@@ -109,8 +146,13 @@ $\bar V_L=0$ with $\tau=\infty$, then $L=P-\frac1\eta\ld(1/\omega_r)$.
 where $\tau$ is the time at which the play reaches a terminal state, and $\bar V_L\ge0$ is the
 \emph{continuation powerlessness} there, the discounted integral of $2^{-\eta P}$ beyond the
 model, again an input. On a semi-Markov model a state $x$ held for the duration $D$ contributes
-$2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so $V_L$ solves a linear recursion with
-$V_L=\bar V_L$ at the terminal states. At a terminal state, $P$ itself is computed from
+$2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so on $M^*$
+\[
+  V_L(s)=\E^{(i)}\Bigl[2^{-\eta P(s)}\tfrac{1-e^{-\omega_r D_m}}{\omega_r}
+  +e^{-\omega_r D_m}\sum_{s'}R(s'\mid s,x'_m)V_L(s')\Bigr],
+\]
+with the move drawn in $M_{i(s)}$ and $V_L=\bar V_L$ at the terminal states; hand-overs add no
+powerlessness. At a terminal state, $P$ itself is computed from
 $I_h=\frac1\zeta\ld\bar V_h$.
 
 \paragraph{Continuation values and truncation.} The data at a terminal state are the metric's
@@ -148,7 +190,7 @@ encode the rest of the world, and truncation would hold trivially.
 $\beta_r<\infty$,
 \[
   \pi_r(a\mid x)\;\propto\;2^{\beta_r Q_r(x,a)},\qquad
-  Q_r(x,a)=-\tfrac1\eta\ld\E_{\pi^0_H}\bigl[V_L(x')\mid a\bigr];
+  Q_r(s,a)=-\tfrac1\eta\ld\E^{(i)}_{\pi^0_H}\Bigl[\sum_{s'}R(s'\mid s,x')V_L(s')\Bigm| a\Bigr];
 \]
 the argmax is only a limit. This variant only shows how the metric enters a decision. The rule
 to be proposed later is different: softly assist some principal as in assistance games, softly
@@ -171,17 +213,9 @@ Write $M_0$ for the parent and $M_1$ for the child below; the same holds at ever
   between two coarse events, such as ``be at the door end of the hall after half a minute''.
 \item $V^{(1)}_h$, the count on $M_1$ alone, counts lists of fine waypoints that end inside the
   stretch. It knows nothing after the exits.
-\item The \emph{spliced} count counts lists of fine waypoints up to an exit, followed by coarse
-  waypoints from there on, each list once:
-  \[
-    V_h(y)=1+\sum_{y'}K^{(1)}_h(y,y')\,V_h(y')\ \ \text{at interior states of }M_1,
-    \qquad
-    V_h(e)=\sum_x\varepsilon_1(x\mid e)\,V^{(0)}_h(x)\ \ \text{at exits,}
-  \]
-  with $K^{(1)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}q^{(1)}_h(y'\mid y)^\zeta$. Its goal set is
-  larger than either level's. It is not the coarse count corrected; it counts other goals.
-  Here $V^{(0)}_h$ is itself the parent's spliced count, which takes its exit values from its
-  own parent, up to the root, whose terminal states carry the outside data.
+\item The count on $M^*$ counts lists of fine waypoints while the play is in the stretch,
+  coarse ones after an exit, finer ones after an entry elsewhere. Its goal set is larger than
+  either level's. It is not the coarse count corrected; it counts other goals.
 \end{itemize}
 
 \subsection{In what sense the coarse count approximates the fine one}
@@ -275,8 +309,9 @@ of every model that describes it. At a situation it evaluates on the finest mode
 the present, and passes up the tree of models at the exits: each model's exits take their values
 from its parent, recursively up to the root. $P$ combines the human players of the finest
 model with the coarse values of the others, matched by label. Since $\rho=1$, $V_L=2^{-L}$ is
-linear and splices exactly as $V_h$ does. The robot compares its actions by this one spliced
-value. Where no model describes what follows, the boundary value is a bracket, a guaranteed
+linear and composes across hand-overs exactly as $V_h$ does. The robot compares its actions
+by these values of $M^*$; the axioms below say how $M^*$ and its values change when a model is
+added to the tree. Where no model describes what follows, the boundary value is a bracket, a guaranteed
 value and a ceiling; the decision rule states how it reads it.
 
 The framework already has the pieces. A metric's evaluation takes numbers at blind spots as an
