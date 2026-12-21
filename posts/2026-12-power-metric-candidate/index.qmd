@@ -50,7 +50,7 @@ The proposal says the power metric should be a function of this whole *hierarchy
   The root has no parent: it is itself *truncated*, with terminal states beyond which nothing is modelled (the edge data below).
 - **Weights.** A human *player* $h$ of a model may stand for more than one human, for example "the other passengers" or "the residents of district 3".
   Its weight $\omega_h>0$ is the number of humans it represents; every single human has the same weight, 1.
-  States $x$ have weights $\Psi(x)>0$, and human $h$'s actions $a$ have weights $\Psi_h(a)>0$; "not acting" has weight 1.
+  Each model has its own weights: states $x$ have weights $\Psi(x)>0$, and human $h$'s actions $a$ have weights $\Psi_h(a)>0$; "not acting" has weight 1.
   These weights say how much "room" a state or action takes up, so that splitting a state into two indistinguishable copies does not double anybody's power.
   A single yardstick $p_0>0$ converts weights into numbers of goals.
 - **Waypoints.** Every move ends at a *waypoint* of $h$: the pair $y=(a,x')$ of what $h$ did in the move and where the world landed.
@@ -60,8 +60,45 @@ The proposal says the power metric should be a function of this whole *hierarchy
   The usual notion of a goal as a set of states is the case of a list of length one with a coarse cell (below).
 - **Believed behaviour.** The robot believes that when $h$ aims at waypoint $y$, the humans behave according to $\pi_H(y)$, and when no one aims at anything in particular, according to $\pi^0_H$.
   The robot's own policy is $\pi_r$.
+  Each model carries its own version of these behaviours, for its own states and moves.
+
+## The compound model: all levels at once
+
+All levels of the hierarchy are used at the same time by gluing them into one *compound model* $M^*$, which describes every part of the state space, the players and time by the finest model available there.
+The metric is then simply the single-model metric of the next section, applied to $M^*$.
+
+- **States of $M^*$: situations.** A situation $s=(x_{k_0},x_{k_1},\dots,x_{k_d})$ lists the current state of every model on a chain from the root $M_{k_0}=M_0$ down to some model $M_{k_d}$: each $x_{k_j}$ lies in the stretch that $M_{k_{j+1}}$ refines.
+  The last model on the chain is the finest model describing the present; write $i(s)=k_d$ and $x(s)=x_{k_d}$.
+  A situation is *settled* if $x(s)$ is neither an exit of $M_{i(s)}$ nor the start of a stretch refined by a child.
+- **Moves of $M^*$.** At a settled situation $s$, the moves are those of the finest model $M_{i(s)}$ at $x(s)$, with that model's durations, players' actions, behaviours $\pi_H,\pi^0_H,\pi_r$ and weights.
+  The coarser states on the chain stay as they are: their move is the one being described in detail.
+- **Hand-overs.** If a move lands at an exit $e$ of $M_{i}$, the chain is shortened and the parent's state is drawn from the exit law $\varepsilon_i(\cdot\mid e)$; if a state is the start of a refined stretch, the chain is extended and the child's state is drawn from its entry law.
+  This repeats until the situation is settled.
+  Write $R(s'\mid s,x')$ for the resulting law of the settled situation $s'$ when a move from $s$ lands at $x'$.
+  Hand-overs take no time.
+- **Players of $M^*$.** The human players of all models, matched by label.
+  A player who does not appear in the finest model $M_{i(s)}$ does not act in its moves (action $\varnothing$, weight 1).
+- **Waypoints of $M^*$.** After a move from $s$ with $h$'s action $a$ and landing $x'$ in $M_{i(s)}$, $h$'s waypoint is $y=(a,s')$, including the settled situation $s'$ after the hand-over, with weight
+  $$
+  \Psi_h(y)=\Psi_h(a)\,\Psi(x')\,R(s'\mid s,x'),
+  $$
+  where $\Psi_h$ and $\Psi$ are the weights of $M_{i(s)}$.
+  So the outcome of a hand-over is part of the waypoint, and its volume is split in proportion to the hand-over's probabilities.
+  Without a hand-over, $R=1$ and $y=(a,x')$ as before.
+- **The edge.** Situations whose root state is terminal are the terminal states of $M^*$; only they need data from outside the hierarchy.
+
+Why the hand-over outcome is part of the waypoint: then each part of a waypoint has capability proportional to its volume, so the hand-over neither creates nor destroys power (the equality case of the inequality in the section on the coarse count below).
+If instead the outcome were not observed, a goal's capability would be a mixture $\sum_{s'}R\,c_{s'}$, and since $(\sum_{s'} R\,c_{s'})^\zeta\le\sum_{s'} R\,c_{s'}^\zeta$, the linear formulas below would overcount.
+
+**Variant (S), the splice of the source note [prop].**
+The same compound model, except for the players who do not appear in the finest model: for such a player $h$, from the nearest model $M_k$ on the chain in which $h$ appears, $I_h(s)$ is $h$'s coarse value at that model's current state $x_k$, evaluated by $M_k$'s own moves.
+For players who appear in the finest model, both readings coincide.
+For the others they coincide when, for that player, the fine stretch is consistent with its parent and capabilities in it are proportional to volumes (the case of (H1) below); under consistency alone, the compound reading is at least as large **[a sketch: from the inequality below]**.
+The compound reading is one model and needs no special rule; variant (S) avoids crediting a player with fine detail in a stretch where they play no part.
 
 ## The metric
+
+From here on, $x$, $x'$ are states (situations) of $M^*$, moves and waypoints are those of $M^*$, and every quantity ($q_h$, $\pi_H$, $\Psi$, $D_m$, ...) is the one of the finest model at the current situation.
 
 ### Goals
 
@@ -103,6 +140,14 @@ V_h(x)=1+\sum_{y=(a,x')}\Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)
 $$
 The "1" counts the empty goal, "just stay as you are".
 Each other term says: go to waypoint $y$ first, then pursue any goal from there on.
+
+Written out with the models of the hierarchy: at a settled situation $s$, with $i=i(s)$ the finest model there, and using the waypoint weights of $M^*$,
+$$
+V_h(s)=1+\sum_{(a,x')}\Bigl(\frac{\Psi^{(i)}_h(a)\,\Psi^{(i)}(x')}{p_0}\Bigr)^{1-\zeta} q^{(i)}_h\bigl((a,x')\mid x(s)\bigr)^{\zeta}\;\sum_{s'}R(s'\mid s,x')\,V_h(s'),
+$$
+since the parts of a waypoint split by a hand-over contribute $(\Psi R/p_0)^{1-\zeta}(qR)^\zeta=(\Psi/p_0)^{1-\zeta}q^\zeta R$.
+Here the sum runs over $h$'s actions $a$ and landings $x'$ in the finest model $M_i$, $q^{(i)}_h$ is computed in $M_i$ (for a player absent from $M_i$, $a=\varnothing$ and the aim does not change the behaviour), and $V_h(s')$ is the value at the next settled situation, which may be in the same model, in a coarser one after an exit, or in a finer one after an entry.
+So all models enter at once: one linear system on all situations, each equation using the finest model at its situation.
 Individual power is the logarithm, scaled by $1/\zeta$:
 $$
 I_h(x)=\frac1\zeta\log_2 V_h(x).
@@ -129,7 +174,7 @@ The locked door costs about a quarter of a bit, more than a third of the human's
 $$
 P(x)=-\frac1\xi\log_2\sum_{h}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 ,
 $$
-where the sum runs over the human players and $\omega_h$ is the number of humans that player $h$ stands for.
+where the sum runs over the human players of $M^*$, that is of all models, matched by label, and $\omega_h$ is the number of humans that player $h$ stands for.
 This aggregation is *inequality-averse*: the humans with little power dominate the sum, so raising the power of the weakest helps most.
 The larger $\xi$, the more the metric cares about the weakest.
 With $n$ humans of equal power $I$, $P=I-\frac1\xi\log_2 n$; in general $\min_h I_h-\frac1\xi\log_2 n\le P\le\min_h I_h$ for $n$ humans in total.
@@ -148,7 +193,12 @@ This is the case $\rho=1$ of the general form $L=-\frac{1}{\eta\rho}\log_2\mathb
 The factor $1/\eta$ keeps $L$ on the scale of $P$: if $P$ is constant along the play and nothing comes after the model, $L=P-\frac1\eta\log_2\frac{1}{\omega_r}$, the power minus a constant set by the time horizon.
 Here $\tau$ is the time at which the play reaches the end of the model, and $\bar V_L\ge0$ is the powerlessness expected beyond that end, again an input.
 Again, a low-power moment weighs much more than a high-power moment, more so for larger $\eta$.
-If the world stays in state $x$ for time $D$, that stretch contributes $2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so $V_L$ also solves a linear system.
+If the world stays in state $x$ for time $D$, that stretch contributes $2^{-\eta P(x)}(1-e^{-\omega_r D})/\omega_r$, so $V_L$ also solves a linear system on the situations of $M^*$:
+$$
+V_L(s)=\mathbb{E}^{(i)}_{\pi^0_H,\,\pi_r}\Bigl[\,2^{-\eta P(s)}\,\frac{1-e^{-\omega_r D_m}}{\omega_r}+e^{-\omega_r D_m}\sum_{s'}R(s'\mid s,x'_m)\,V_L(s')\Bigr],
+$$
+with the move $m$, its duration $D_m$ and its landing $x'_m$ drawn in the finest model $M_i$, $i=i(s)$, and $V_L=\bar V_L$ at the terminal situations.
+Hand-overs take no time, so they add no powerlessness.
 
 ### The robot's rule
 
@@ -156,7 +206,7 @@ The robot does not optimise (a standing decision of the project).
 In the simplest variant, based on power alone, it picks action $a$ with probability
 $$
 \pi_r(a\mid x)\;\propto\;2^{\beta_r Q_r(x,a)},\qquad
-Q_r(x,a)=-\frac1\eta\log_2\mathbb{E}_{\pi^0_H}\bigl[V_L(x')\mid a\bigr],
+Q_r(x,a)=-\frac1\eta\log_2\mathbb{E}^{(i)}_{\pi^0_H}\Bigl[\sum_{s'}R(s'\mid x,x')\,V_L(s')\Bigm| a\Bigr],
 $$
 so actions that are expected to leave the humans less powerless are more likely.
 $\beta_r<\infty$ sets how decided it is; only in the limit $\beta_r\to\infty$ would it optimise.
@@ -199,15 +249,9 @@ Take any model $M_i$ of the hierarchy and its parent $M_{p(i)}$, of which $M_i$ 
 - The count on $M_{p(i)}$ alone counts itineraries of *coarse* waypoints.
   It cannot name a goal like "be at the door end of the hall after half a minute", which lies between two coarse events.
 - The count on $M_i$ alone counts itineraries that end inside the stretch. It knows nothing after the exits.
-- The *spliced* count counts itineraries of fine waypoints up to an exit, followed by coarser waypoints from there on:
-  $$
-  V^{(i)}_h(y)=1+\sum_{y'}K^{(i)}_h(y,y')\,V^{(i)}_h(y')\ \text{ inside } M_i,
-  \qquad
-  V^{(i)}_h(e)=\sum_x\varepsilon_i(x\mid e)\,V^{(p(i))}_h(x)\ \text{ at exits},
-  $$
-  with $K^{(i)}_h(y,y')=(\Psi_h(y')/p_0)^{1-\zeta}\,q^{(i)}_h(y'\mid y)^\zeta$.
-  Here $V^{(p(i))}_h$ is itself the parent's spliced count, which takes its own exit values from its parent, and so on up to the root, whose terminal states carry the outside edge data.
+- The count on the compound model $M^*$ counts itineraries of fine waypoints while the play is in the stretch, then coarser waypoints after an exit, finer ones again after an entry into another refined stretch, and so on.
   Its set of goals is larger than that of any single model.
+  It is not the coarse count corrected; it counts other goals.
 
 ### The coarse count is a lower bound, not an approximation
 
@@ -248,11 +292,10 @@ Two limits remain: if the human *can* steer within a cell, the fine count can ex
 
 ### One metric for the whole hierarchy
 
-A *situation* is the present state of every model of the hierarchy that describes it, from the root down to the finest.
-The robot evaluates it on the finest of these, takes the values at its exits from the parent, the parent's from the grandparent, and so on up to the root.
-$P$ combines the human players of the finest model with the coarser values of the others, matched by label.
-Because $\rho=1$, $V_L$ is linear and splices exactly as $V_h$ does.
-The robot compares all its actions by this one spliced value.
+The robot evaluates the present situation on $M^*$, so it always uses the finest model there and, through the hand-overs, every coarser model for what comes after.
+Because $\rho=1$, $V_L$ is linear and composes across hand-overs exactly as $V_h$ does; for $\rho\ne1$ the value at a hand-over would not be a sufficient datum.
+The robot compares all its actions by these values of $M^*$.
+The hierarchy axioms are statements about how $M^*$, and so the values, change when a model is added to the tree.
 Proposed axioms for such a hierarchy metric **[prop]**:
 
 - **(H1) No gain from consistent detail.** If a new model refines a stretch of a model of the hierarchy consistently and capabilities are proportional to volumes, adding it to the tree leaves the value unchanged.
@@ -308,4 +351,6 @@ Open:
 - The bound $q\le\Psi/p_0$ (no goal contributes more than its volume) can fail on coarse models.
 - Hand-overs between models that overlap only in part.
 - For (GR): which prior on nature's splits, steering within a cell, refinement in time.
-- For the hierarchy metric: its formal definition, the axioms (H1) to (H4), hierarchies that grow over time, and whether the conditions of the inequality hold for a robot's actual models.
+- Players represented at several levels (a coarse player "the residents" and fine players for some of them): how their weights are split when matching by label.
+- Variant (S) against the compound reading: which to prefer, and a proof of the comparison sketched above.
+- For the hierarchy metric: its formal definition in Lean, the axioms (H1) to (H4), hierarchies that grow over time, and whether the conditions of the inequality hold for a robot's actual models.
