@@ -499,9 +499,11 @@ $\kappa\,(1-e^{-\omega_rD_m})$ in the equation for $V_L$. In this note $\kappa=1
 \smallskip\noindent So the exponents of state weights, action weights and capabilities, the discounted
 probability as capability, the logarithm and the factor $1/\zeta$ in $I_h$, the exponential mean over
 the players with their numbers of humans as weights, and $\rho=1$ are results. No axiom asks for
-continuity. The theorem does not say that the axioms should hold: for each axiom on the count, on $P$
-and on $L$ there is a formula that breaks this axiom and satisfies all others on the same level
-\st{Lean, trial}. It does not choose the six numbers (this note takes $\zeta>1$, the axioms allow every
+continuity. The theorem does not say that the axioms should hold. None of them follows from the
+others: counted one by one there are 31, and for each of them there is a power metric that breaks it
+and satisfies the other 30 \st{Lean, trial}. (Only the sentences that $P$ and $L$ are functions of
+the quantities named are not covered by this; the other axioms on $P$ and $L$ are about these
+functions.) The theorem does not choose the six numbers (this note takes $\zeta>1$, the axioms allow every
 $\zeta>0$), and it says nothing about the robot's rule.
 
 \section{Free parameters and open points}
@@ -516,8 +518,6 @@ player stands for, $\pi_H$, $\pi^0_H$.
 \item The theorem on the whole metric is proved for hierarchies in which no situation recurs and every
   random quantity takes finitely many values, and for finite long-term power at the edge; the other
   cases are open, among them $\bar V_L=0$ (nothing comes after the model).
-\item Whether each axiom of the list is independent of all the others is proved within the count,
-  within $P$ and within $L$, not yet for the list as a whole.
 \item Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it
   takes, so a waypoint at which nothing happens, put into the middle of a move, adds a goal. The
   requirement that such a cut changes nothing leads to another version of the count, in which a move
