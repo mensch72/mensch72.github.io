@@ -9,7 +9,7 @@
 \newcommand{\st}[1]{\textsf{[#1]}}
 
 \title{A candidate power metric for a model hierarchy\\with weighted humans, states and actions,\\on trajectory goals}
-\author{Working note, 21 December 2026}
+\author{Working note, 21 December 2026, corrected 25 December 2026}
 \date{}
 
 \begin{document}
@@ -29,8 +29,12 @@ can be attached to or removed from one stretch of a coarser one, is the natural 
 How the hierarchy is updated is the subject of a separate, later note; here the hierarchy at one
 moment is taken as given.
 
-\smallskip\noindent Status tags: \st{Lean} proved in Lean; \st{paper} proved on paper and checked
-independently or by computation; \st{prop} proposed, not derived.
+\smallskip\noindent Status tags: \st{Lean} proved in Lean; \st{Lean, trial} proved in Lean on
+definitions that are still to be reviewed; \st{paper} proved on paper and checked independently or
+by computation; \st{by hand} a short calculation, not checked independently; \st{prop} proposed,
+not derived. Results tagged \st{Lean, trial} about a hierarchy hold if no situation can recur in it
+and every random quantity takes only finitely many values. The corrections of 25 December are listed
+at the end.
 
 \section{Setting}
 
@@ -73,19 +77,25 @@ available there; the metric of Section~2 is then the single-model metric applied
   settled $s'$ when a move from $s$ lands at $x'$. Hand-overs take no time.
 \item \emph{Players} $\mathcal H^*$ are those of all models, matched by label; a player absent from $M_{i(s)}$
   does not act there ($a=\varnothing$).
-\item \emph{Waypoints} are $y=(a,s')$ with $\Psi_h(y)=\Psi^{(i)}_h(a)\,\Psi^{(i)}(x')\,R(s'\mid
-  s,x')$: the hand-over outcome is part of the waypoint, its volume split in proportion to $R$, so
+\item \emph{Waypoints} are $y=(a,x',s')$, the action, the landing and the settled situation after
+  the hand-over, with $\Psi_h(y)=\Psi^{(i)}_h(a)\,\Psi^{(i)}(x')\,R(s'\mid s,x')$: the hand-over
+  outcome is part of the waypoint, its volume split in proportion to $R$, so
   that its parts have capabilities proportional to volumes and the hand-over is neutral (equality
   case of Section 3.2). If it were not observed, $(\sum R c)^\zeta\le\sum R c^\zeta$ and the
-  linear formulas would overcount.
+  linear formulas would overcount. Two landings handed over to the same situation count as two
+  waypoints; a variant counts them as one, with weights and probabilities added, and its count is at
+  most as large \st{Lean, trial}.
 \item \emph{Terminal states} of $M^*$ are the situations with a terminal root state.
 \end{itemize}
 \emph{Variant (C), coarse values for absent players} \st{prop}: as $M^*$, but a player absent from $M_{i(s)}$ gets the
 coarse value $I_h$ at the current state of the nearest model on the chain in which it appears,
-evaluated by that model's moves. The two agree for players present in the finest model, and for
-the others when the stretch is consistent and, for them, capabilities in it are proportional to
-volumes; under consistency alone $M^*$ gives at least as much \st{a sketch, from Section 3.2;
-not yet proved}.
+evaluated by that model's moves. The two differ only for players absent from some refined stretch.
+On average over the entry states of the stretch they agree if capabilities in it add up and are
+proportional to volumes and every move in it ends at an exit; under consistency alone $M^*$ gives at
+least as much on average \st{Lean, trial, for one such stretch}. At a single state inside the
+stretch neither holds: with two equally likely entry states, each leading for sure and at once to
+its own exit of volume 1, with the values 1 and 10 behind the exits, $M^*$ gives 2 and 11 there, the
+coarse value is 6.5 \st{by hand}.
 
 \section{The metric}
 
@@ -115,8 +125,9 @@ where the $k$-th move $m_k$ is played under $\pi_H(y_k)$ and $\pi_r$; the produc
 because $y_k$ fixes the state $x_k$ from which $y_{k+1}$ is aimed at.
 
 \paragraph{Level I (individual power, the count).} Each goal contributes
-$\mu(g)^{1-\zeta}C_h^g(x)^{\zeta}$, $\zeta>1$. Summed over all trajectory goals this is the
-solution of a linear recursion, the \emph{count} $V_h$:
+$\mu(g)^{1-\zeta}C_h^g(x)^{\zeta}$, $\zeta>1$. The sum over all trajectory goals is the \emph{count}
+$V_h$. If it is finite, as when no state can recur, it is the smallest non-negative solution of a
+linear recursion:
 \[
   V_h(x)=1+\sum_{y=(a,x')}
      \Bigl(\frac{\Psi_h(y)}{p_0}\Bigr)^{1-\zeta} q_h(y\mid x)^{\zeta}\;V_h(x')
@@ -124,7 +135,9 @@ solution of a linear recursion, the \emph{count} $V_h$:
   \qquad V_h(x)=\bar V_h(x)\quad (x\in X^\top),
   \qquad I_h(x)=\tfrac1\zeta\ld V_h(x).
 \]
-Written out on $M^*$, with $i=i(s)$:
+If the sum is infinite, a solution of the recursion is not the count: with two ways back to the same
+state, each of volume 1 and capability $0.9$, and $\zeta=2$, it reads $V=1+1.62\,V$, with the
+solution $-50/31$. Written out on $M^*$, with $i=i(s)$:
 \[
   V_h(s)=1+\sum_{(a,x')}\Bigl(\frac{\Psi^{(i)}_h(a)\Psi^{(i)}(x')}{p_0}\Bigr)^{1-\zeta}
   q^{(i)}_h\bigl((a,x')\mid x(s)\bigr)^{\zeta}\sum_{s'}R(s'\mid s,x')\,V_h(s'),
@@ -142,7 +155,7 @@ lowers $I_h$ by about one bit.
 \[
   P(x)=-\tfrac1\xi\ld\sum_{h\in\mathcal H^*}\omega_h\,2^{-\xi I_h(x)},\qquad \xi>0 .
 \]
-With $n=\sum_h\omega_h$ humans: $\min_h I_h-\frac1\xi\ld n\le P\le\min_h I_h$.
+With $n=\sum_h\omega_h$ humans: $\min_h I_h-\frac1\xi\ld n\le P\le\min_h I_h$ \st{Lean, trial}.
 
 \paragraph{Levels T and L (long-term power), with $\rho=1$.} Along the play $(X_t)_{t\ge0}$ in
 continuous time under $\pi^0_H$ and $\pi_r$, with the robot's rate $\omega_r$,
@@ -172,7 +185,7 @@ encode the rest of the world, and truncation would hold trivially.
 \item \emph{Truncation is exact.} Cut a model at a set of states from which play does not come
   back, make them terminal, and give them the full model's own values as data. Then every value
   before the cut is unchanged. This holds because both recursions are linear and read only the
-  next states. For the count, it is the statement that each list of waypoints splits uniquely at
+  next states \st{Lean, for models in which no state recurs}. For the count, it is the statement that each list of waypoints splits uniquely at
   the cut, and volumes and capabilities factorise there, under one target at a time. For $L$ it
   holds exactly because $\rho=1$; for $\rho\notin\{0,1\}$ the own value at the cut is not a
   sufficient datum \st{paper: theorem and smallest counter-model}.
@@ -202,7 +215,12 @@ $\beta_r<\infty$,
   \pi_r(a\mid x)\;\propto\;2^{\beta_r Q_r(x,a)},\qquad
   Q_r(s,a)=-\tfrac1\eta\ld\E^{(i)}_{\pi^0_H}\Bigl[\sum_{s'}R(s'\mid s,x')V_L(s')\Bigm| a\Bigr];
 \]
-the argmax is only a limit. This variant only shows how the metric enters a decision. The rule
+the argmax is only a limit. $Q_r$ compares only what comes after the move: it leaves out how long
+the move takes and the powerlessness during it. A variant puts the whole bracket
+$2^{-\eta P(s)}(1-e^{-\omega_r D_m})/\omega_r+e^{-\omega_r D_m}\sum_{s'}R\,V_L(s')$ under the
+expectation; then $V_L(s)$ is the mean of $2^{-\eta Q_r(s,a)}$ over the robot's actions \st{Lean, trial}, at the price
+of a fixed-point equation at every state, since $P(s)$ depends on how the robot chooses at $s$
+\st{prop}. This rule only shows how the metric enters a decision. The rule
 to be proposed later is different: softly assist some principal as in assistance games, softly
 maximising what the robot currently believes is the principal's long-term utility function, and
 help the principal achieve their current aspirations by a suitable form of satisficing, all
@@ -233,16 +251,16 @@ Write $M_0$ for the parent and $M_1$ for the child below; the same holds at ever
 A coarse goal is a \emph{merge} of fine goals: the coarse cell is the union of the fine
 waypoint sequences that lead into it over the coarse step. Two named properties relate the
 levels: the volumes add up over the merge, $\mu(g)=\sum_i\mu(g_i)$ (with one $p_0$), and the
-coarse capability is the summary of the fine ones, $C^g=\sum_i C^{g_i}$ (the models are
-consistent). Under these properties, the merged goal's contribution is at most the sum of its
+coarse capability is at most the sum of the fine ones, $C^g\le\sum_i C^{g_i}$ (the models are
+consistent: aiming at one part reaches it at least as often as aiming at the whole). Under these properties, the merged goal's contribution is at most the sum of its
 parts' contributions:
 \[
-  \mu(g)^{1-\zeta}\Bigl(\sum_i C^{g_i}\Bigr)^{\zeta}\ \le\ \sum_i\mu(g_i)^{1-\zeta}\bigl(C^{g_i}\bigr)^{\zeta},
+  \mu(g)^{1-\zeta}\bigl(C^{g}\bigr)^{\zeta}\ \le\ \sum_i\mu(g_i)^{1-\zeta}\bigl(C^{g_i}\bigr)^{\zeta},
 \]
-with equality if and only if the capabilities are proportional to the volumes. This holds
-because $(C,\mu)\mapsto C^{\zeta}\mu^{1-\zeta}$ is the perspective of $C^{\zeta}$: for
-$\zeta\ge1$ it is jointly convex and positively homogeneous of degree one, hence subadditive
-\st{by hand, here}. So:
+with equality, for $\zeta>1$, if and only if the capabilities add up to $C^g$ and are proportional to
+the volumes. This holds because $(C,\mu)\mapsto C^{\zeta}\mu^{1-\zeta}$ increases in $C$ and is the
+perspective of $C^{\zeta}$: for $\zeta\ge1$ it is jointly convex and positively homogeneous of degree
+one, hence subadditive \st{Lean, trial; that equality needs the capabilities to add up: by hand}. So:
 \begin{enumerate}
 \item On the goals the coarse model can name, the coarse count is a \emph{lower bound} on the
   fine count of their refinements. It is exact only when the human cannot steer within the
@@ -269,8 +287,8 @@ single model, since every model is a coarsening of reality.
 
 \smallskip\noindent\textbf{(GR) Generic refinement consistency} \st{prop}. Split every waypoint
 $y$ of weight $w=\Psi_h(y)/p_0$ into micro-waypoints that the human cannot steer between. Nature
-divides the probability of $y$ among them by a random law drawn from a symmetric prior, the same
-for every waypoint. The metric's value equals the \emph{expected} value of the count on the refined
+divides the probability of $y$ among them by a random law drawn from a symmetric prior,
+independently and from the same prior at every waypoint. The metric's value equals the \emph{expected} value of the count on the refined
 model, in the limit of many micro-waypoints.
 
 \smallskip\noindent\emph{The Dirichlet case}.
@@ -292,7 +310,9 @@ where each micro-waypoint has volume 1, so that the coarse volume $w$ is their n
 \item $C$ multiplies every kernel entry, so the count of a list of $n$ waypoints gains $C^{n}$.
   Equivalently, (GR) with a Dirichlet prior is the plain count with the yardstick
   $p_0\,C(\zeta,\alpha)^{1/(\zeta-1)}$ in place of $p_0$, since
-  $C\,(\Psi/p_0)^{1-\zeta}=(\Psi/(p_0C^{1/(\zeta-1)}))^{1-\zeta}$ \st{by hand, here}. So the axiom
+  $C\,(\Psi/p_0)^{1-\zeta}=(\Psi/(p_0C^{1/(\zeta-1)}))^{1-\zeta}$, and no other yardstick satisfies it
+  \st{Lean, trial, for a finite number of micro-waypoints and the factor that belongs to it; by hand:
+  the limit, and that the expected count is the count with the expected terms}. So the axiom
   does not change the form of the metric. It ties the yardstick to the prior on nature's
   splits, which until now was a free choice.
 \end{itemize}
@@ -313,28 +333,34 @@ The proposal is \emph{not} to decide on one level. A power metric should take as
 hierarchy $\mathfrak H=(M_0,M_1,\dots;\text{links})$ and a situation, meaning the present state
 of every model that describes it. At a situation it evaluates on the finest model that describes
 the present, and passes up the tree of models at the exits: each model's exits take their values
-from its parent, recursively up to the root. $P$ combines the human players of the finest
-model with the coarse values of the others, matched by label. Since $\rho=1$, $V_L=2^{-L}$ is
+from its parent, recursively up to the root. $P$ combines all human players of all models, matched
+by label, each evaluated on $M^*$. Since $\rho=1$, $V_L=2^{-\eta L}$ is
 linear and composes across hand-overs exactly as $V_h$ does. The robot compares its actions
 by these values of $M^*$; the axioms below say how $M^*$ and its values change when a model is
 added to the tree. Where no model describes what follows, the boundary value is a bracket, a guaranteed
 value and a ceiling; the decision rule states how it reads it.
 
-The Lean library already has some of the pieces: evaluations that take numbers at the edge of a
-model as an argument, a check of the two-level count, and brackets for the value at one part of a
-model that is not described. What is missing is the definition of a candidate metric whose
-argument is the hierarchy itself, with axioms of its own. Proposed axioms \st{prop}:
+The Lean library has evaluations that take numbers at the edge of a model as an argument, and
+brackets for the value at one part of a model that is not described. The metric on a hierarchy is
+defined in Lean too, together with (H1) to (H3) below as properties of a count on hierarchies; these
+definitions are still to be reviewed \st{Lean, trial}. Proposed axioms \st{prop}:
 \begin{itemize}
-\item[(H1)] \emph{No gain from consistent detail.} If a new model refines a stretch of a model of
-  the tree consistently and the capabilities are proportional to the volumes, adding it leaves
-  the value unchanged.
+\item[(H1)] \emph{No gain from consistent detail.} Let a new model refine a stretch of a model of
+  the tree, with capabilities that add up and are proportional to the volumes, and let every move of
+  the new model end at an exit. Then adding it leaves the values outside the stretch unchanged.
+  (Without the condition on the exits the count violates this: goals that end between two coarse
+  events are new, and with one state in between the count can rise from 2 to 3 \st{Lean, trial}.)
 \item[(H2)] \emph{Locality.} The value depends on a fine model only through the stretch it
   describes and its exit values.
 \item[(H3)] \emph{Monotone refinement.} Under consistency, adding a finer model anywhere in the
-  tree never lowers the count. The inequality above gives this.
+  tree never lowers the count outside the stretch. The inequality above gives this.
 \item[(H4)] \emph{Same hierarchy for all actions.} At one decision, every action is evaluated on
-  the same hierarchy.
+  the same hierarchy. This is a condition on the decision, not on the metric.
 \end{itemize}
+The count $V_h$ on $M^*$ satisfies (H1), (H2) and (H3) \st{Lean, trial}. For $L$, (H3) can fail:
+inside the stretch the fine values spread around the coarse one, and moments of low power weigh more
+than moments of high power \st{by hand}.
+
 (H4) matters because (H3) means that more detail raises the count, even when nothing in the
 world changes. Comparing values computed on different hierarchies, such as before and after the
 robot refines its model, compares resolutions, not power. If the hierarchy grows over time,
@@ -346,49 +372,79 @@ normalised by the coarse count of the same goals. Which of the two to use is ope
 \begin{enumerate}
 \item \emph{Capability $=$ discounted probability ($f=\mathrm{id}$).} Natural axioms on capabilities give
   $f(C)=\E\,a^{\tau-t}$, with $0<a<1$, $\tau$ the time the goal is reached and $f$ increasing but
-  otherwise free \st{Lean, for models in discrete rounds; stated for continuous time}. Further
-  axioms on how failure risk scales, on the timing of risk and on consistent delay select
-  $f=\mathrm{id}$, a constant factor per step \st{paper}, also in continuous time \st{paper}. Discounting by $e^{-\omega D}$ per move makes the factor independent of
+  otherwise free \st{Lean, for models in continuous time and for models on a clock that counts
+  whole units of time}. For models in discrete rounds a weaker form is proved: outside the goal and
+  before the end of play, $C=F(\E\,f(C'))$, with $C'$ the capability at the next state and two
+  increasing functions $f$ and $F$ \st{Lean}. In continuous time one further axiom selects
+  $f=\mathrm{id}$: an independent risk of failure multiplies the capability by the probability that it
+  does not occur \st{Lean}; consistent delay alone (a sure wait changes the capability by a factor
+  that depends only on its length) leaves $C=(\E\,a^{\tau-t})^s$ with a free $s>0$ \st{Lean}. In discrete rounds, axioms on how failure risk scales, on the timing of risk and on
+  consistent delay together select $f=\mathrm{id}$, a constant factor per step \st{paper}. Discounting by $e^{-\omega D}$ per move makes the factor independent of
   how a stretch of time is cut into moves.
-\item \emph{$\varphi(C)=C^\zeta$ with $\zeta>1$.} Invariance under a common risk fixes the power
-  form on all capabilities \st{paper}. So does, in continuous time, composition with an
-  independent parallel component decided at once \st{paper}. Strict preference for reliable
-  over unreliable attainment gives $\zeta>1$. On models in discrete rounds with discount factor $\gamma$ the
-  representation theorems fail, because capabilities there cannot take values in $(\gamma,1)$
-  \st{Lean: counterexample}. This is one reason to state the metric in continuous time,
-  where the values fill $[0,1]$.
+\item \emph{$\varphi(C)=C^\zeta$ with $\zeta>1$.} Take power to be an increasing function of
+  $\sum_g\varphi(C^g)$ with $\varphi$ increasing. Suppose that a common factor on all capabilities (the
+  effect of a common risk), or a common delay, never changes which of two situations has more power;
+  in continuous time this fixes the power form \st{Lean}. So does the
+  requirement that power adds up in a composition with an independent parallel component decided at
+  once, if it is asked only where both components leave open the policy of the same players (here of
+  the robot), no time passes inside an event, and every play ends with a completed event \st{Lean,
+  trial, for moves of fixed duration}; asked of all components decided at once, it contradicts the
+  power form \st{Lean}. Strict preference for reliable over
+  unreliable attainment gives $\zeta>1$. On models in discrete rounds with discount factor $\gamma$ the
+  original axioms of Heitzig and Potham (2026) do not fix the power form, because capabilities there
+  cannot take values in $(\gamma,1)$ \st{Lean, trial: counterexample}; invariance under a common risk
+  does, together with this preference and a corrected axiom on adding a component in which nothing
+  moves \st{Lean, trial}. The gap is one reason to state the metric in continuous time, where the
+  values fill $[0,1]$.
 \item \emph{Volumes with exponent $1-\zeta$.} A goal merged from parts contributes what the parts
   contribute together when their capabilities are proportional to their volumes, so splitting a
-  goal changes nothing it should not \st{paper, checked by computation}. With the landing bound
+  goal changes nothing it should not; up to a constant factor no other non-negative weight has this
+  property \st{Lean}. With the landing bound
   $q\le\Psi/p_0$, every goal contributes at most its volume.
 \item \emph{Trajectory goals factorise.} With singleton cells and one target at a time, the sum
   over all lists equals the linear count $V_h$. This
   makes the metric computable by one linear solve per human, and composable across models
-  \st{paper; checked for two-level hierarchies on 120 random examples in exact arithmetic}.
+  \st{Lean, trial, where no state recurs: the sum for one model, and the composition for a hierarchy;
+  the sum for a hierarchy: paper, checked for two levels on 120 random examples in exact arithmetic}.
 \item \emph{Action weights as waypoint weights} \st{prop}. Splitting an action into copies that
   no one can tell apart, with its weight split, should leave power unchanged. Treating the
   action as part of the waypoint makes this the same invariance as for states, so the exponent
-  $1-\zeta$ carries over. Deriving these weights from axioms is not yet done.
+  $1-\zeta$ carries over. Up to a constant factor, no other non-negative weight has this
+  property \st{Lean}; the requirement itself is a proposal.
 \item \emph{$P$ with player weights} \st{prop for the weights}. Up to the constant $\frac1\xi\ld n$, the unweighted form is a
   Kolm--Pollak equivalent of the $I_h$, equivalently Atkinson's equivalent of $2^{I_h}$ with
   inequality aversion $1+\xi$ (exact identity). It satisfies corrected versions of the axioms of
-  Heitzig and Potham (2026) on adding a separate, unchanging group of humans \st{Lean,
-  experimental part of the library}. Weights $\omega_h$ are
+  Heitzig and Potham (2026) on adding a separate part in which nothing moves and in which the
+  same humans have goals, equally many for each \st{Lean, for models in discrete rounds}; conversely,
+  given the axioms on levels C and I, these and some of their other axioms on level P leave no other
+  form, up to a factor \st{Lean, for models in
+  discrete rounds and in continuous time}. Weights $\omega_h$ are
   read as replication: a player standing for 2 humans counts as two identical players. This replaces
-  the usual anonymity axiom.
-\item \emph{$\rho=1$.} Only for $\rho\in\{0,1\}$ is the metric's own value at a
-  cut a sufficient boundary value \st{paper: smallest counter-model and theorem}. In the parameter ranges of
+  the usual anonymity axiom. Suppose that every player may be split in this way,
+  that $P$ depends on the players only through their weights and powers and is continuous in the
+  weights, and that scaling all weights shifts $P$ by an amount that depends on the scale only. Then,
+  given the axioms above, the weights can only enter as in the formula for $P$ \st{Lean, for models in
+  continuous time}.
+\item \emph{$\rho=1$.} Of all $\rho\ne0$, only $\rho=1$ makes the metric's own value at a
+  cut a sufficient boundary value \st{paper, for models in discrete rounds: smallest counter-model and
+  theorem}. ($\rho=0$ has this property only in the formula of Heitzig and Potham (2026), which lacks
+  the factor $1/(\eta\rho)$; there it makes $L$ zero everywhere.) In the parameter ranges of
   Heitzig and Potham (2026), truncation holds exactly at $\rho=1$ \st{paper}. So $\rho=1$ is what makes the metric
   work on a hierarchy. Cost: aversion to uncertainty across plays is given up at the level L
   (it remains through $\eta$ and $\xi$ within a play).
-\item \emph{The third form of $T$, $\eta>0$.} It is selected by the axiom of
-  Heitzig and Potham (2026) that appending a final moment in which everyone's power is arbitrarily
-  high changes the power of a play by only a bounded amount; weaker forms of their other axioms of
-  this level leave $\eta$ free within its sign \st{paper}.
+\item \emph{The third form of $T$, $\eta>0$.} Given corrected versions of the other
+  axioms of Heitzig and Potham (2026) on this level, it is selected by their axiom that appending a
+  final moment in which everyone's power tends to infinity does not change the power of a play in the
+  limit; together these axioms leave $\eta$ free within its sign \st{Lean, for models in discrete rounds
+  and in continuous time}.
 \item \emph{The time integral.} A sum over ticks with weight $\Delta$ tends to the integral as
   $\Delta\to0$. With weight 1 it differs by $\frac1\eta\ld\Delta$ \st{paper}. So only the integral gives
   the same $L$ in a parent and a child model of the same stretch.
-\item \emph{Soft rule.} The robot never optimises; $\beta_r$ sets how decidedly.
+\item \emph{Soft rule.} The robot never optimises; $\beta_r$ sets how decidedly. The form of
+  the rule is what remains if each action is judged by a certainty equivalent of the long-term power
+  after it (the sure value that counts as equally good), if this equivalent agrees with the recursion
+  of $L$, and if between sure values the rule ignores names and common shifts, gives every action a positive probability, satisfies Luce's choice axiom and
+  never prefers a lower $L$ \st{Lean, trial, for at least three actions}.
 \end{enumerate}
 
 \section{Free parameters and open points}
@@ -400,25 +456,51 @@ player stands for, $\pi_H$, $\pi^0_H$.
 
 \smallskip\noindent\emph{Open:}
 \begin{itemize}
-\item State and action weights, and the reading of player weights as replication: not yet
-  derived from axioms.
+\item The state weights are derived from axioms only for models in discrete rounds in which no state
+  recurs, every single state is a goal, and the chance of a step towards a goal depends on that step
+  alone \st{Lean}; for actions and for players, the requirements behind the weights are proposals.
 \item Who is counted when people are born or die.
 \item The order of aggregation: here humans are aggregated at each moment and then over time;
   orders that first aggregate each life are not yet examined.
-\item Level C in continuous time: reading ``the next state'' as the state right after the next
-  instant makes the axioms contradict each other \st{Lean}; reading it as the state at the end of
-  the current event makes them consistent \st{Lean}, but the restated theorems are still open.
+\item Level C in continuous time: reading ``the next state'' as the next state at which an
+  event can begin makes the axioms contradict each other, because an event that ends the play elsewhere
+  then counts as no change \st{Lean}; reading it as the state at the end of
+  the current event makes them consistent \st{Lean}, and the representation theorem of the first
+  choice above is proved for this reading.
 \item The continuation data at the top of the hierarchy: which estimate, and what an
   axiom on them should say.
 \item The landing bound fails on coarse models. Then the hierarchy needs a fine model, or the
   bound becomes a hypothesis on the coarse one.
 \item Spread hand-overs between models that overlap only in part, beyond nested stretches.
 \item Players represented at several levels: how their weights are split when matched by label.
-\item The compound model against variant (C): which to prefer, and a proof of the comparison.
+\item The compound model against variant (C): which to prefer.
+\item How to state (H1) for stretches of several moves, where the finer model adds goals of its own.
 \item (GR): which prior on nature's splits; steering within a cell; refinement in time.
-\item Hierarchy-level candidates: their definition and the axioms (H1) to (H4); a growing
+\item Hierarchy-level candidates: the review of their definition; goals on the hierarchy; a growing
   hierarchy; and whether the conditions of the inequality hold for the robot's actual models.
 \end{itemize}
+
+\section*{Corrections of 25 December 2026}
+
+Formalising the hierarchy part in Lean showed that some statements of the first version were wrong
+or imprecise. Corrected above: a waypoint of $M^*$ contains the landing, otherwise its weight is not
+well defined; the linear recursion determines the count only if the count is finite; (H1) was false
+as worded and needs the condition that every move of the new model ends at an exit; ``consistent''
+must allow the fine capabilities to add up to more than the coarse one; $M^*$ and variant (C) agree
+only on average over the entry states of a stretch; (H3) holds for the count, not for $L$; $P$
+evaluates every player on $M^*$; the robot's rule leaves out the duration of the move.
+
+A second check, of all tags against the Lean statements, corrected these points. The first choice gave
+the form $f(C)=\E\,a^{\tau-t}$ for models in discrete rounds too; proved there is only a weaker form.
+The second said that the representation theorems fail in discrete rounds; what fails there are the
+original axioms. Its requirement on independent parallel components needs conditions; without them it
+contradicts the power form. The sixth spoke of adding a separate group of humans; the axioms add a
+separate part of the model for the same humans. The seventh counted $\rho=0$ as a second good case; this
+is true only of the formula of Heitzig and Potham (2026), where it makes $L$ zero everywhere. The eighth misquoted the axiom: it asks for no change in
+the limit, not for a bounded change. For level C in continuous time, the reading that leads to a
+contradiction was described wrongly. The state weights are now derived from axioms, for one class of
+models, and the metric on a hierarchy is now defined in Lean. Several tags were out of date or left out
+their scope.
 
 \begin{thebibliography}{1}
 \bibitem{HP26} J.~Heitzig and R.~Potham (2026), A fair objective for
