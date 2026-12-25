@@ -237,8 +237,8 @@ A coarse model can break this condition, because a coarse action may run for a w
 Two actions with the same chances for every landing but durations 1 and 10 then look alike.
 The remedy is to make the running action a state of its own.
 
-Another formula for such models would put the whole bracket of the equation for $V_L$ under the expectation; then $V_L(x)$ is the mean of $2^{-\eta Q_r(x,a)}$ over the robot's actions **[Lean, trial]**.
-We do not recommend it: $P(x)$ depends on how the robot chooses at $x$, so the rule becomes an equation, and this can have several solutions even if no situation recurs.
+Another version of the rule puts the whole bracket of the equation for $V_L$ under the expectation; then $V_L(x)$ is the mean of $2^{-\eta Q_r(x,a)}$ over the robot's actions **[Lean, trial]**.
+Its price: $P(x)$ depends on how the robot chooses at $x$, so the rule becomes an equation, and this can have several solutions even if no situation recurs.
 For example, let $\zeta=\eta=2$, $\beta_r=8$ and $\omega_H=\omega_r=1$, with one human, whose goals read only the landing, and let play end after one move, in states of weight $p_0$ with $\bar V_h=1$.
 The quick action takes no time and leads to one state, with $\bar V_L=0.3$; the slow one has $e^{-D}=\frac12$ and lets the human choose among 20 other states, with $\bar V_L=0.2$.
 If $p$ is the probability of the slow action, then $V_h(x)=1+5p^2+(1-p)^2$, and $p=\frac12$, $p\approx0.41$ and $p\approx0.73$ all solve the equation **[paper]**: the likelier the slow action, the more power the human already has, and the less the wait hurts.
@@ -247,6 +247,8 @@ This rule only serves to show how the metric enters a decision.
 The robot we actually intend to propose will look different: it will *softly assist some principal*, as in assistance games, softly maximising what it currently believes is the principal's long-term utility function, and helping the principal achieve their current aspirations by a suitable form of satisficing.
 All of this is *constrained*: it must not reduce long-term human power ($L$), nor the robot's own steerability, and the robot must not become responsible for certain specific harmful outcomes.
 In that design, $L$ is a constraint, not the objective.
+There, too, an equation appears if "not reduce" is meant relative to $L(x)$, because $L(x)$ depends on how the robot chooses at $x$: harm that the robot is certain to do has then lowered $L(x)$ already.
+Several versions of the reference level are possible; which axioms each of them satisfies is open.
 
 ## What happens at the edge of a model
 
