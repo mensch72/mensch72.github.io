@@ -33,8 +33,8 @@ moment is taken as given.
 definitions that are still to be reviewed; \st{paper} proved on paper and checked independently or
 by computation; \st{by hand} a short calculation, not checked independently; \st{prop} proposed,
 not derived. Results tagged \st{Lean, trial} about a hierarchy hold if no situation can recur in it
-and every random quantity takes only finitely many values. The corrections of 25 December are listed
-at the end.
+and every random quantity takes only finitely many values; the theorem on the whole metric also
+covers durations with any law. The corrections of 25 December are listed at the end.
 
 \section{Setting}
 
@@ -463,7 +463,7 @@ hierarchies} is here any rule that gives the four numbers $V_h$, $I_h$, $P$, $L$
 of every hierarchy. The axioms are read on all hierarchies in which no situation recurs, every random
 quantity takes finitely many values, all weights are positive, no move takes negative time, the
 counts given at the edge are at least 1 and the long-term power given there is finite
-(for the infinite case see below the theorem), and for every
+(for the infinite case, and for durations with any law, see below the theorem), and for every
 finite number of players.
 
 \begin{itemize}
@@ -503,12 +503,20 @@ value: raising a later value to infinity counts as an increase, and adding the s
 powers leaves infinity as it is. The same formulas come out, with $2^{-\eta\cdot\infty}=0$, and no
 further number is free.
 
+\smallskip\noindent The theorem also holds if the duration of a move may have any probability law on
+$[0,\infty)$, for example an exponential one, and only its landing takes finitely many values
+\st{Lean, trial, for finite long-term power at the edge}. There the axioms are stated for the four
+functions that compute the levels from the data of the next moves. ``A longer wait does not count
+more'' then compares random waits: if by every time the arrival is at least as likely, the waypoint
+does not count less. Again there is exactly one choice of the six numbers.
+
 \smallskip\noindent So the exponents of state weights, action weights and capabilities, the discounted
 probability as capability, the logarithm and the factor $1/\zeta$ in $I_h$, the exponential mean over
 the players with their numbers of humans as weights, and $\rho=1$ are results. No axiom asks for
 continuity. The theorem does not say that the axioms should hold. None of them follows from the
 others: counted one by one there are 31, and for each of them there is a power metric that breaks it
-and satisfies the other 30 \st{Lean, trial}. (Only the sentences that $P$ and $L$ are functions of
+and satisfies the other 30 \st{Lean, trial}; this is shown where the durations take finitely many
+values. (Only the sentences that $P$ and $L$ are functions of
 the quantities named are not covered by this; the other axioms on $P$ and $L$ are about these
 functions.) The theorem does not choose the six numbers (this note takes $\zeta>1$, the axioms allow every
 $\zeta>0$), and it says nothing about the robot's rule.
@@ -522,8 +530,8 @@ player stands for, $\pi_H$, $\pi^0_H$.
 
 \smallskip\noindent\emph{Open:}
 \begin{itemize}
-\item The theorem on the whole metric is proved for hierarchies in which no situation recurs and every
-  random quantity takes finitely many values; the other cases are open.
+\item The theorem on the whole metric is proved for hierarchies in which no situation recurs and the
+  landing of every move takes finitely many values; the other cases are open.
 \item Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it
   takes, so a waypoint at which nothing happens, put into the middle of a move, adds a goal. The
   requirement that such a cut changes nothing leads to another version of the count, in which a move
