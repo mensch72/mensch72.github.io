@@ -13,7 +13,7 @@ This note was written by a language model (Claude) under my supervision, around 
 That project develops metrics of human power axiomatically: it states desirable properties (axioms), and proves or disproves which candidate formulas satisfy them, keeping all candidates side by side.
 This note proposes one concrete candidate, the one the results so far favour. It is not a final choice.
 Every ingredient carries a tag: **[Lean]** proved in Lean, **[Lean, trial]** proved in Lean on definitions that are still to be reviewed, **[paper]** proved on paper and checked independently or by computation, **[by hand]** a short calculation, not checked independently, **[prop]** proposed, not derived.
-Results tagged **[Lean, trial]** about a hierarchy hold if no situation can recur in it and every random quantity takes only finitely many values.
+Results tagged **[Lean, trial]** about a hierarchy hold if no situation can recur in it and every random quantity takes only finitely many values; the theorem on the whole metric also covers durations with any law.
 Corrections made after publication are listed at the end.
 :::
 
@@ -394,7 +394,7 @@ The reasons above treat the parts one by one, and on different kinds of models.
 There is also one list of axioms that fits this metric and no other **[Lean, trial]**.
 
 A *power metric on hierarchies* is here any rule that gives the four numbers $V_h$, $I_h$, $P$ and $L$ to every situation of every hierarchy.
-The axioms are read on all hierarchies in which no situation recurs, every random quantity takes finitely many values, all weights are positive, no move takes negative time, the counts given at the edge are at least 1 and the long-term power given there is finite (for the infinite case see below the theorem), and for every finite number of players.
+The axioms are read on all hierarchies in which no situation recurs, every random quantity takes finitely many values, all weights are positive, no move takes negative time, the counts given at the edge are at least 1 and the long-term power given there is finite (for the infinite case, and for durations with any law, see below the theorem), and for every finite number of players.
 
 | Level | Axiom | In words |
 |---|---|---|
@@ -422,6 +422,11 @@ The theorem also covers the edge data $\bar V_L=0$, after which nothing comes **
 There the long-term power is infinite, and the axioms on $L$ are read with this value: raising a later value to infinity counts as an increase, and adding the same amount to all powers leaves infinity as it is.
 The same formulas come out, with $2^{-\eta\cdot\infty}=0$, and no further number is free.
 
+The theorem also holds if the duration of a move may have any probability law on $[0,\infty)$, for example an exponential one, and only its landing takes finitely many values **[Lean, trial, for finite long-term power at the edge]**.
+There the axioms are stated for the four functions that compute the levels from the data of the next moves.
+"A longer wait does not count more" then compares random waits: if by every time the arrival is at least as likely, the waypoint does not count less.
+Again there is exactly one choice of the six numbers.
+
 So these features of the metric are results and not further choices: the exponents of state weights, action weights and capabilities; the discounted probability as capability; the logarithm and the factor $1/\zeta$ in $I_h$; the exponential mean over the players with their numbers of humans as weights; and $\rho=1$.
 No axiom asks for continuity.
 
@@ -429,6 +434,7 @@ What the theorem does not say:
 
 - It does not say that the axioms should hold.
   None of them follows from the others. Several rows of the table hold more than one axiom; counted one by one there are 31, and for each of them there is a power metric that breaks it and satisfies the other 30 **[Lean, trial]**.
+  This is shown where the durations take finitely many values.
   (This covers all sentences of the table but two: that $P$ is a function of the pairs $(\omega_h,I_h)$, and that $L$ is a function of the present $P$ and of the next move. The other axioms on $P$ and $L$ are about these functions.)
   For example, the count $1+\sum_y v_y\,C_y\,V(y)$, in which each waypoint counts with its full volume $v_y$, breaks only the axiom that a state may be modelled as two.
   Hyperbolic discounting, $1/(1+D)$ in place of $e^{-\omega_rD}$, breaks only the axiom that a wait may be cut in two.
@@ -444,7 +450,7 @@ What the theorem does not say:
 
 Open:
 
-- The theorem on the whole metric is proved for hierarchies in which no situation recurs and every random quantity takes finitely many values; the other cases are open.
+- The theorem on the whole metric is proved for hierarchies in which no situation recurs and the landing of every move takes finitely many values; the other cases are open.
 - Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it takes.
   So a waypoint at which nothing happens, put into the middle of a move, adds a goal.
   The requirement that such a cut changes nothing leads to another version of the count, in which a move of length $d$ counts $(1-a^{\zeta d})/(1-a^{\zeta})$ with $a=e^{-\omega_H}$ **[Lean, trial, for one model with unit weights and moves of fixed length in which no state recurs]**.
