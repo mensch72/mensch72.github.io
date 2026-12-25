@@ -162,6 +162,7 @@ window.Quarto = {
   <li><a href="#one-metric-for-the-whole-hierarchy" id="toc-one-metric-for-the-whole-hierarchy" class="nav-link" data-scroll-target="#one-metric-for-the-whole-hierarchy">One metric for the whole hierarchy</a></li>
   </ul></li>
   <li><a href="#why-these-choices" id="toc-why-these-choices" class="nav-link" data-scroll-target="#why-these-choices">Why these choices</a></li>
+  <li><a href="#one-list-of-axioms-for-the-whole-metric" id="toc-one-list-of-axioms-for-the-whole-metric" class="nav-link" data-scroll-target="#one-list-of-axioms-for-the-whole-metric">One list of axioms for the whole metric</a></li>
   <li><a href="#free-parameters-and-open-points" id="toc-free-parameters-and-open-points" class="nav-link" data-scroll-target="#free-parameters-and-open-points">Free parameters and open points</a></li>
   <li><a href="#corrections" id="toc-corrections" class="nav-link" data-scroll-target="#corrections">Corrections</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
@@ -425,15 +426,129 @@ C(\zeta,\alpha)=\frac{\Gamma(\alpha+\zeta)}{\alpha^{\zeta}\,\Gamma(\alpha)}\;\ge
 <li><strong>A soft rule</strong>, since the robots considered here never optimise. Its form is what remains if each action is judged by a certainty equivalent of the long-term power after it (the sure value that counts as equally good), if this equivalent agrees with the recursion of <span class="math inline">\(L\)</span>, and if between sure values the rule ignores names and common shifts, gives every action a positive probability, satisfies Luce’s choice axiom and never prefers a lower <span class="math inline">\(L\)</span> <strong>[Lean, trial, for at least three actions]</strong>.</li>
 </ol>
 </section>
+<section id="one-list-of-axioms-for-the-whole-metric" class="level2">
+<h2 class="anchored" data-anchor-id="one-list-of-axioms-for-the-whole-metric">One list of axioms for the whole metric</h2>
+<p>The reasons above treat the parts one by one, and on different kinds of models. There is also one list of axioms that fits this metric and no other <strong>[Lean, trial]</strong>.</p>
+<p>A <em>power metric on hierarchies</em> is here any rule that gives the four numbers <span class="math inline">\(V_h\)</span>, <span class="math inline">\(I_h\)</span>, <span class="math inline">\(P\)</span> and <span class="math inline">\(L\)</span> to every situation of every hierarchy. The axioms are read on all hierarchies in which no situation recurs, every random quantity takes finitely many values, all weights are positive, no move takes negative time, the counts given at the edge are at least 1 and the long-term power given there is finite, and for every finite number of players.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Axiom</th>
+<th>In words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(V_h\)</span></td>
+<td>given values</td>
+<td>Where the models end, the count is the given one; at a hand-over it is the mean over the next situation; with no waypoint left it is 1.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(V_h\)</span></td>
+<td>same waypoints</td>
+<td>The count depends only on the volumes of the waypoints, on the chances and times of reaching them, and on the counts after them, and in the same way for every player and every hierarchy.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(V_h\)</span></td>
+<td>separate</td>
+<td>What a waypoint adds does not depend on the other waypoints.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(V_h\)</span></td>
+<td>flat</td>
+<td>An itinerary is a goal: the itineraries through a waypoint may be listed as waypoints themselves, with the products of the volumes and the total time.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(V_h\)</span></td>
+<td>time and chance</td>
+<td>A longer wait does not count more, and some wait leaves something. If two ways in which the time of arrival can be random count alike, they still do after the same further chance of arriving is added to both. A larger probability counts more.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(V_h\)</span></td>
+<td>unit</td>
+<td>One more sure goal as good as staying doubles the count.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(V_h\)</span></td>
+<td>split</td>
+<td>A state may be modelled as two, with parts of its weight, and with parts of the chance of reaching it in the same proportion.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(I_h\)</span></td>
+<td>one bit</td>
+<td>The power of a player depends only on its count. Halving the chance of getting to a situation costs one bit. With no waypoint left it is 0.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(P\)</span></td>
+<td>split</td>
+<td><span class="math inline">\(P\)</span> is a function of the pairs <span class="math inline">\((\omega_h,I_h)\)</span>. A player who stands for several people counts as several players with the same power.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(P\)</span></td>
+<td>separable</td>
+<td>Adding the same player to two groups does not change which of them has more power.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(P\)</span></td>
+<td>ratio, unit</td>
+<td>The same amount added to all <span class="math inline">\(I_h\)</span> is added to <span class="math inline">\(P\)</span>. For one player who stands for one human, <span class="math inline">\(P=I_h\)</span>.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(P\)</span></td>
+<td>no compensation</td>
+<td>If the power of one player alone grows without limit, <span class="math inline">\(P\)</span> stays bounded.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(L\)</span></td>
+<td>recursion</td>
+<td><span class="math inline">\(L\)</span> is a function of the present <span class="math inline">\(P\)</span> and of the joint law of the time of the next move and of <span class="math inline">\(L\)</span> after it; at the edge it is given.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(L\)</span></td>
+<td>cuts</td>
+<td>A move may be cut in two. In a move that takes no time the present power plays no role.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(L\)</span></td>
+<td>shift, order</td>
+<td>The same amount added to all powers is added to <span class="math inline">\(L\)</span>. More power now, or later, is more.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(L\)</span></td>
+<td>steady state</td>
+<td>Power that never changes is its own long-term power, up to a constant.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(L\)</span></td>
+<td>no compensation</td>
+<td>No amount of power for some time makes up for what comes later.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Theorem</strong> <strong>[Lean, trial]</strong>. <em>A power metric on hierarchies satisfies these axioms if and only if there is exactly one choice of numbers <span class="math inline">\(\zeta&gt;0\)</span>, <span class="math inline">\(\omega_H\ge0\)</span>, <span class="math inline">\(\xi&gt;0\)</span>, <span class="math inline">\(\eta&gt;0\)</span>, <span class="math inline">\(\omega_r&gt;0\)</span> and of a unit <span class="math inline">\(\kappa&gt;0\)</span> for which it is the metric of this note, with the factor <span class="math inline">\(\kappa\,(1-e^{-\omega_rD_m})\)</span> in the equation for <span class="math inline">\(V_L\)</span>. In this note <span class="math inline">\(\kappa=1/\omega_r\)</span>.</em></p>
+<p>So these features of the metric are results and not further choices: the exponents of state weights, action weights and capabilities; the discounted probability as capability; the logarithm and the factor <span class="math inline">\(1/\zeta\)</span> in <span class="math inline">\(I_h\)</span>; the exponential mean over the players with their numbers of humans as weights; and <span class="math inline">\(\rho=1\)</span>. No axiom asks for continuity.</p>
+<p>What the theorem does not say:</p>
+<ul>
+<li>It does not say that the axioms should hold. For each axiom on the count, on <span class="math inline">\(P\)</span> and on <span class="math inline">\(L\)</span> there is a formula that breaks this axiom and satisfies all others on the same level <strong>[Lean, trial]</strong>. For example, the count <span class="math inline">\(1+\sum_y v_y\,C_y\,V(y)\)</span>, in which each waypoint counts with its full volume <span class="math inline">\(v_y\)</span>, breaks only the axiom that a state may be modelled as two. Hyperbolic discounting, <span class="math inline">\(1/(1+D)\)</span> in place of <span class="math inline">\(e^{-\omega_rD}\)</span>, breaks only the axiom that a wait may be cut in two. Averaging in every move with the exponent 1 over time and the exponent 2 over chance breaks only the axiom that the place where a move ends may be drawn after its duration has passed.</li>
+<li>It does not choose the six numbers. This note takes <span class="math inline">\(\zeta&gt;1\)</span>, the axioms allow every <span class="math inline">\(\zeta&gt;0\)</span>. The weights <span class="math inline">\(\Psi\)</span>, <span class="math inline">\(\Psi_h\)</span>, the yardstick <span class="math inline">\(p_0\)</span> and the numbers <span class="math inline">\(\omega_h\)</span> are given with the models.</li>
+<li>It says nothing about the robot’s rule.</li>
+</ul>
+</section>
 <section id="free-parameters-and-open-points" class="level2">
 <h2 class="anchored" data-anchor-id="free-parameters-and-open-points">Free parameters and open points</h2>
 <p><em>Normative parameters</em> (choices about values, not facts): <span class="math inline">\(\zeta&gt;1\)</span>, <span class="math inline">\(\xi&gt;0\)</span>, <span class="math inline">\(\eta&gt;0\)</span>, the discount rates <span class="math inline">\(\omega_H\)</span> and <span class="math inline">\(\omega_r\)</span>, the robot’s decidedness <span class="math inline">\(\beta_r\)</span>, the yardstick <span class="math inline">\(p_0\)</span>, the state and action weights <span class="math inline">\(\Psi\)</span>, <span class="math inline">\(\Psi_h\)</span>, the scale convention (<span class="math inline">\(1/\zeta\)</span>, <span class="math inline">\(1/\xi\)</span>, <span class="math inline">\(1/(\eta\rho)\)</span>), and who counts as a human. <em>Descriptive inputs</em> (beliefs about facts): the hierarchy of models and their links, how many humans each player stands for (<span class="math inline">\(\omega_h\)</span>), and the humans’ behaviour <span class="math inline">\(\pi_H\)</span>, <span class="math inline">\(\pi^0_H\)</span>.</p>
 <p>Open:</p>
 <ul>
-<li>The state weights are derived from axioms only for models in discrete rounds in which no state recurs, every single state is a goal, and the chance of a step towards a goal depends on that step alone <strong>[Lean]</strong>; for actions and for players, the requirements behind the weights (items 5 and 6 above) are proposals.</li>
-<li>No single theorem derives the whole metric yet, with all weights and on all levels, from one list of axioms. The parts are derived on different kinds of models: the state weights for itineraries as goals in discrete rounds, the player weights and the time weights in continuous time for goals that are sets of states, the action weights for a single term of the sum.</li>
+<li>The theorem on the whole metric is proved for hierarchies in which no situation recurs and every random quantity takes finitely many values, and for finite long-term power at the edge; the other cases are open, among them <span class="math inline">\(\bar V_L=0\)</span> (nothing comes after the model).</li>
+<li>Whether each axiom of the list is independent of all the others is proved within the count, within <span class="math inline">\(P\)</span> and within <span class="math inline">\(L\)</span>, not yet for the list as a whole.</li>
 <li>Time in the count of goals: <span class="math inline">\(V_h\)</span> counts every waypoint as one goal, however long the move to it takes. So a waypoint at which nothing happens, put into the middle of a move, adds a goal. The requirement that such a cut changes nothing leads to another version of the count, in which a move of length <span class="math inline">\(d\)</span> counts <span class="math inline">\((1-a^{\zeta d})/(1-a^{\zeta})\)</span> with <span class="math inline">\(a=e^{-\omega_H}\)</span> <strong>[Lean, trial, for one model with unit weights and moves of fixed length in which no state recurs]</strong>. The two versions satisfy different axioms, and both are studied.</li>
-<li>The logarithm in <span class="math inline">\(I_h\)</span>: for goals that are sets of states it follows from the requirement that power adds up when a separate part in which nothing moves is put beside the model <strong>[Lean]</strong>. With itineraries as goals such a part adds no itinerary, so the requirement says nothing <strong>[by hand]</strong>, and over two parts that both move the count does not multiply <strong>[Lean, by an example]</strong>. Here the logarithm is so far only a choice of unit.</li>
+<li>The logarithm in <span class="math inline">\(I_h\)</span>: for goals that are sets of states it follows from the requirement that power adds up when a separate part in which nothing moves is put beside the model <strong>[Lean]</strong>. With itineraries as goals such a part adds no itinerary, so the requirement says nothing <strong>[by hand]</strong>, and over two parts that both move the count does not multiply <strong>[Lean, by an example]</strong>. What gives the logarithm here is another axiom: halving the chance of getting to a situation costs one bit <strong>[Lean, trial]</strong>.</li>
 <li>Who is counted when people are born or die.</li>
 <li>The order of aggregation: here humans are aggregated at each moment and then over time; orders that first aggregate each life are not yet examined.</li>
 <li>Level C in continuous time: reading “the next state” as the next state at which an event can begin made the level-C axioms contradict each other, because an event that ends the play elsewhere then counts as no change <strong>[Lean]</strong>; reading it as the state at the end of the current event makes them consistent <strong>[Lean]</strong>, and the representation theorem in item 1 above is proved for this reading.</li>
@@ -449,6 +564,7 @@ C(\zeta,\alpha)=\frac{\Gamma(\alpha+\zeta)}{\alpha^{\zeta}\,\Gamma(\alpha)}\;\ge
 </section>
 <section id="corrections" class="level2">
 <h2 class="anchored" data-anchor-id="corrections">Corrections</h2>
+<p><em>Added on 25 December 2026:</em> the section “One list of axioms for the whole metric”.</p>
 <p><em>25 December 2026.</em> Formalising the hierarchy part in Lean showed that some statements of the first version were wrong or imprecise. Corrected above:</p>
 <ul>
 <li>A waypoint of the compound model contains the landing, not only the situation after the hand-over; otherwise its weight is not well defined.</li>
