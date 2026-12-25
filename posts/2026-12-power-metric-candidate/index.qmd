@@ -422,7 +422,8 @@ No axiom asks for continuity.
 What the theorem does not say:
 
 - It does not say that the axioms should hold.
-  For each axiom on the count, on $P$ and on $L$ there is a formula that breaks this axiom and satisfies all others on the same level **[Lean, trial]**.
+  None of them follows from the others. Several rows of the table hold more than one axiom; counted one by one there are 31, and for each of them there is a power metric that breaks it and satisfies the other 30 **[Lean, trial]**.
+  (This covers all sentences of the table but two: that $P$ is a function of the pairs $(\omega_h,I_h)$, and that $L$ is a function of the present $P$ and of the next move. The other axioms on $P$ and $L$ are about these functions.)
   For example, the count $1+\sum_y v_y\,C_y\,V(y)$, in which each waypoint counts with its full volume $v_y$, breaks only the axiom that a state may be modelled as two.
   Hyperbolic discounting, $1/(1+D)$ in place of $e^{-\omega_rD}$, breaks only the axiom that a wait may be cut in two.
   Averaging in every move with the exponent 1 over time and the exponent 2 over chance breaks only the axiom that the place where a move ends may be drawn after its duration has passed.
@@ -438,7 +439,6 @@ What the theorem does not say:
 Open:
 
 - The theorem on the whole metric is proved for hierarchies in which no situation recurs and every random quantity takes finitely many values, and for finite long-term power at the edge; the other cases are open, among them $\bar V_L=0$ (nothing comes after the model).
-- Whether each axiom of the list is independent of all the others is proved within the count, within $P$ and within $L$, not yet for the list as a whole.
 - Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it takes.
   So a waypoint at which nothing happens, put into the middle of a move, adds a goal.
   The requirement that such a cut changes nothing leads to another version of the count, in which a move of length $d$ counts $(1-a^{\zeta d})/(1-a^{\zeta})$ with $a=e^{-\omega_H}$ **[Lean, trial, for one model with unit weights and moves of fixed length in which no state recurs]**.
