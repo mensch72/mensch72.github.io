@@ -394,7 +394,7 @@ The reasons above treat the parts one by one, and on different kinds of models.
 There is also one list of axioms that fits this metric and no other **[Lean, trial]**.
 
 A *power metric on hierarchies* is here any rule that gives the four numbers $V_h$, $I_h$, $P$ and $L$ to every situation of every hierarchy.
-The axioms are read on all hierarchies in which no situation recurs, every random quantity takes finitely many values, all weights are positive, no move takes negative time, the counts given at the edge are at least 1 and the long-term power given there is finite, and for every finite number of players.
+The axioms are read on all hierarchies in which no situation recurs, every random quantity takes finitely many values, all weights are positive, no move takes negative time, the counts given at the edge are at least 1 and the long-term power given there is finite (for the infinite case see below the theorem), and for every finite number of players.
 
 | Level | Axiom | In words |
 |---|---|---|
@@ -418,6 +418,10 @@ The axioms are read on all hierarchies in which no situation recurs, every rando
 
 **Theorem** **[Lean, trial]**. *A power metric on hierarchies satisfies these axioms if and only if there is exactly one choice of numbers $\zeta>0$, $\omega_H\ge0$, $\xi>0$, $\eta>0$, $\omega_r>0$ and of a unit $\kappa>0$ for which it is the metric of this note, with the factor $\kappa\,(1-e^{-\omega_rD_m})$ in the equation for $V_L$. In this note $\kappa=1/\omega_r$.*
 
+The theorem also covers the edge data $\bar V_L=0$, after which nothing comes **[Lean, trial]**.
+There the long-term power is infinite, and the axioms on $L$ are read with this value: raising a later value to infinity counts as an increase, and adding the same amount to all powers leaves infinity as it is.
+The same formulas come out, with $2^{-\eta\cdot\infty}=0$, and no further number is free.
+
 So these features of the metric are results and not further choices: the exponents of state weights, action weights and capabilities; the discounted probability as capability; the logarithm and the factor $1/\zeta$ in $I_h$; the exponential mean over the players with their numbers of humans as weights; and $\rho=1$.
 No axiom asks for continuity.
 
@@ -440,7 +444,7 @@ What the theorem does not say:
 
 Open:
 
-- The theorem on the whole metric is proved for hierarchies in which no situation recurs and every random quantity takes finitely many values, and for finite long-term power at the edge; the other cases are open, among them $\bar V_L=0$ (nothing comes after the model).
+- The theorem on the whole metric is proved for hierarchies in which no situation recurs and every random quantity takes finitely many values; the other cases are open.
 - Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it takes.
   So a waypoint at which nothing happens, put into the middle of a move, adds a goal.
   The requirement that such a cut changes nothing leads to another version of the count, in which a move of length $d$ counts $(1-a^{\zeta d})/(1-a^{\zeta})$ with $a=e^{-\omega_H}$ **[Lean, trial, for one model with unit weights and moves of fixed length in which no state recurs]**.
