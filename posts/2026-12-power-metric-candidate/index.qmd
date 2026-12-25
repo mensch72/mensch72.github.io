@@ -197,6 +197,8 @@ The larger $\xi$, the more the metric cares about the weakest.
 With $n$ humans of equal power $I$, $P=I-\frac1\xi\log_2 n$; in general $\min_h I_h-\frac1\xi\log_2 n\le P\le\min_h I_h$ for $n$ humans in total **[Lean, trial]**.
 Up to the additive constant $\frac1\xi\log_2 n$, this is a well-known equally-distributed-equivalent from welfare economics (Kolm–Pollak's, for the $I_h$, or equivalently Atkinson's, with inequality aversion $1+\xi$, for $2^{I_h}$).
 A player of weight 2 counts exactly as two players of weight 1 with the same power **[Lean, trial]**.
+So it does not matter *which* humans have which power, only *how many* humans have it.
+Two players may swap their powers without a change of $P$ exactly if they stand for the same number of humans (or have the same power) **[Lean, trial]**.
 
 ### Levels T and L: power over time
 
@@ -447,7 +449,11 @@ Open:
   With itineraries as goals such a part adds no itinerary, so the requirement says nothing **[by hand]**, and over two parts that both move the count does not multiply **[Lean, by an example]**.
   What gives the logarithm here is another axiom: halving the chance of getting to a situation costs one bit **[Lean, trial]**.
 - Who is counted when people are born or die.
-- The order of aggregation: here humans are aggregated at each moment and then over time; orders that first aggregate each life are not yet examined.
+- The order of aggregation: here humans are aggregated at each moment and then over time.
+  With this order it does not matter which humans live which life, only how many humans live each life; it is even enough that at each moment the same number of humans has each power **[Lean, trial]**.
+  If instead each life is aggregated over time first, $L'=-\frac1\xi\log_2\sum_h\omega_h2^{-\xi L_h}$ with $L_h$ the long-term power of a human of player $h$, it still does not matter which humans live which life.
+  But it matters who has which power at a single moment, unless $\xi=\eta$, where the two orders agree **[Lean, trial, for finitely many moments with fixed weights]**.
+  A list of axioms that holds exactly for that order is open.
 - Level C in continuous time: reading "the next state" as the next state at which an event can begin made the level-C axioms contradict each other, because an event that ends the play elsewhere then counts as no change **[Lean]**; reading it as the state at the end of the current event makes them consistent **[Lean]**, and the representation theorem in item 1 above is proved for this reading.
 - Which estimate to use for the edge data at the top of the hierarchy, and what an axiom on them should say.
 - The bound $q\le\Psi/p_0$ (no goal contributes more than its volume) can fail on coarse models.
