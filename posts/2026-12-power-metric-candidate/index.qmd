@@ -394,6 +394,15 @@ Comparing values from different hierarchies, say before and after the robot refi
 Open:
 
 - The state weights are derived from axioms only for models in discrete rounds in which no state recurs, every single state is a goal, and the chance of a step towards a goal depends on that step alone **[Lean]**; for actions and for players, the requirements behind the weights (items 5 and 6 above) are proposals.
+- No single theorem derives the whole metric yet, with all weights and on all levels, from one list of axioms.
+  The parts are derived on different kinds of models: the state weights for itineraries as goals in discrete rounds, the player weights and the time weights in continuous time for goals that are sets of states, the action weights for a single term of the sum.
+- Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it takes.
+  So a waypoint at which nothing happens, put into the middle of a move, adds a goal.
+  The requirement that such a cut changes nothing leads to another version of the count, in which a move of length $d$ counts $(1-a^{\zeta d})/(1-a^{\zeta})$ with $a=e^{-\omega_H}$ **[Lean, trial, for one model with unit weights and moves of fixed length in which no state recurs]**.
+  The two versions satisfy different axioms, and both are studied.
+- The logarithm in $I_h$: for goals that are sets of states it follows from the requirement that power adds up when a separate part in which nothing moves is put beside the model **[Lean]**.
+  With itineraries as goals such a part adds no itinerary, so the requirement says nothing **[by hand]**, and over two parts that both move the count does not multiply **[Lean, by an example]**.
+  Here the logarithm is so far only a choice of unit.
 - Who is counted when people are born or die.
 - The order of aggregation: here humans are aggregated at each moment and then over time; orders that first aggregate each life are not yet examined.
 - Level C in continuous time: reading "the next state" as the next state at which an event can begin made the level-C axioms contradict each other, because an event that ends the play elsewhere then counts as no change **[Lean]**; reading it as the state at the end of the current event makes them consistent **[Lean]**, and the representation theorem in item 1 above is proved for this reading.
@@ -402,7 +411,7 @@ Open:
 - Hand-overs between models that overlap only in part.
 - For (GR): which prior on nature's splits, steering within a cell, refinement in time.
 - Players represented at several levels (a coarse player "the residents" and fine players for some of them): how their weights are split when matching by label.
-- The compound model against variant (C): which to prefer.
+- The compound model and variant (C): which axioms tell them apart.
 - How to state (H1) for stretches of several moves, where the finer model adds goals of its own.
 - For the hierarchy metric: the review of its definition in Lean, goals defined on the whole hierarchy, hierarchies that grow over time, and whether the conditions of the inequality hold for a robot's actual models.
 
