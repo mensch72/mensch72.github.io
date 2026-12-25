@@ -224,7 +224,7 @@ must therefore be a state of its own; otherwise two actions with the same chance
 but different durations look alike. Putting the whole bracket
 $2^{-\eta P(s)}(1-e^{-\omega_r D_m})/\omega_r+e^{-\omega_r D_m}\sum_{s'}R\,V_L(s')$ under the
 expectation instead makes $V_L(s)$ the mean of $2^{-\eta Q_r(s,a)}$ over the robot's actions
-\st{Lean, trial}, but is not recommended: $P(s)$ depends on how the robot chooses at $s$, and the
+\st{Lean, trial}, at a price: $P(s)$ depends on how the robot chooses at $s$, and the
 resulting equation can have several solutions even if no situation recurs \st{paper}.
 This rule only shows how the metric enters a decision. The rule
 to be proposed later is different: softly assist some principal as in assistance games, softly
@@ -232,7 +232,9 @@ maximising what the robot currently believes is the principal's long-term utilit
 help the principal achieve their current aspirations by a suitable form of satisficing, all
 constrained by the requirements not to reduce long-term human power ($L$) or the robot's own
 steerability, and not to become responsible for certain specific harmful outcomes. There $L$ is
-a constraint, not the objective.
+a constraint, not the objective. If ``not reduce'' is meant relative to $L(s)$, an equation appears
+again, since $L(s)$ depends on how the robot chooses at $s$; several versions of the reference level
+are possible, and which axioms each of them satisfies is open.
 
 \section{The metric is a function of the hierarchy, not of one model}
 
