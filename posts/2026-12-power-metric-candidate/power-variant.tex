@@ -373,7 +373,7 @@ than moments of high power \st{by hand}.
 world changes. Comparing values computed on different hierarchies, such as before and after the
 robot refines its model, compares resolutions, not power. If the hierarchy grows over time,
 long-term power along a play needs either one fixed hierarchy per evaluation, or values
-normalised by the coarse count of the same goals. Which of the two to use is open.
+normalised by the coarse count of the same goals. Which axioms tell the two apart is open.
 
 \section{Why these choices}
 
@@ -467,6 +467,19 @@ player stands for, $\pi_H$, $\pi^0_H$.
 \item The state weights are derived from axioms only for models in discrete rounds in which no state
   recurs, every single state is a goal, and the chance of a step towards a goal depends on that step
   alone \st{Lean}; for actions and for players, the requirements behind the weights are proposals.
+\item No single theorem derives the whole metric yet, with all weights and on all levels, from one
+  list of axioms; the parts are derived on different kinds of models.
+\item Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it
+  takes, so a waypoint at which nothing happens, put into the middle of a move, adds a goal. The
+  requirement that such a cut changes nothing leads to another version of the count, in which a move
+  of length $d$ counts $(1-a^{\zeta d})/(1-a^{\zeta})$ with $a=e^{-\omega_H}$ \st{Lean, trial, for one
+  model with unit weights and moves of fixed length in which no state recurs}. The two versions
+  satisfy different axioms, and both are studied.
+\item The logarithm in $I_h$: for goals that are sets of states it follows from the requirement that
+  power adds up when a separate part in which nothing moves is put beside the model \st{Lean}. With
+  itineraries as goals such a part adds no itinerary, so the requirement says nothing \st{by hand},
+  and over two parts that both move the count does not multiply \st{Lean, by an example}. Here the
+  logarithm is so far only a choice of unit.
 \item Who is counted when people are born or die.
 \item The order of aggregation: here humans are aggregated at each moment and then over time;
   orders that first aggregate each life are not yet examined.
