@@ -226,10 +226,22 @@ $$
 Q_r(x,a)=-\frac1\eta\log_2\mathbb{E}^{(i)}_{\pi^0_H}\Bigl[\sum_{s'}R(s'\mid x,x')\,V_L(s')\Bigm| a\Bigr],
 $$
 so actions that are expected to leave the humans less powerless are more likely.
-As it stands, this compares only what comes *after* the move: it leaves out how long the move takes and the powerlessness during it, so two actions with the same chances for every landing but durations 1 and 10 look alike.
-A variant includes both, with the whole bracket of the equation for $V_L$ under the expectation; then $V_L(x)$ is the mean of $2^{-\eta Q_r(x,a)}$ over the robot's actions **[Lean, trial]**.
-Its price is a fixed-point equation at every state, since $P(x)$ itself depends on how the robot chooses at $x$ **[prop]**.
 $\beta_r<\infty$ sets how decided it is; only in the limit $\beta_r\to\infty$ would it optimise.
+
+The rating of an action reads only the long-term power of the states that follow the choice, not the power $P(x)$ at $x$ itself.
+So where no situation recurs, the rule can be computed backwards in time.
+
+*How long an action takes* is counted too, if the robot chooses at the end of the wait in $x$ and the action leads at once to the next state, so that the time it takes passes there.
+Bringing help quickly and bringing it slowly then lead to two different states, "quick help under way" and "slow help under way", and the $V_L$ of each contains its own duration.
+A coarse model can break this condition, because a coarse action may run for a while with the world still in $x$.
+Two actions with the same chances for every landing but durations 1 and 10 then look alike.
+The remedy is to make the running action a state of its own.
+
+Another formula for such models would put the whole bracket of the equation for $V_L$ under the expectation; then $V_L(x)$ is the mean of $2^{-\eta Q_r(x,a)}$ over the robot's actions **[Lean, trial]**.
+We do not recommend it: $P(x)$ depends on how the robot chooses at $x$, so the rule becomes an equation, and this can have several solutions even if no situation recurs.
+For example, let $\zeta=\eta=2$, $\beta_r=8$ and $\omega_H=\omega_r=1$, with one human, whose goals read only the landing, and let play end after one move, in states of weight $p_0$ with $\bar V_h=1$.
+The quick action takes no time and leads to one state, with $\bar V_L=0.3$; the slow one has $e^{-D}=\frac12$ and lets the human choose among 20 other states, with $\bar V_L=0.2$.
+If $p$ is the probability of the slow action, then $V_h(x)=1+5p^2+(1-p)^2$, and $p=\frac12$, $p\approx0.41$ and $p\approx0.73$ all solve the equation **[paper]**: the likelier the slow action, the more power the human already has, and the less the wait hurts.
 
 This rule only serves to show how the metric enters a decision.
 The robot we actually intend to propose will look different: it will *softly assist some principal*, as in assistance games, softly maximising what it currently believes is the principal's long-term utility function, and helping the principal achieve their current aspirations by a suitable form of satisficing.
@@ -404,7 +416,7 @@ Corrected above:
 - "Consistent" must allow the fine capabilities to add up to more than the coarse one, as they do for a human who can steer within the coarse cell.
 - The compound model and variant (C) agree only on average over the entry states of a stretch, not at each state inside it.
 - (H3) holds for the count, not for $L$.
-- The robot's rule leaves out the duration of the move; this is now said, with a variant.
+- The robot's rule counts how long an action takes only if that time passes in the state after the choice; this condition on the models is now stated.
 
 A second check, of all tags against the Lean statements, corrected these points:
 

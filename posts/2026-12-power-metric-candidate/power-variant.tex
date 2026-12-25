@@ -215,12 +215,18 @@ $\beta_r<\infty$,
   \pi_r(a\mid x)\;\propto\;2^{\beta_r Q_r(x,a)},\qquad
   Q_r(s,a)=-\tfrac1\eta\ld\E^{(i)}_{\pi^0_H}\Bigl[\sum_{s'}R(s'\mid s,x')V_L(s')\Bigm| a\Bigr];
 \]
-the argmax is only a limit. $Q_r$ compares only what comes after the move: it leaves out how long
-the move takes and the powerlessness during it. A variant puts the whole bracket
+the argmax is only a limit. $Q_r$ reads only the long-term power of the states that follow the
+choice, not $P(s)$, so where no situation recurs the rule can be computed backwards. It counts how
+long an action takes if the robot chooses at the end of the wait in $s$ and the action leads at
+once to the next state, so that the time it takes passes there and is part of that $V_L$. In a
+coarse model, where an action may run for a while with the world still in $s$, the running action
+must therefore be a state of its own; otherwise two actions with the same chances for every landing
+but different durations look alike. Putting the whole bracket
 $2^{-\eta P(s)}(1-e^{-\omega_r D_m})/\omega_r+e^{-\omega_r D_m}\sum_{s'}R\,V_L(s')$ under the
-expectation; then $V_L(s)$ is the mean of $2^{-\eta Q_r(s,a)}$ over the robot's actions \st{Lean, trial}, at the price
-of a fixed-point equation at every state, since $P(s)$ depends on how the robot chooses at $s$
-\st{prop}. This rule only shows how the metric enters a decision. The rule
+expectation instead makes $V_L(s)$ the mean of $2^{-\eta Q_r(s,a)}$ over the robot's actions
+\st{Lean, trial}, but is not recommended: $P(s)$ depends on how the robot chooses at $s$, and the
+resulting equation can have several solutions even if no situation recurs \st{paper}.
+This rule only shows how the metric enters a decision. The rule
 to be proposed later is different: softly assist some principal as in assistance games, softly
 maximising what the robot currently believes is the principal's long-term utility function, and
 help the principal achieve their current aspirations by a suitable form of satisficing, all
@@ -488,7 +494,8 @@ well defined; the linear recursion determines the count only if the count is fin
 as worded and needs the condition that every move of the new model ends at an exit; ``consistent''
 must allow the fine capabilities to add up to more than the coarse one; $M^*$ and variant (C) agree
 only on average over the entry states of a stretch; (H3) holds for the count, not for $L$; $P$
-evaluates every player on $M^*$; the robot's rule leaves out the duration of the move.
+evaluates every player on $M^*$; the robot's rule counts how long an action takes only if that time
+passes in the state after the choice.
 
 A second check, of all tags against the Lean statements, corrected these points. The first choice gave
 the form $f(C)=\E\,a^{\tau-t}$ for models in discrete rounds too; proved there is only a weaker form.
