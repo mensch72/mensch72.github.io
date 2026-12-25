@@ -455,6 +455,55 @@ normalised by the coarse count of the same goals. Which axioms tell the two apar
   never prefers a lower $L$ \st{Lean, trial, for at least three actions}.
 \end{enumerate}
 
+\section{One list of axioms for the whole metric}
+
+\noindent The reasons above treat the parts one by one, and on different kinds of models. There is
+also one list of axioms that fits this metric and no other \st{Lean, trial}. A \emph{power metric on
+hierarchies} is here any rule that gives the four numbers $V_h$, $I_h$, $P$, $L$ to every situation
+of every hierarchy. The axioms are read on all hierarchies in which no situation recurs, every random
+quantity takes finitely many values, all weights are positive, no move takes negative time, the
+counts given at the edge are at least 1 and the long-term power given there is finite, and for every
+finite number of players.
+
+\begin{itemize}
+\item \emph{Count $V_h$.} (i) Where the models end, the count is the given one; at a hand-over it is
+  the mean over the next situation; with no waypoint left it is 1. (ii) The count depends only on the
+  volumes of the waypoints, on the chances and times of reaching them, and on the counts after them,
+  in the same way for every player and every hierarchy. (iii) What a waypoint adds does not depend on
+  the other waypoints. (iv) The itineraries through a waypoint may be listed as waypoints themselves,
+  with the products of the volumes and the total time. (v) A longer wait does not count more, and
+  some wait leaves something; if two ways in which the time of arrival can be random count alike,
+  they still do after the same further chance of arriving is added to both; a larger probability
+  counts more. (vi) One more sure goal as good as staying doubles the count. (vii) A state may be
+  modelled as two, with parts of its weight, and with parts of the chance of reaching it in the same
+  proportion.
+\item \emph{Power $I_h$ of one player.} It depends only on the count of the player; halving the
+  chance of getting to a situation costs one bit; with no waypoint left it is 0.
+\item \emph{Power $P$ of all players.} It is a function of the pairs $(\omega_h,I_h)$. A player who
+  stands for several people counts as several players with the same power. Adding the same player to
+  two groups does not change which of them has more power. The same amount added to all $I_h$ is added
+  to $P$. For one player who stands for one human, $P=I_h$. If the power of one player alone grows
+  without limit, $P$ stays bounded.
+\item \emph{Long-term power $L$.} It is a function of the present $P$ and of the joint law of the time
+  of the next move and of $L$ after it; at the edge it is given. In a move that takes no time the
+  present power plays no role. A move may be cut in two. The same amount added to all powers is added
+  to $L$. More power now, or later, is more. Power that never changes is its own long-term power, up
+  to a constant. No amount of power for some time makes up for what comes later.
+\end{itemize}
+
+\noindent\textbf{Theorem} \st{Lean, trial}. \emph{A power metric on hierarchies satisfies these axioms
+if and only if there is exactly one choice of numbers $\zeta>0$, $\omega_H\ge0$, $\xi>0$, $\eta>0$,
+$\omega_r>0$ and of a unit $\kappa>0$ for which it is the metric of this note, with the factor
+$\kappa\,(1-e^{-\omega_rD_m})$ in the equation for $V_L$. In this note $\kappa=1/\omega_r$.}
+
+\smallskip\noindent So the exponents of state weights, action weights and capabilities, the discounted
+probability as capability, the logarithm and the factor $1/\zeta$ in $I_h$, the exponential mean over
+the players with their numbers of humans as weights, and $\rho=1$ are results. No axiom asks for
+continuity. The theorem does not say that the axioms should hold: for each axiom on the count, on $P$
+and on $L$ there is a formula that breaks this axiom and satisfies all others on the same level
+\st{Lean, trial}. It does not choose the six numbers (this note takes $\zeta>1$, the axioms allow every
+$\zeta>0$), and it says nothing about the robot's rule.
+
 \section{Free parameters and open points}
 
 \noindent\emph{Normative parameters:} $\zeta>1$, $\xi>0$, $\eta>0$, $\omega_H$, $\omega_r$,
@@ -464,11 +513,11 @@ player stands for, $\pi_H$, $\pi^0_H$.
 
 \smallskip\noindent\emph{Open:}
 \begin{itemize}
-\item The state weights are derived from axioms only for models in discrete rounds in which no state
-  recurs, every single state is a goal, and the chance of a step towards a goal depends on that step
-  alone \st{Lean}; for actions and for players, the requirements behind the weights are proposals.
-\item No single theorem derives the whole metric yet, with all weights and on all levels, from one
-  list of axioms; the parts are derived on different kinds of models.
+\item The theorem on the whole metric is proved for hierarchies in which no situation recurs and every
+  random quantity takes finitely many values, and for finite long-term power at the edge; the other
+  cases are open, among them $\bar V_L=0$ (nothing comes after the model).
+\item Whether each axiom of the list is independent of all the others is proved within the count,
+  within $P$ and within $L$, not yet for the list as a whole.
 \item Time in the count of goals: $V_h$ counts every waypoint as one goal, however long the move to it
   takes, so a waypoint at which nothing happens, put into the middle of a move, adds a goal. The
   requirement that such a cut changes nothing leads to another version of the count, in which a move
@@ -478,8 +527,9 @@ player stands for, $\pi_H$, $\pi^0_H$.
 \item The logarithm in $I_h$: for goals that are sets of states it follows from the requirement that
   power adds up when a separate part in which nothing moves is put beside the model \st{Lean}. With
   itineraries as goals such a part adds no itinerary, so the requirement says nothing \st{by hand},
-  and over two parts that both move the count does not multiply \st{Lean, by an example}. Here the
-  logarithm is so far only a choice of unit.
+  and over two parts that both move the count does not multiply \st{Lean, by an example}. What gives
+  the logarithm here is another axiom: halving the chance of getting to a situation costs one bit
+  \st{Lean, trial}.
 \item Who is counted when people are born or die.
 \item The order of aggregation: here humans are aggregated at each moment and then over time;
   orders that first aggregate each life are not yet examined.
