@@ -536,9 +536,28 @@ player stands for, $\pi_H$, $\pi^0_H$.
   and over two parts that both move the count does not multiply \st{Lean, by an example}. What gives
   the logarithm here is another axiom: halving the chance of getting to a situation costs one bit
   \st{Lean, trial}.
-\item Who is counted when people are born or die.
-\item The order of aggregation: here humans are aggregated at each moment and then over time;
-  orders that first aggregate each life are not yet examined.
+\item Who is counted when people are born or die. The sum in $P$ can run over the humans who live now,
+  or over all humans of the models, with $I_h=0$ for those who do not live now; the formula above
+  leaves this open. In the first version every further human lowers $P$, however much power this
+  human has, so every death raises $P$ as long as somebody else lives. It is the only version that
+  satisfies all axioms on $P$ of the list, read for groups of any size. In the second version no death
+  raises $P$; an amount added to the powers of all who live is not always added to $P$, and one living
+  human with the power $x$ does not always give $P=x$. Two further versions are the mean per human
+  and a critical level of power, at which one more human changes nothing. Three properties exclude
+  each other: more power of one player is more; the same amount added to all powers changes no
+  comparison; and there is one critical level for all groups. Over time, the sum inside $L$ can run
+  over everybody who lives at some time, over those who live where the sum is taken, or over those who
+  live where $L$ is evaluated. With the first rule the dead and the unborn count; with the second a
+  death that changes nobody's power can raise $L$ before it; with the third an earlier and a later
+  evaluation can rank two situations differently \st{Lean, trial, for given powers and lives}.
+\item The order of aggregation: here humans are aggregated at each moment and then over time. With
+  this order it does not matter which humans live which life, only how many humans live each life; it
+  is even enough that at each moment the same number of humans has each power \st{Lean, trial}. If
+  instead each life is aggregated over time first,
+  $L'=-\frac1\xi\log_2\sum_h\omega_h2^{-\xi L_h}$ with $L_h$ the long-term power of a human of player
+  $h$, it still does not matter which humans live which life. But it matters who has which power at a
+  single moment, unless $\xi=\eta$, where the two orders agree \st{Lean, trial, for finitely many
+  moments with fixed weights}. A list of axioms that holds exactly for that order is open.
 \item Level C in continuous time: reading ``the next state'' as the next state at which an
   event can begin makes the axioms contradict each other, because an event that ends the play elsewhere
   then counts as no change \st{Lean}; reading it as the state at the end of
@@ -550,7 +569,7 @@ player stands for, $\pi_H$, $\pi^0_H$.
   bound becomes a hypothesis on the coarse one.
 \item Spread hand-overs between models that overlap only in part, beyond nested stretches.
 \item Players represented at several levels: how their weights are split when matched by label.
-\item The compound model against variant (C): which to prefer.
+\item The compound model and variant (C): which axioms tell them apart.
 \item How to state (H1) for stretches of several moves, where the finer model adds goals of its own.
 \item (GR): which prior on nature's splits; steering within a cell; refinement in time.
 \item Hierarchy-level candidates: the review of their definition; goals on the hierarchy; a growing

@@ -453,6 +453,14 @@ Open:
   With itineraries as goals such a part adds no itinerary, so the requirement says nothing **[by hand]**, and over two parts that both move the count does not multiply **[Lean, by an example]**.
   What gives the logarithm here is another axiom: halving the chance of getting to a situation costs one bit **[Lean, trial]**.
 - Who is counted when people are born or die.
+  The sum in $P$ can run over the humans who live now, or over all humans of the models, with $I_h=0$ for those who do not live now; the formula above leaves this open.
+  In the first version every further human lowers $P$, however much power this human has, so every death raises $P$ as long as somebody else lives.
+  It is the only version that satisfies all axioms on $P$ in the table above, read for groups of any size.
+  In the second version no death raises $P$, and the axioms in the row "ratio, unit" fail.
+  Two further versions are the mean per human and a critical level of power, at which one more human changes nothing.
+  Three properties exclude each other: more power of one player is more; the same amount added to all powers changes no comparison; and there is one critical level for all groups.
+  Over time, the sum inside $L$ can run over everybody who lives at some time, over those who live where the sum is taken, or over those who live where $L$ is evaluated.
+  With the first rule the dead and the unborn count; with the second a death that changes nobody's power can raise $L$ before it; with the third an earlier and a later evaluation can rank two situations differently **[Lean, trial, for given powers and lives]**.
 - The order of aggregation: here humans are aggregated at each moment and then over time.
   With this order it does not matter which humans live which life, only how many humans live each life; it is even enough that at each moment the same number of humans has each power **[Lean, trial]**.
   If instead each life is aggregated over time first, $L'=-\frac1\xi\log_2\sum_h\omega_h2^{-\xi L_h}$ with $L_h$ the long-term power of a human of player $h$, it still does not matter which humans live which life.
@@ -470,7 +478,7 @@ Open:
 
 ## Corrections
 
-*Added on 25 December 2026:* the section "One list of axioms for the whole metric".
+*Added on 25 December 2026:* the section "One list of axioms for the whole metric"; the open point on births and deaths.
 
 *25 December 2026.*
 Formalising the hierarchy part in Lean showed that some statements of the first version were wrong or imprecise.
